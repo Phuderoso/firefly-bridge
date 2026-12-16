@@ -397,7 +397,8 @@ def test_nested_indirect_execution_and_network_paths_fail_closed():
 def test_permission_claim_never_persists_arbitrary_rpc_id(tmp_path):
     store = BrokerStore(tmp_path / "state" / "broker.sqlite3", "synthetic-target")
     rid = "password=private-rpc-fixture"
-    assert store.permission_once("turn-1", rid)    assert not store.permission_once("turn-1", rid)
+    assert store.permission_once("turn-1", rid)
+    assert not store.permission_once("turn-1", rid)
     stored = store.db.execute("SELECT rpc_id FROM permissions").fetchone()[0]
     assert len(stored) == 64 and rid not in stored
     store.close()

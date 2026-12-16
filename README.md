@@ -397,7 +397,8 @@ Only after approved lab validation and adapter support:
 python3 -m firefly_bridge daemon --config daemon.toml
 python3 -m firefly_bridge status --config agent-client.toml
 # Each opt-in is performed by its actual authenticated authority:
-python3 -m firefly_bridge control --action opt_in --senders agent-a --config human.tomlpython3 -m firefly_bridge control --action opt_in --senders agent-a --config recipient.toml
+python3 -m firefly_bridge control --action opt_in --senders agent-a --config human.toml
+python3 -m firefly_bridge control --action opt_in --senders agent-a --config recipient.toml
 python3 -m firefly_bridge enqueue --message-id example-unique-id --text 'hello' --config agent-client.toml
 python3 -m firefly_bridge receipt --message-id example-unique-id --config agent-client.toml
 python3 -m firefly_bridge control --action basta --config recipient.toml
