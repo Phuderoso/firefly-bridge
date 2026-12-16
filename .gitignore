@@ -22,3 +22,4 @@ hmac.key
 *.sqlite3-*
 *.diff
 docs/review-*.md
+_channel_scripts/

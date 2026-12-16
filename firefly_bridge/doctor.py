@@ -2,7 +2,11 @@
 
 import hashlib
 import json
+import os
+import platform
+import shutil
 import stat
+import sys
 import time
 from pathlib import Path
 
@@ -51,4 +55,44 @@ def doctor(cfg):
         digest.update(source.name.encode())
         digest.update(source.read_bytes())
     result["source_sha256"] = digest.hexdigest()
+    result["environment"] = environment_checks(cfg)
     return safe(result)
+
+
+def environment_checks(cfg) -> dict:
+    """Local, read-only setup checks. Nothing here contacts the network or a session."""
+    state = Path(cfg.state_dir).expanduser()
+    probe = state if state.exists() else state.parent
+    config_env = os.environ.get("FIREFLY_BRIDGE_CONFIG")
+    try:
+        from firefly_bridge.config import default_config_path
+
+        config_path = Path(config_env).expanduser() if config_env else default_config_path()
+        config_found = config_path.is_file()
+    except Exception:  # pragma: no cover - defensive
+        config_found = False
+    scripts = {}
+    for name in ("channel-gh", "channel-keygen", "channel-knock", "channel-call"):
+        beside_python = Path(sys.executable).parent / name
+        scripts[name] = shutil.which(name) is not None or beside_python.is_file()
+    system = platform.system() or "unknown"
+    return {
+        "python": {
+            "version": platform.python_version(),
+            "supported": sys.version_info >= (3, 11),
+            "requires": ">=3.11",
+        },
+        "os": {
+            "system": system,
+            "unix_sockets_and_flock": os.name == "posix",
+            "ci_tested": system == "Linux",
+        },
+        "config_file_found": config_found,
+        "live_send": bool(getattr(cfg, "live_send", False)),
+        "state_dir": {
+            "exists": state.is_dir(),
+            "writable": probe.is_dir() and os.access(probe, os.W_OK),
+        },
+        "gh_cli_found": shutil.which("gh") is not None,
+        "channel_commands_on_path": scripts,
+    }

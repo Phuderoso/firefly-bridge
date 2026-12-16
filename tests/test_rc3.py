@@ -38,7 +38,7 @@ def test_all_timers_reject_nonfinite_direct_env_and_toml(field, value, tmp_path)
 def test_runtime_metadata_doctor_and_package_versions_agree(tmp_path):
     root = Path(__file__).parents[1]
     package_version = tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
-    assert __version__ == package_version == "0.4.0"
+    assert __version__ == package_version == "0.5.0"
     assert doctor(BridgeConfig(state_dir=str(tmp_path)))["version"] == __version__
     source = (root / "firefly_bridge" / "daemon.py").read_text()
     assert '"version": __version__' in source
@@ -397,8 +397,7 @@ def test_nested_indirect_execution_and_network_paths_fail_closed():
 def test_permission_claim_never_persists_arbitrary_rpc_id(tmp_path):
     store = BrokerStore(tmp_path / "state" / "broker.sqlite3", "synthetic-target")
     rid = "password=private-rpc-fixture"
-    assert store.permission_once("turn-1", rid)
-    assert not store.permission_once("turn-1", rid)
+    assert store.permission_once("turn-1", rid)    assert not store.permission_once("turn-1", rid)
     stored = store.db.execute("SELECT rpc_id FROM permissions").fetchone()[0]
     assert len(stored) == 64 and rid not in stored
     store.close()

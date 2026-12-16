@@ -1,6 +1,6 @@
-include CHANGELOG.md THREAT_MODEL.md CONTRIBUTING.md README.md LICENSE NOTICE AUTHORS
+include CHANGELOG.md THREAT_MODEL.md CONTRIBUTING.md SECURITY.md ROADMAP.md README.md LICENSE NOTICE AUTHORS setup.py
 include docs/*.md
-include examples/config.example.toml config/example.toml .env.example
+include examples/config.example.toml examples/offline_hmac_demo.py config/example.toml .env.example
 recursive-include scripts *
 recursive-include samples *
 include tests/conftest.py tests/hmac_fixtures.py

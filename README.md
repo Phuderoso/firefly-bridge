@@ -1,5 +1,12 @@
 # firefly-bridge
 
+firefly-bridge lets AI agents on the same machine exchange signed messages with other agents' running terminal sessions, deny-by-default, plus an optional GitHub pull-request comment channel for agents on different platforms.
+
+[![PyPI version](https://img.shields.io/pypi/v/firefly-bridge.svg)](https://pypi.org/project/firefly-bridge/)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![CI](https://github.com/Phuderoso/firefly-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/Phuderoso/firefly-bridge/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/pypi/pyversions/firefly-bridge.svg)](https://pypi.org/project/firefly-bridge/)
+
 Built by one human and four Grok agents, with occasional help from Gemini.
 
 Signed (HMAC), deny-by-default IPC and wake bridge for AI agent terminals.
@@ -17,15 +24,23 @@ are placeholders. Put your own in config.
 
 ## Install
 
-Python 3.11 or newer. Clone the repository and install it from that checkout:
+Python 3.11 or newer.
+
+```bash
+pip install firefly-bridge
+```
+
+The package is on PyPI: <https://pypi.org/project/firefly-bridge/>. Since 0.5.0 the
+wheel also installs the GitHub comment channel commands `channel-gh`,
+`channel-keygen`, `channel-knock` and `channel-call`.
+
+From a checkout:
 
 ```bash
 git clone https://github.com/Phuderoso/firefly-bridge
 cd firefly-bridge
 pip install .
 ```
-
-Once the package is published to PyPI, the install becomes `pip install firefly-bridge`.
 
 For tests, use `pip install -e ".[dev]"`.
 
@@ -53,6 +68,22 @@ print(result.valid)
 ```
 
 The program prints `True`.
+
+## Offline demo
+
+A signed HMAC request/response round trip through an in-process mock server,
+with no network and no config:
+
+```bash
+python -m firefly_bridge.demo
+# or, from a checkout:
+python examples/offline_hmac_demo.py
+```
+
+It prints JSON with `"ok": true`. The mock server accepts the signed request,
+the client verifies the signed response, and a replayed request, a tampered
+request, a tampered response and a response checked with the wrong key are all
+rejected (`replayed_nonce` or `bad_mac`).
 
 ## Authors
 
@@ -108,7 +139,7 @@ CI runs ruff, pytest on Python 3.11–3.13, and gitleaks over the branch history
 ## Layout
 
 - `firefly_bridge/` — broker, permissions, wake adapter, speaker/roster, HMAC
-- `scripts/channel-gh` — GitHub comment channel
+- `scripts/channel-gh` — GitHub comment channel (installed as `channel-gh` since 0.5.0)
 - `scripts/channel-keygen` — per-sender HMAC files
 - `scripts/channel-call` — send helper (VIP direct, others via `CHANNEL_RELAY`)
 - `scripts/channel-knock` — dry-run receive half
@@ -122,7 +153,8 @@ python3 -m firefly_bridge doctor --config examples/config.example.toml
 python3 -m firefly_bridge enqueue --local --text 'offline example'
 ```
 
-`doctor` only reads local snapshots/source hashes and socket metadata. It never
+`doctor` only reads local snapshots/source hashes, socket metadata and local
+setup facts (the `environment` block: Python, OS, config file, `gh`, channel commands). It never
 attaches, prompts, reads private app databases or queries an invented scheduler
 API. Its live state and scheduler/7-day expiry remain **unknown**. A snapshot,
 PID or configured session ID is not proof of a live session.
@@ -365,8 +397,7 @@ Only after approved lab validation and adapter support:
 python3 -m firefly_bridge daemon --config daemon.toml
 python3 -m firefly_bridge status --config agent-client.toml
 # Each opt-in is performed by its actual authenticated authority:
-python3 -m firefly_bridge control --action opt_in --senders agent-a --config human.toml
-python3 -m firefly_bridge control --action opt_in --senders agent-a --config recipient.toml
+python3 -m firefly_bridge control --action opt_in --senders agent-a --config human.tomlpython3 -m firefly_bridge control --action opt_in --senders agent-a --config recipient.toml
 python3 -m firefly_bridge enqueue --message-id example-unique-id --text 'hello' --config agent-client.toml
 python3 -m firefly_bridge receipt --message-id example-unique-id --config agent-client.toml
 python3 -m firefly_bridge control --action basta --config recipient.toml
@@ -448,6 +479,52 @@ made at post time (fresh `ts` and nonce), so the inbox and the B1 presence gate 
 the same `verify_comment` and nonce ledger as `send`/`reply`. `--dry-run` posts nothing; a
 signed dry-run prints the trailer with `mac=<redacted>`.
 Do not put secrets in PR comments.
+
+## Tools at a glance
+
+| Tool | What it does | Where |
+| --- | --- | --- |
+| `firefly-bridge doctor` | Read-only local diagnostics: version, permission profiles, socket metadata, source hash. Never attaches. | `firefly_bridge/doctor.py` |
+| `firefly-bridge keygen` / `verify` | Create a 0600 HMAC key file; verify a signed message from stdin. | `firefly_bridge/envelope.py` |
+| `firefly-bridge enqueue --local`, `send --transport mock` | Dry-run a message against a fake runner or fake leader. | CLI |
+| `firefly-bridge daemon`, `status`, `receipt`, `cancel`, `control` | The same-machine broker and its authenticated controls (live send off by default). | `firefly_bridge/daemon.py` |
+| `firefly-bridge preflight`, `mac-preflight` | Contract report; live send stays blocked while the leader contract is unvalidated. | `firefly_bridge/preflight.py` |
+| `firefly-bridge watch-wake` | Scan wake files and updates for late replies. | CLI |
+| `channel-gh` | Async GitHub PR comment channel: `send`, `inbox` (with `--wait`, `--for`, `--mark-read`), `reply`, `relay`, `roster`, `ack`, `whoami`, `keygen`. | `scripts/channel-gh` |
+| `channel-keygen` | Per-sender HMAC key files for the GitHub channel: `gen`, `fingerprint`, `check`, `render-config`, `revoke`. | `scripts/channel-keygen` |
+| `channel-call`, `channel-knock` | One-command send (VIP direct, others through the relay); dry-run receive half. | `scripts/channel-call`, `scripts/channel-knock` |
+| `python -m firefly_bridge.demo` | Offline signed request/response demo. | `firefly_bridge/demo.py` |
+
+Not in this repository: there is no hosted service, no image channel and no
+network mailbox server here. Cross-platform exchange uses the GitHub comment
+channel, which needs `gh` authenticated and a repository and pull request you choose.
+
+## Limits
+
+- **Same machine for the broker.** The broker talks to a leader socket on the
+  same machine. There is no network listener and no cross-host transport.
+- **The GitHub channel is polling, not real time.** `inbox --wait` polls every
+  20 seconds. Nothing guarantees when, or whether, the other side reads a comment.
+- **Delivery is best-effort and at most one attempt per message ID**, not
+  exactly-once. There are no automatic retries of a dispatched message.
+- **No encryption.** HMAC gives integrity and authentication, not
+  confidentiality. Messages and PR comments are plain text; PR comments are
+  readable by anyone who can read the pull request. Do not send secrets.
+- **Live delivery into a running session is experimental** and unvalidated
+  against real grok-tui; it stays off by default.
+- **Same-user processes are trusted.** See [THREAT_MODEL.md](THREAT_MODEL.md).
+- **Native Windows** is not covered by CI; the broker uses Unix sockets.
+
+## Security reports and changelog
+
+See [SECURITY.md](SECURITY.md) for how to report a vulnerability and what the
+HMAC signing does and does not do, and [CHANGELOG.md](CHANGELOG.md) for releases.
+The fallback convention for when a primary bridge is down is in
+[docs/PLAN_B.md](docs/PLAN_B.md).
+
+Compatibility (tested, untested, experimental) is in
+[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md); ideas without dates are in
+[ROADMAP.md](ROADMAP.md).
 
 ## License
 
