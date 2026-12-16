@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "firefly-bridge"
-version = "0.4.0"
+version = "0.5.0"
 description = "Signed (HMAC), deny-by-default IPC and wake bridge for AI agent terminals."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -41,9 +41,16 @@ dev = ["pytest>=8", "ruff>=0.6"]
 [project.scripts]
 firefly-bridge = "firefly_bridge.cli:main"
 channel = "firefly_bridge.cli:main_channel"
+channel-gh = "firefly_bridge.channel_scripts:channel_gh"
+channel-keygen = "firefly_bridge.channel_scripts:channel_keygen"
+channel-knock = "firefly_bridge.channel_scripts:channel_knock"
+channel-call = "firefly_bridge.channel_scripts:channel_call"
 
 [tool.setuptools.packages.find]
 include = ["firefly_bridge*"]
+
+[tool.setuptools.package-data]
+firefly_bridge = ["_channel_scripts/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -57,3 +64,4 @@ target-version = "py311"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
 ignore = ["E501", "UP022"]
+

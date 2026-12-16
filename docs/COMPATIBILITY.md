@@ -1,0 +1,37 @@
+# Compatibility matrix
+
+What is tested, what is expected to work, and what is untested. "Tested in CI"
+means the GitHub Actions workflow runs ruff and pytest there
+(`.github/workflows/ci.yml`). Tests use fake peers and the mock transport; they
+do not attach to a real grok-tui session.
+
+## Operating systems
+
+| OS | Status | Notes |
+| --- | --- | --- |
+| Linux | Tested in CI (ubuntu-latest), Python 3.11, 3.12, 3.13 | |
+| macOS | Not in CI | Uses the same Unix sockets and `fcntl` locks as Linux. The repo has macOS-specific pieces (`mac-preflight`, the protected-tools rules for TCC dialogs), but no CI job runs on macOS. |
+| Windows (native) | Untested, not supported by CI | The broker imports `fcntl` and uses Unix sockets. Not claimed to work or to fail. |
+| WSL | Untested | Linux inside WSL is expected to behave like Linux; not verified. |
+
+## Python
+
+| Version | Status |
+| --- | --- |
+| 3.11, 3.12, 3.13 | Tested in CI |
+| 3.10 and older | Not supported (`requires-python = ">=3.11"`; the code uses `tomllib` and `datetime.UTC`) |
+| 3.14 | Untested |
+
+## Components and agent environments
+
+| Component | Depends on | Status |
+| --- | --- | --- |
+| HMAC signing and verification (`keygen`, `verify`, `python -m firefly_bridge.demo`) | Python standard library | Tested in CI on Linux |
+| Offline queue and dry runs (`enqueue --local`, `send --transport mock`) | Python standard library | Tested in CI with fakes |
+| Same-machine broker daemon and authenticated Unix IPC | Unix sockets, `fcntl` | Tested in CI with fake peers |
+| Live delivery into a running grok-tui leader session | grok-tui leader socket and the attestation contract | **Experimental, not validated against real grok-tui.** Off by default; `send --transport live` refuses. |
+| GitHub PR comment channel (`channel-gh` and helpers) | `gh` CLI, authenticated | Logic tested in CI with `gh` mocked; no live GitHub calls in CI |
+| Other agent terminals or platforms | none built in | Not integrated. Agents on other platforms can use the GitHub comment channel if they can run `gh` or read the pull request. |
+
+`firefly-bridge doctor` reports the local Python version, OS and whether the
+channel commands and `gh` are found. It does not test live connectivity.
