@@ -294,9 +294,11 @@ def test_symlinked_config_is_never_written(tmp_path, monkeypatch, rel, text):
     assert row["symlink"] is True and row["apply_supported"] is False
     step = [s for s in discover.plan([row], h) if s["config"] == str(link)][0]
     assert "symlink" in step["action"]
-    discover.apply(h, yes=True)
+    res = discover.apply(h, yes=True)
     assert link.is_symlink() and real.read_text() == text
     assert not list(link.parent.glob("*.bak-*"))
+    # a symlink seen at scan time is reported as skipped, like one that appears later
+    assert {"host": row["host"], "config": str(link), "reason": "symlink"} in res["skipped"]
 
 
 def test_symlink_created_after_scan_is_refused(tmp_path, monkeypatch):

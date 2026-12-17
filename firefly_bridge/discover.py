@@ -11,8 +11,10 @@ written. A host whose configuration lives only in a database is reported as
 "detected (manual / runtime-level)".
 
 JSONC configs (Zed's settings.json, VS Code-style files) are read with // and /* */ comments and
-trailing commas stripped outside strings. --apply rewrites such a file as plain JSON (comments
-are not carried over; the timestamped backup keeps the original byte for byte).
+trailing commas stripped outside strings. Since 0.9.2, --apply edits such a file in place as
+text, so comments and formatting are kept (see below); only if that edit does not parse back
+to the expected data does it fall back to a plain-JSON rewrite. The timestamped backup always
+keeps the original byte for byte.
 
 TOML configs (Grok-TUI ~/.grok/config.toml, Codex CLI ~/.codex/config.toml) are parsed with the
 standard-library tomllib. --apply never re-serialises them: it appends one
@@ -609,7 +611,11 @@ def apply(home: str | Path | None = None, *, yes: bool = False, mailbox_url: str
     for r in rows:
         if only and r["host"] != only:
             continue
-        if r["status"] != "found" or r.get("has_firefly_bridge") or not r.get("apply_supported", True):
+        if r["status"] != "found" or r.get("has_firefly_bridge"):
+            continue
+        if not r.get("apply_supported", True):
+            if r.get("symlink"):  # reported, like a symlink that appears after the scan
+                skipped.append({"host": r["host"], "config": r["config"], "reason": "symlink"})
             continue
         p = Path(r["config"])
         if is_database_path(p):

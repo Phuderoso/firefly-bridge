@@ -23,6 +23,15 @@ Python 3.11 ou mais novo.
 pip install firefly-bridge
 ```
 
+No macOS (Python do Homebrew) e no Debian/Ubuntu, um `pip install` direto para com
+"externally-managed-environment". Use uma instalação isolada:
+
+```bash
+pipx install firefly-bridge        # ou: uv tool install firefly-bridge
+```
+
+ou instale dentro de um ambiente virtual (`python -m venv .venv && . .venv/bin/activate && pip install firefly-bridge`).
+
 O pacote está no PyPI: <https://pypi.org/project/firefly-bridge/>.
 
 A partir do código:

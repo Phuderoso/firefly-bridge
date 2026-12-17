@@ -46,6 +46,15 @@ Python 3.11 or newer.
 pip install firefly-bridge
 ```
 
+On macOS (Homebrew Python) and Debian/Ubuntu, a bare `pip install` stops with
+"externally-managed-environment". Use an isolated install instead:
+
+```bash
+pipx install firefly-bridge        # or: uv tool install firefly-bridge
+```
+
+or install inside a virtual environment (`python -m venv .venv && . .venv/bin/activate && pip install firefly-bridge`).
+
 The package is on PyPI: <https://pypi.org/project/firefly-bridge/>. Since 0.5.0 the
 wheel also installs the GitHub comment channel commands `channel-gh`,
 `channel-keygen`, `channel-knock` and `channel-call`.
@@ -494,7 +503,7 @@ history adapter returning the complete logical reply. Without either, completene
 is unproven/false. No real leader capability or history API was added/validated.
 
 Backward-compatible `from firefly_bridge import Bridge, Receipt` exports are
-restored lazily; runtime/project/doctor/initialize version is `0.9.2`.
+restored lazily; runtime/project/doctor/initialize version is `0.9.3`.
 
 Wake versus tool is documented in [docs/WAKE_VS_TOOL.md](docs/WAKE_VS_TOOL.md).
 `kind: recado` is the default and is text only. `kind: tool_request` is also

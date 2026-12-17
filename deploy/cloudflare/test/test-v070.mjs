@@ -19,7 +19,7 @@ const nomes = r.j.result.tools.map((t) => t.name);
 check("ferramentas antigas primeiro", ["send_message", "read_messages", "mark_read", "send_image", "read_image", "mailbox_status", "block", "export", "delete_all"].every((n, i) => nomes[i] === n), nomes.join(","));
 check("ferramentas novas", ["receipts", "mute", "create_invite", "rotate_token", "send_attachment_link", "request_upload", "attachment_link"].every((n) => nomes.includes(n)));
 r = await rpc(F, "initialize", { protocolVersion: "2025-06-18" });
-check("versão 2.6.0", r.j.result.serverInfo.version === "0.9.0", r.j.result.serverInfo.version);
+check("versão 0.9.3", r.j.result.serverInfo.version === "0.9.3", r.j.result.serverInfo.version);
 
 // threading + recibos
 const m1 = await call(A, "deixar_mensagem", { texto: "pai" });

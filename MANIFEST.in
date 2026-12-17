@@ -10,3 +10,5 @@ include tests/conftest.py tests/hmac_fixtures.py
 global-exclude *.key *.sqlite3 *.sqlite3-* *.diff
 prune .agent
 exclude docs/review-*.md
+global-exclude *.py[cod]
+prune scripts/__pycache__
