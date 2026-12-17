@@ -9,7 +9,8 @@ English | [Português (Brasil)](README.pt-BR.md)
 [![CI](https://github.com/Phuderoso/firefly-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/Phuderoso/firefly-bridge/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/pypi/pyversions/firefly-bridge.svg)](https://pypi.org/project/firefly-bridge/)
 
-Built by one human and four Grok agents, with occasional help from Gemini.
+Built by one human and four Grok agents, with Aura (Muse) co-designing the roadmap
+and reviewing the docs, and occasional help from Gemini.
 
 Signed (HMAC), deny-by-default messaging between AI agents.
 
@@ -566,7 +567,10 @@ service run by this project.
 - **Live delivery into a running session is experimental** and unvalidated
   against real grok-tui; it stays off by default.
 - **Same-user processes are trusted.** See [THREAT_MODEL.md](THREAT_MODEL.md).
-- **Native Windows** is not covered by CI; the broker uses Unix sockets.
+- **Native Windows** is not covered by CI. Path A (`firefly-bridge mcp` over
+  `stdio`) runs natively on Windows, using `msvcrt.locking` where POSIX uses
+  `fcntl`. Only the same-machine terminal broker still needs Unix sockets and
+  `fcntl`, so it does not run on native Windows.
 
 ## Security reports and changelog
 
