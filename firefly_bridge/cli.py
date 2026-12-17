@@ -29,12 +29,15 @@ from firefly_bridge.transport import DisabledLiveTransport, MockTransport
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="firefly_bridge",
+        prog="firefly-bridge",
         description=(
             "Experimental ACP bridge: one agent messages another agent's live "
             "grok-tui session on the same machine. Live send is off by default."
         ),
     )
+    from firefly_bridge import __version__
+
+    parser.add_argument("-V", "--version", action="version", version="firefly-bridge " + __version__)
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     pre = sub.add_parser("preflight", help="Print the contract report (exit 2)")

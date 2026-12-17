@@ -2,7 +2,8 @@
 
 Drop-in ready for tests/test_no_house_identifiers.py.
 Allows real credits/history only in the explicit allowlist below and ignores
-legitimate GitHub repository URLs (github.com/<owner>/firefly-bridge).
+legitimate GitHub repository URLs (github.com/<owner>/firefly-bridge|firefly-nexus) and
+the public product site (https://firefly-nexus.limeprime.online, exact host only).
 """
 
 from __future__ import annotations
@@ -13,7 +14,8 @@ from pathlib import Path
 
 # Strip legitimate public repo URLs / MCP Registry namespace before scanning a line.
 PUBLIC_REPO_URL_RX = re.compile(
-    r"(https?://github\.com/[A-Za-z0-9_.-]+/firefly-bridge[^\s)\"']*|"
+    r"(https?://firefly-nexus\.limeprime\.online[^\s)\"']*|"
+    r"https?://github\.com/[A-Za-z0-9_.-]+/firefly-(bridge|nexus)[^\s)\"']*|"
     r"io\.github\.[A-Za-z0-9_.-]+/firefly-bridge-mailbox)",
     re.IGNORECASE,
 )

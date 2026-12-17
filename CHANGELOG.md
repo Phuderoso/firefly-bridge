@@ -7,6 +7,22 @@ All notable changes to firefly-bridge. Format based on
 
 <!-- Add planned or merged-but-unreleased items here, one bullet per item. -->
 
+## [0.9.1] - 2026-12-17
+
+### Added
+
+- Local MCP (firefly-bridge mcp): every stored message now carries a signed envelope (envelope, sig, key_id, alg "hmac-sha256") made with a per-user 32-byte key at ~/.firefly-bridge/local-mailbox/local.key (file 0600, dir 0700, created on first run, read through envelope.load_key). read_messages verifies each message; a tampered message is flagged (verified=false, tampered=true) and its body is withheld; legacy unsigned messages are labelled unsigned.
+- Local MCP tools verify_envelope (message id, envelope + sig, or a signed msgsig text against $FIREFLY_BRIDGE_KEY_FILE) and doctor (version, permissions, key id, verified/unsigned/failed counts). The 7 existing tools are unchanged.
+- firefly-bridge --version / -V.
+- Entry point group firefly_nexus.services (bridge = firefly_bridge.cli:main), so the Firefly Nexus root package (pip install firefly-nexus) discovers this service.
+- Homepage: https://firefly-nexus.limeprime.online
+
+### Fixed
+
+- discover --apply writes the absolute path of the running firefly-bridge executable (venv installs work inside AI hosts with a different PATH), falling back to PATH and then python -m firefly_bridge mcp.
+- discover reads JSONC configs (// and /* */ comments, trailing commas, string-aware), so Zed settings.json is detected and wired instead of skipped; --apply keeps a byte-for-byte backup.
+- argparse prog is firefly-bridge (was firefly_bridge).
+
 ## [0.9.0] - 2026-12-16
 
 ### Added

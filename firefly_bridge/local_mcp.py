@@ -30,6 +30,8 @@ except ImportError:  # Windows: no fcntl; fall back to msvcrt.locking
         msvcrt = None
 else:
     msvcrt = None
+import hashlib
+import hmac
 import json
 import os
 import re
@@ -50,6 +52,10 @@ PROTOCOL_VERSIONS = ("2025-06-18", "2025-03-26", "2024-11-05")
 DEFAULT_AGENT = "local-agent"
 STATE_FILE = "state.json"
 LOCK_FILE = ".lock"
+KEY_FILE = "local.key"
+SIG_ALG = "hmac-sha256"
+ENVELOPE_VERSION = 1
+ENVELOPE_FIELDS = ("id", "from", "to", "subject", "body", "created", "reply_to", "client_id")
 DB_SUFFIXES = (".db", ".sqlite", ".sqlite3", ".db-wal", ".db-shm", ".sqlite-wal", ".sqlite-shm")
 
 MAX_NAME, MAX_ALIASES, MAX_ALIAS, MAX_ROLE, MAX_PLATFORM = 64, 5, 32, 120, 32
@@ -132,6 +138,24 @@ TOOLS: list[dict[str, Any]] = [
     {
         "name": "mailbox_status",
         "description": "No content: your unread count, the oldest unread date and how many participants exist.",
+        "inputSchema": {"type": "object", "properties": {}},
+        "annotations": {"readOnlyHint": True, "openWorldHint": False},
+    },
+    {
+        "name": "verify_envelope",
+        "description": "Verifies a signed message envelope (HMAC-SHA256) against the local mailbox key. Pass a message id from your mailbox, or envelope + sig (+ key_id). Optionally pass text (a signed 'agent-a:' message with a [msgsig] trailer) to check it against the key file in $FIREFLY_BRIDGE_KEY_FILE.",
+        "inputSchema": {"type": "object", "properties": {
+            "id": {"type": "string", "description": "Message id in your mailbox."},
+            "envelope": {"type": "string", "description": "Canonical envelope JSON string, as stored."},
+            "sig": {"type": "string", "description": "Hex HMAC-SHA256 of the envelope."},
+            "key_id": {"type": "string"},
+            "text": {"type": "string", "description": "Signed 'agent-a: ...' text with a [msgsig] trailer."},
+        }},
+        "annotations": {"readOnlyHint": True, "openWorldHint": False},
+    },
+    {
+        "name": "doctor",
+        "description": "Health check without message content: version, agent identity, mailbox permissions, signing key status and how many stored messages verify.",
         "inputSchema": {"type": "object", "properties": {}},
         "annotations": {"readOnlyHint": True, "openWorldHint": False},
     },
@@ -306,6 +330,90 @@ def atomic_write(path: Path, text: str, mode: int = 0o600) -> None:
         raise
 
 
+# ---------------------------------------------------------------- signed envelopes
+def _key_id(key: bytes) -> str:
+    """Public fingerprint of the local HMAC key (never reveals the key)."""
+    return hmac.new(key, b"firefly-bridge/local-key-id/v1", hashlib.sha256).hexdigest()[:16]
+
+
+def load_or_create_key(directory: Path) -> bytes:
+    """Per-user 32-byte HMAC-SHA256 key at <mailbox>/local.key (file 0600, dir 0700).
+
+    Created once with O_EXCL (a concurrent host that loses the race just loads it). On POSIX the
+    key is read through firefly_bridge.envelope.load_key, which refuses symlinks, other owners
+    and group/other-readable files. Never printed or logged.
+    """
+    path = directory / KEY_FILE
+    if not path.exists():
+        try:
+            fd = os.open(str(path), os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
+        except FileExistsError:
+            pass
+        else:
+            try:
+                _fchmod(fd, 0o600)
+                os.write(fd, (secrets.token_hex(32) + "\n").encode("ascii"))
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+    if os.name == "posix":
+        from firefly_bridge.envelope import KeyFileError, load_key
+
+        try:
+            return load_key(path)
+        except KeyFileError as e:
+            raise ToolError("local signing key unusable (" + str(e) + "): " + KEY_FILE) from e
+    raw = path.read_bytes().strip()  # Windows: no POSIX mode bits to check
+    if len(raw) < 32:
+        raise ToolError("local signing key too short: " + KEY_FILE)
+    return raw
+
+
+def envelope_text(msg: dict[str, Any]) -> str:
+    """Canonical envelope: sorted-key compact JSON of the signed fields."""
+    env: dict[str, Any] = {"v": ENVELOPE_VERSION, "alg": SIG_ALG}
+    for k in ENVELOPE_FIELDS:
+        if msg.get(k) is not None:
+            env[k] = msg[k]
+    return json.dumps(env, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def sign_envelope(key: bytes, envelope: str) -> str:
+    return hmac.new(key, envelope.encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def check_envelope(key: bytes, envelope: Any, sig: Any, kid: Any = None) -> tuple[bool, str, dict[str, Any] | None]:
+    """(valid, reason, parsed). Reasons: ok, unsigned, unknown_key, bad_signature, bad_envelope."""
+    if not envelope or not sig:
+        return False, "unsigned", None
+    if not isinstance(envelope, str) or not isinstance(sig, str):
+        return False, "bad_envelope", None
+    if kid is not None and kid != _key_id(key):
+        return False, "unknown_key", None
+    if not hmac.compare_digest(sign_envelope(key, envelope), sig.lower()):
+        return False, "bad_signature", None
+    try:
+        parsed = json.loads(envelope)
+    except ValueError:
+        return False, "bad_envelope", None
+    if not isinstance(parsed, dict) or parsed.get("alg") != SIG_ALG:
+        return False, "bad_envelope", None
+    return True, "ok", parsed
+
+
+def verify_stored(key: bytes, m: dict[str, Any]) -> tuple[bool, str, dict[str, Any] | None]:
+    """Verify a stored message: valid signature AND stored fields equal to the signed ones."""
+    if m.get("alg") not in (None, SIG_ALG):
+        return False, "unsupported_alg", None
+    ok, reason, env = check_envelope(key, m.get("envelope"), m.get("sig"), m.get("key_id"))
+    if not ok or env is None:
+        return ok, reason, env
+    for k in ENVELOPE_FIELDS:
+        if m.get(k) is not None and env.get(k) != m.get(k):
+            return False, "field_mismatch", None
+    return True, "ok", env
+
+
 class LocalStore:
     def __init__(self, directory: str | Path | None = None):
         self.dir = Path(directory).expanduser() if directory else default_dir()
@@ -436,6 +544,8 @@ class LocalMCP:
     def __init__(self, directory: str | Path | None = None, agent: str | None = None):
         self.store = LocalStore(directory)
         self.agent = validate_name(agent or os.environ.get("FIREFLY_BRIDGE_AGENT") or DEFAULT_AGENT)
+        self._key = load_or_create_key(self.store.dir)
+        self.key_id = _key_id(self._key)
 
     # -- self registration / presence
     def _touch(self, data: dict[str, Any]) -> None:
@@ -532,6 +642,8 @@ class LocalMCP:
                 msg["reply_to"] = a["reply_to"][:64]
             if client_id:
                 msg["client_id"] = client_id
+            env = envelope_text(msg)
+            msg.update({"envelope": env, "sig": sign_envelope(self._key, env), "key_id": self.key_id, "alg": SIG_ALG})
             data["messages"].append(msg)
             return {"ok": True, "id": msg["id"], "to": to}
 
@@ -540,8 +652,27 @@ class LocalMCP:
         with self.store.transaction() as data:
             self._touch(data)
             mine = [m for m in data["messages"] if m.get("to") == self.agent and (include_read or not m.get("read"))]
-        out = [{k: m[k] for k in ("id", "from", "subject", "body", "created", "read", "reply_to") if k in m} for m in mine[-MAX_READ:]]
-        return {"notice": MESSAGES_NOTICE, "agent": self.agent, "total": len(mine), "messages": out}
+        out = [self._present(m) for m in mine[-MAX_READ:]]
+        tampered = sum(1 for m in out if m.get("signature") not in ("ok", "unsigned"))
+        res: dict[str, Any] = {"notice": MESSAGES_NOTICE, "agent": self.agent, "total": len(mine), "messages": out}
+        if tampered:
+            res["warning"] = f"{tampered} message(s) failed signature verification; their body is withheld."
+        return res
+
+    def _present(self, m: dict[str, Any]) -> dict[str, Any]:
+        ok, reason, env = verify_stored(self._key, m)
+        src = env if (ok and env is not None) else m
+        e = {k: src[k] for k in ("id", "from", "subject", "body", "created", "reply_to") if k in src}
+        e["read"] = bool(m.get("read"))
+        e["verified"] = ok
+        e["signature"] = reason
+        if not ok and reason != "unsigned":
+            e.pop("body", None)
+            e.pop("subject", None)
+            e["tampered"] = True
+        elif reason == "unsigned":
+            e["note"] = "unsigned message (written before 0.9.1 or by another tool); sender not verified."
+        return e
 
     def mark_read(self, a: dict[str, Any]) -> dict[str, Any]:
         mid = a.get("id")
@@ -559,6 +690,55 @@ class LocalMCP:
         unread = [m for m in data["messages"] if m.get("to") == self.agent and not m.get("read")]
         return {"agent": self.agent, "unread": len(unread), "oldest_unread": min((m["created"] for m in unread), default=None),
                 "participants": len(data["participants"])}
+
+    def verify_envelope(self, a: dict[str, Any]) -> dict[str, Any]:
+        if isinstance(a.get("text"), str) and a["text"]:
+            kf = os.environ.get("FIREFLY_BRIDGE_KEY_FILE")
+            if not kf:
+                raise ToolError("text verification needs $FIREFLY_BRIDGE_KEY_FILE (a 0600 HMAC key file).")
+            from firefly_bridge.envelope import KeyFileError, load_key, verify_text
+
+            try:
+                key = load_key(kf)
+            except KeyFileError as e:
+                raise ToolError("key file unusable: " + str(e)) from e
+            v = verify_text(key, a["text"], max_age_s=None)
+            return {"valid": v.valid, "reason": v.reason, "mode": "msgsig", "sender": v.sender, "message_id": v.message_id}
+        if isinstance(a.get("id"), str) and a["id"]:
+            data = self.store.snapshot()
+            m = next((x for x in data["messages"] if x.get("id") == a["id"] and self.agent in (x.get("to"), x.get("from"))), None)
+            if m is None:
+                raise ToolError("no such message in your mailbox.")
+            ok, reason, env = verify_stored(self._key, m)
+        elif a.get("envelope") or a.get("sig"):
+            ok, reason, env = check_envelope(self._key, a.get("envelope"), a.get("sig"), a.get("key_id"))
+        else:
+            raise ToolError("pass id, envelope + sig, or text.")
+        out: dict[str, Any] = {"valid": ok, "reason": reason, "alg": SIG_ALG, "key_id": self.key_id, "mode": "local-envelope"}
+        if ok and env is not None:
+            out.update({k: env[k] for k in ("id", "from", "to", "created") if k in env})
+        return out
+
+    def doctor(self, a: dict[str, Any]) -> dict[str, Any]:
+        data = self.store.snapshot()
+        counts = {"ok": 0, "unsigned": 0, "failed": 0}
+        for m in data["messages"]:
+            ok, reason, _ = verify_stored(self._key, m)
+            counts["ok" if ok else ("unsigned" if reason == "unsigned" else "failed")] += 1
+        perms: dict[str, Any] = {}
+        if os.name == "posix":
+            d_ok = stat.S_IMODE(self.store.dir.stat().st_mode) == 0o700
+            k_ok = stat.S_IMODE((self.store.dir / KEY_FILE).stat().st_mode) == 0o600
+            s_ok = (not self.store.state_path.exists()) or stat.S_IMODE(self.store.state_path.stat().st_mode) == 0o600
+            perms = {"dir_0700": d_ok, "key_0600": k_ok, "state_0600": s_ok}
+        unread = [m for m in data["messages"] if m.get("to") == self.agent and not m.get("read")]
+        healthy = counts["failed"] == 0 and all(perms.values())
+        return {"ok": healthy, "server": SERVER_NAME, "version": __version__, "agent": self.agent,
+                "signing": {"alg": SIG_ALG, "key_id": self.key_id, "key_present": True},
+                "permissions": perms, "messages": {"stored": len(data["messages"]), "verified": counts["ok"],
+                                                   "unsigned": counts["unsigned"], "failed": counts["failed"]},
+                "unread": len(unread), "participants": len(data["participants"]),
+                "tools": [t["name"] for t in TOOLS]}
 
     # -- JSON-RPC
     def call_tool(self, name: str, args: dict[str, Any]) -> dict[str, Any]:
@@ -667,8 +847,8 @@ def self_test() -> dict[str, Any]:
                 raise RuntimeError("find_agent did not resolve")
             s = call(alice, "send_message", {"to": "bob", "subject": "self-test", "body": "doctor self-test"})
             r = call(bob, "read_messages", {})
-            if not any(m.get("id") == s.get("id") and m.get("from") == "alice" for m in r.get("messages", [])):
-                raise RuntimeError("read_messages did not return the message")
+            if not any(m.get("id") == s.get("id") and m.get("from") == "alice" and m.get("verified") for m in r.get("messages", [])):
+                raise RuntimeError("read_messages did not return the verified message")
             if os.name == "posix" and (stat.S_IMODE(d.stat().st_mode) != 0o700
                                       or stat.S_IMODE((d / STATE_FILE).stat().st_mode) != 0o600):
                 raise RuntimeError("unexpected permissions")

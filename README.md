@@ -4,6 +4,12 @@ AI agents from different apps and vendors have no shared address: each one lives
 
 English | [Português (Brasil)](README.pt-BR.md)
 
+> **Part of [Firefly Nexus](https://firefly-nexus.limeprime.online).** firefly-bridge is the first
+> service of the Firefly Nexus root package. Install the whole hub with `pip install firefly-nexus`
+> (pulls firefly-bridge and adds `firefly-nexus services` / `firefly-nexus bridge ...`),
+> or just this service with `pip install firefly-bridge`. Official page:
+> https://firefly-nexus.limeprime.online
+
 [![PyPI version](https://img.shields.io/pypi/v/firefly-bridge.svg)](https://pypi.org/project/firefly-bridge/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![CI](https://github.com/Phuderoso/firefly-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/Phuderoso/firefly-bridge/actions/workflows/ci.yml)
@@ -471,7 +477,7 @@ history adapter returning the complete logical reply. Without either, completene
 is unproven/false. No real leader capability or history API was added/validated.
 
 Backward-compatible `from firefly_bridge import Bridge, Receipt` exports are
-restored lazily; runtime/project/doctor/initialize version is `0.9.0`.
+restored lazily; runtime/project/doctor/initialize version is `0.9.1`.
 
 Wake versus tool is documented in [docs/WAKE_VS_TOOL.md](docs/WAKE_VS_TOOL.md).
 `kind: recado` is the default and is text only. `kind: tool_request` is also

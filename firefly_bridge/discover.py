@@ -10,6 +10,13 @@ Live SQLite databases (openbot.db, any .db/.sqlite, -wal/-shm) are never opened,
 written. A host whose configuration lives only in a database is reported as
 "detected (manual / runtime-level)".
 
+JSONC configs (Zed's settings.json, VS Code-style files) are read with // and /* */ comments and
+trailing commas stripped outside strings. --apply rewrites such a file as plain JSON (comments
+are not carried over; the timestamped backup keeps the original byte for byte).
+
+The entry written by --apply uses the ABSOLUTE path of the firefly-bridge executable that is
+running discover (a venv install keeps working when the AI host has a different PATH).
+
 --apply is opt-in and also needs --yes (explicit consent). It prints the plan, creates a
 timestamped backup of each JSON it changes, writes atomically (temp file + rename), touches
 only the "firefly-bridge" entry at the host's global level, preserves every other entry, and
@@ -20,6 +27,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import stat
 import sys
 import tempfile
@@ -61,6 +69,79 @@ WINDOWS_APPDATA_PATHS: dict[str, str] = {
     "claude-desktop": "Claude/claude_desktop_config.json",
     "vscode": "Code/User/mcp.json",
 }
+
+
+def resolve_command() -> list[str]:
+    """Absolute command for the local stdio MCP server, robust to venv installs.
+
+    Order: the firefly-bridge script next to the running interpreter (venv/bin or Scripts),
+    then firefly-bridge on PATH, then <python> -m firefly_bridge mcp.
+    """
+    names = ("firefly-bridge.exe", "firefly-bridge") if os.name == "nt" else ("firefly-bridge",)
+    exe_dir = Path(sys.executable).parent if sys.executable else None
+    if exe_dir is not None:
+        for n in names:
+            cand = exe_dir / n
+            if cand.is_file() and os.access(cand, os.X_OK):
+                return [str(cand.absolute()), "mcp"]
+    found = shutil.which("firefly-bridge")
+    if found:
+        return [str(Path(found).absolute()), "mcp"]
+    if sys.executable:
+        return [str(Path(sys.executable).absolute()), "-m", "firefly_bridge", "mcp"]
+    return list(DEFAULT_COMMAND)
+
+
+def strip_jsonc(text: str) -> str:
+    """Remove // and /* */ comments and trailing commas outside JSON strings."""
+    out: list[str] = []
+    i, n = 0, len(text)
+    in_str = False
+    while i < n:
+        c = text[i]
+        if in_str:
+            out.append(c)
+            if c == "\\" and i + 1 < n:
+                out.append(text[i + 1])
+                i += 2
+                continue
+            if c == '"':
+                in_str = False
+            i += 1
+            continue
+        if c == '"':
+            in_str = True
+            out.append(c)
+            i += 1
+        elif text.startswith("//", i):
+            j = text.find("\n", i)
+            i = n if j < 0 else j
+        elif text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            if j < 0:
+                raise ValueError("unterminated block comment")
+            out.append(" ")
+            i = j + 2
+        elif c in "}]":
+            k = len(out) - 1
+            while k >= 0 and out[k] in " \t\r\n":
+                k -= 1
+            if k >= 0 and out[k] == ",":
+                del out[k]
+            out.append(c)
+            i += 1
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
+
+
+def load_config_text(raw: str) -> tuple[Any, bool]:
+    """Parse JSON, falling back to JSONC. Returns (data, was_jsonc)."""
+    try:
+        return json.loads(raw), False
+    except ValueError:
+        return json.loads(strip_jsonc(raw)), True
 
 
 class DiscoverError(Exception):
@@ -115,12 +196,14 @@ def scan(home: str | Path | None = None) -> list[dict[str, Any]]:
                 continue
             row["config"] = str(p)
             try:
-                data = json.loads(p.read_text(encoding="utf-8"))
+                data, jsonc = load_config_text(p.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 row["status"] = "found (not valid JSON; left untouched)"
                 break
             present, names = _server_names(data, h["section"])
             row["status"] = "found"
+            if jsonc:
+                row["jsonc"] = True
             row["mcp_section"] = present
             row["servers"] = names
             row["has_firefly_bridge"] = ENTRY_NAME in names
@@ -150,7 +233,10 @@ def plan(rows: list[dict[str, Any]], home: str | Path | None = None) -> list[dic
         elif not r.get("apply_supported", True):
             steps.append({"host": r["host"], "config": r["config"], "action": "manual (list-style servers; not edited)"})
         else:
-            steps.append({"host": r["host"], "config": r["config"], "action": "add mcp server entry '" + ENTRY_NAME + "'"})
+            action = "add mcp server entry '" + ENTRY_NAME + "'"
+            if r.get("jsonc"):
+                action += " (JSONC: comments are not kept; backup keeps the original)"
+            steps.append({"host": r["host"], "config": r["config"], "action": action})
     steps.append({"host": "registry", "config": str(base / ".firefly-bridge" / "registry.json"), "action": "write local registry (mode 0600, metadata only)"})
     return steps
 
@@ -199,7 +285,7 @@ def apply(home: str | Path | None = None, *, yes: bool = False, mailbox_url: str
     rows = scan(base)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     changed: list[dict[str, Any]] = []
-    cmd = command or DEFAULT_COMMAND
+    cmd = command or resolve_command()
     entry: dict[str, Any] = {"command": cmd[0], "args": cmd[1:]}
     if mailbox_url and ("?" in mailbox_url or "@" in mailbox_url.split("//", 1)[-1]):
         raise DiscoverError("--mailbox-url must not carry credentials or query strings")
@@ -212,7 +298,7 @@ def apply(home: str | Path | None = None, *, yes: bool = False, mailbox_url: str
         if is_database_path(p):
             raise DiscoverError("refusing to touch a database file: " + p.name)
         raw = p.read_text(encoding="utf-8")
-        data = json.loads(raw)
+        data, _jsonc = load_config_text(raw)
         h = next(x for x in HOSTS if x["host"] == r["host"])
         node = data
         for key in h["section"]:

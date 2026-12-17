@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "firefly-bridge"
-version = "0.9.0"
+version = "0.9.1"
 description = "Signed (HMAC), deny-by-default IPC and wake bridge for AI agent terminals."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -30,10 +30,13 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/Phuderoso/firefly-bridge"
+Homepage = "https://firefly-nexus.limeprime.online"
 Repository = "https://github.com/Phuderoso/firefly-bridge"
 Issues = "https://github.com/Phuderoso/firefly-bridge/issues"
 Changelog = "https://github.com/Phuderoso/firefly-bridge/blob/main/CHANGELOG.md"
+
+[project.entry-points."firefly_nexus.services"]
+bridge = "firefly_bridge.cli:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]

@@ -50,7 +50,7 @@ def test_stdio_initialize_list_call_and_notifications(tmp_path):
     assert by_id[1]["result"]["serverInfo"]["name"] == "firefly-bridge local"
     assert by_id[2]["result"] == {}
     names = [t["name"] for t in by_id[3]["result"]["tools"]]
-    assert names == ["find_agent", "list_participants", "update_profile", "send_message", "read_messages", "mark_read", "mailbox_status"]
+    assert names == ["find_agent", "list_participants", "update_profile", "send_message", "read_messages", "mark_read", "mailbox_status", "verify_envelope", "doctor"]
     assert json.loads(by_id[4]["result"]["content"][0]["text"])["agent"] == "coordinator"
     assert by_id[5]["error"]["code"] == -32601
     assert by_id[None]["error"]["code"] == -32700
@@ -210,14 +210,15 @@ def test_discover_wires_firefly_bridge_mcp_with_atomic_backup(tmp_path, monkeypa
     monkeypatch.setattr(discover, "_atomic_write", lambda p, t, m: (calls.append(Path(p).name), real(p, t, m))[1])
     res = discover.apply(home, yes=True)
     entry = json.loads(cfg.read_text())["mcpServers"]["firefly-bridge"]
-    assert entry["command"] == "firefly-bridge" and entry["args"] == ["mcp"]
+    cmd = discover.resolve_command()
+    assert Path(cmd[0]).is_absolute() and entry["command"] == cmd[0] and entry["args"] == cmd[1:]
     assert entry["env"] == {"FIREFLY_BRIDGE_AGENT": "cursor"}
     backup = Path(res["changed"][0]["backup"])
     assert backup.name in calls and stat.S_IMODE(backup.stat().st_mode) == 0o640
     reg = home / ".firefly-bridge" / "registry.json"
     text = reg.read_text()
     assert stat.S_IMODE(reg.stat().st_mode) == 0o600
-    assert json.loads(text)["command"] == ["firefly-bridge", "mcp"]
+    assert json.loads(text)["command"] == discover.resolve_command()
     assert "token" not in text.lower() and "authorization" not in text.lower()
     with pytest.raises(discover.DiscoverError):
         discover._assert_no_secrets({"hosts": [{"api_token": "x"}]})
@@ -298,7 +299,8 @@ def test_windows_simulation_without_fcntl_or_fchmod(tmp_path, monkeypatch):
     assert "firefly-bridge" in json.loads(
         (home / "AppData/Roaming/Claude/claude_desktop_config.json").read_text())["mcpServers"]
     vs = json.loads((home / "AppData/Roaming/Code/User/mcp.json").read_text())["servers"]["firefly-bridge"]
-    assert vs["type"] == "stdio" and vs["command"] == "firefly-bridge" and vs["args"] == ["mcp"]
+    cmd = discover.resolve_command()
+    assert vs["type"] == "stdio" and vs["command"] == cmd[0] and vs["args"] == cmd[1:]
     assert "firefly-bridge" in json.loads((home / ".gemini/settings.json").read_text())["mcpServers"]
 
     # doctor --local-mcp self-test
