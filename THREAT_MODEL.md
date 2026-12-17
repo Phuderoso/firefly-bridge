@@ -1,4 +1,4 @@
-# Threat model — 0.5.0
+# Threat model — 0.6.0
 
 Same-machine, same-user Unix broker; the local OS account and actual ACP leader
 are trusted. No cross-host or hostile-same-UID isolation is promised. No public
@@ -241,3 +241,19 @@ upgrade: cross-version fencing and real Mac behavior are not live-validated.
 Different DBs cannot be simultaneously active for a target, but a later DB switch
 does not transfer receipts, quotas or consumed IDs. Preserve the authoritative DB;
 fencing is not a global durable ledger or authorization to recover by replacement.
+
+## Network features (0.6.0)
+
+- **Ed25519 (v=2 trailers).** Receivers hold only public keys, so a receiver cannot forge a
+  sender. Anyone who can read the sender's private key file can sign as that sender; same-user
+  processes usually can. The pure-Python signer is not constant-time.
+- **Hosted mailbox client.** Outbound HTTPS only, when the user runs it. The token comes from a
+  0600 file or an environment variable and is never printed. Redirects are not followed, so the
+  token is not sent to another host. The Worker operator can read every message.
+- **Mailbox Worker.** Identity comes from the token hash, never from a body field. Tokens can be
+  revoked through a KV key without redeploying. Per-sender daily quotas for messages and images.
+  The public `/correio` flag reveals only whether one participant has unread mail.
+- **Local REST/A2A adapter.** Refuses any non-loopback bind. Every route except `/healthz` and the
+  agent card needs a bearer token from a 0600 file, compared in constant time. Request bodies are
+  capped at 64 KiB and headers are not logged. Another local user who can reach the loopback port
+  still needs the token.

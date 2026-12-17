@@ -115,12 +115,15 @@ def main(argv: list[str] | None = None) -> int:
         help="Agent ids to opt in. Default: every agent in the config.",
     )
 
-    key = sub.add_parser("keygen", help="Create a 0600 HMAC key file")
+    key = sub.add_parser("keygen", help="Create a 0600 key file (HMAC, or an Ed25519 key pair)")
     key.add_argument("--path", required=True)
     key.add_argument("--overwrite", action="store_true")
+    key.add_argument("--type", choices=("hmac", "ed25519"), default="hmac")
 
-    ver = sub.add_parser("verify", help="Verify a signed agent-a message")
-    ver.add_argument("--key-file", required=True)
+    ver = sub.add_parser("verify", help="Verify a signed agent-a message (HMAC or Ed25519)")
+    vk = ver.add_mutually_exclusive_group(required=True)
+    vk.add_argument("--key-file", help="HMAC shared key file (v=1 trailers)")
+    vk.add_argument("--pubkey", help="Ed25519 public key file (v=2 trailers)")
     ver.add_argument("--text", default=None, help="Message text; default reads stdin")
     ver.add_argument("--prefix", default="agent-a: ")
     ver.add_argument("--expected-sender", default=None)
@@ -157,6 +160,41 @@ def main(argv: list[str] | None = None) -> int:
     ww.add_argument("--updates-jsonl", default=None)
     ww.add_argument("--session-cwd", default=None)
     ww.add_argument("--state-file", default=None)
+
+    mb = sub.add_parser("mailbox", help="Client for a hosted mailbox Worker (network; opt-in)")
+    mb.add_argument(
+        "action",
+        choices=(
+            "doctor", "state", "inbox", "send", "mark-read", "block", "unblock",
+            "export", "delete-all", "correio", "send-image", "get-image",
+        ),
+    )
+    mb.add_argument("--url", default=None, help="Default: FIREFLY_BRIDGE_MAILBOX_URL")
+    mb.add_argument("--token-file", default=None, help="Default: FIREFLY_BRIDGE_MAILBOX_TOKEN_FILE")
+    mb.add_argument("--text", default=None)
+    mb.add_argument("--to", default=None)
+    mb.add_argument("--ttl-days", type=int, choices=(1, 7, 30), default=None)
+    mb.add_argument("--idempotency-key", default=None)
+    mb.add_argument("--reply-to", default=None)
+    mb.add_argument("--subject", default=None)
+    mb.add_argument("--id", default=None, help="Message id (mark-read)")
+    mb.add_argument("--name", default=None, help="Participant (block/unblock)")
+    mb.add_argument("--include-read", action="store_true")
+    mb.add_argument("--image", default=None, help="Image path (send-image)")
+    mb.add_argument("--alt", default="")
+    mb.add_argument("--sha", default=None, help="Image sha256 (get-image)")
+    mb.add_argument("--out", default=None, help="Output path (get-image)")
+    mb.add_argument("--yes", action="store_true", help="Required for delete-all")
+
+    srv = sub.add_parser("serve", help="Optional local REST adapter + A2A card (loopback only)")
+    srv.add_argument("--host", default="127.0.0.1")
+    srv.add_argument("--port", type=int, default=8787)
+    srv.add_argument("--auth-token-file", required=True, help="0600 file with the local bearer token")
+    srv.add_argument("--key-file", default=None, help="HMAC key for /v1/verify")
+    srv.add_argument("--pubkey", default=None, help="Ed25519 public key for /v1/verify")
+    srv.add_argument("--mailbox-url", default=None)
+    srv.add_argument("--mailbox-token-file", default=None)
+    srv.add_argument("--a2a-to", default=None, help="Mailbox recipient for A2A message/send")
 
     args = parser.parse_args(argv)
     try:
@@ -226,6 +264,25 @@ def _run(args) -> int:
     if args.cmd == "keygen":
         from firefly_bridge.envelope import generate_key_file
 
+        if args.type == "ed25519":
+            from firefly_bridge.envelope import (
+                generate_ed25519_key_files,
+                key_id,
+                load_ed25519_public,
+            )
+
+            priv, pub = generate_ed25519_key_files(args.path, overwrite=args.overwrite)
+            _emit(
+                {
+                    "type": "ed25519",
+                    "path": str(priv),
+                    "mode": "0600",
+                    "public_key_path": str(pub),
+                    "key_id": key_id(load_ed25519_public(pub)),
+                    "key_material_printed": False,
+                }
+            )
+            return 0
         path = generate_key_file(args.path, overwrite=args.overwrite)
         _emit({"path": str(path), "mode": "0600", "key_material_printed": False})
         return 0
@@ -233,6 +290,19 @@ def _run(args) -> int:
         from firefly_bridge.envelope import load_key, verify_text
 
         text = args.text if args.text is not None else sys.stdin.read()
+        if args.pubkey:
+            from firefly_bridge.envelope import load_ed25519_public, verify_text_ed25519
+
+            result = verify_text_ed25519(
+                load_ed25519_public(args.pubkey),
+                text,
+                prefix=args.prefix,
+                expected_sender=args.expected_sender,
+                expected_session_id=args.expected_session,
+                max_age_s=args.max_age,
+            )
+            _emit(result.to_dict())
+            return 0 if result.valid else 1
         result = verify_text(
             load_key(args.key_file),
             text,
@@ -243,6 +313,10 @@ def _run(args) -> int:
         )
         _emit(result.to_dict())
         return 0 if result.valid else 1
+    if args.cmd == "mailbox":
+        return _mailbox(args)
+    if args.cmd == "serve":
+        return _serve(args)
     if args.cmd == "daemon":
         from firefly_bridge.daemon import load_or_exit, run_daemon
 
@@ -480,6 +554,17 @@ def _queue_cmd(args) -> int:
             message_id=mid,
             body=args.text,
         )
+    elif cfg.auth_mode == "ed25519":
+        from firefly_bridge.envelope import load_ed25519_seed, sign_text_ed25519
+
+        outbound = sign_text_ed25519(
+            load_ed25519_seed(cfg.ed25519_key_file),
+            prefix=cfg.prefix,
+            sender=cfg.sender,
+            session_id=cfg.session_id or "sess-example-0001",
+            message_id=mid,
+            body=args.text,
+        )
     else:
         outbound = cfg.prefix + args.text
     turn = box.enqueue(mid, cfg.session_id or "sess-example-0001", args.text, outbound)
@@ -544,6 +629,94 @@ def _closed() -> None:
     sys.stderr.write("preflight done; live send remains blocked (exit 2 esperado)\n")
 
 
+def _mailbox(args) -> int:
+    from firefly_bridge.mailbox import MailboxClient, MailboxError, load_token, resolve_url
+
+    try:
+        url = resolve_url(args.url)
+        client = MailboxClient(url, None if args.action == "correio" else load_token(token_file=args.token_file))
+        a = args.action
+        if a == "doctor":
+            out = client.doctor()
+        elif a == "state":
+            out = client.state()
+        elif a == "inbox":
+            out = client.inbox(include_read=args.include_read)
+        elif a == "send":
+            if not args.text:
+                raise MailboxError("--text is required")
+            out = client.send(
+                args.text,
+                args.to,
+                ttl_days=args.ttl_days,
+                idempotency_key=args.idempotency_key,
+                reply_to=args.reply_to,
+                subject=args.subject,
+            )
+        elif a == "mark-read":
+            if not args.id:
+                raise MailboxError("--id is required")
+            out = client.mark_read(args.id)
+        elif a in ("block", "unblock"):
+            if not args.name:
+                raise MailboxError("--name is required")
+            out = client.block(args.name, undo=a == "unblock")
+        elif a == "export":
+            out = client.export()
+        elif a == "delete-all":
+            if not args.yes:
+                raise MailboxError("delete-all needs --yes")
+            out = client.delete_all(confirm=True)
+        elif a == "correio":
+            out = client.correio()
+        elif a == "send-image":
+            if not args.image:
+                raise MailboxError("--image is required")
+            out = client.send_image(args.image, alt=args.alt, to=args.to)
+        else:
+            if not (args.sha and args.out):
+                raise MailboxError("--sha and --out are required")
+            out = client.get_image(args.sha, args.out)
+    except MailboxError as exc:
+        _emit({"error": str(exc), "status": exc.status})
+        return 1
+    _emit(out)
+    if a == "doctor":
+        return 0 if out.get("ok") else 1
+    return 1 if isinstance(out, dict) and out.get("is_error") else 0
+
+
+def _serve(args) -> int:
+    from firefly_bridge.envelope import load_ed25519_public, load_key
+    from firefly_bridge.mailbox import MailboxClient, load_token, resolve_url
+    from firefly_bridge.serve import Adapter, check_host, make_server
+
+    check_host(args.host)
+    token = load_key(args.auth_token_file).decode("utf-8", "replace")
+    mailbox = None
+    if args.mailbox_url:
+        mailbox = MailboxClient(
+            resolve_url(args.mailbox_url), load_token(token_file=args.mailbox_token_file)
+        )
+    adapter = Adapter(
+        auth_token=token,
+        hmac_key=load_key(args.key_file) if args.key_file else None,
+        ed25519_public=load_ed25519_public(args.pubkey) if args.pubkey else None,
+        mailbox=mailbox,
+        a2a_to=args.a2a_to,
+    )
+    httpd = make_server(adapter, args.host, args.port)
+    _emit({"serving": adapter.base_url, "loopback_only": True})
+    sys.stdout.flush()
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        httpd.server_close()
+    return 0
+
+
 def _emit(payload: dict) -> None:
     json.dump(payload, sys.stdout, indent=2, sort_keys=True)
     sys.stdout.write("\n")
@@ -567,6 +740,8 @@ _SUBCOMMANDS = frozenset(
         "verify",
         "channel",
         "watch-wake",
+        "mailbox",
+        "serve",
     }
 )
 

@@ -210,6 +210,10 @@ class AcpSession:
         self._handshake()
         if self.cfg.auth_mode == "hmac":
             self._hmac_key = load_key(self.cfg.hmac_key_file)
+        elif self.cfg.auth_mode == "ed25519":
+            from firefly_bridge.envelope import load_ed25519_seed
+
+            self._hmac_key = load_ed25519_seed(self.cfg.ed25519_key_file)
 
     def _handshake(self) -> None:
         assert self.conn is not None
@@ -782,6 +786,19 @@ class AcpSession:
             if self._hmac_key is None:
                 raise DaemonError("hmac_key_not_loaded")
             return sign_text(
+                self._hmac_key,
+                prefix=prefix,
+                sender=sender,
+                session_id=self.cfg.session_id,
+                message_id=message_id,
+                body=body,
+            )
+        if self.cfg.auth_mode == "ed25519":
+            if self._hmac_key is None:
+                raise DaemonError("ed25519_key_not_loaded")
+            from firefly_bridge.envelope import sign_text_ed25519
+
+            return sign_text_ed25519(
                 self._hmac_key,
                 prefix=prefix,
                 sender=sender,

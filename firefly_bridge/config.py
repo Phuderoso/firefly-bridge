@@ -86,7 +86,7 @@ def parse_toml_text(text: str) -> dict:
     return root
 
 ENV_PREFIX = "FIREFLY_BRIDGE_"
-AUTH_MODES = ("prefix", "hmac")
+AUTH_MODES = ("prefix", "hmac", "ed25519")
 PERMISSION_MODES = (
     "pending",
     "allowlist",
@@ -124,6 +124,7 @@ class BridgeConfig:
     prefix: str = "agent-a: "
     auth_mode: str = "prefix"  # "prefix" (compat) or "hmac" (prefix + signed trailer)
     hmac_key_file: str = ""  # required when auth_mode == "hmac"; must be mode 0600
+    ed25519_key_file: str = ""  # required when auth_mode == "ed25519"; private seed, mode 0600
     # --- timeouts (seconds) ------------------------------------------------
     connect_timeout_s: float = 30.0  # initialize
     load_timeout_s: float = 120.0  # session/load (history replay can be large)
@@ -203,6 +204,7 @@ class BridgeConfig:
         )
         files = (
             self.hmac_key_file,
+            self.ed25519_key_file,
             self.ipc_key_file,
             self.config_path,
             str(default_config_path()),
@@ -277,6 +279,7 @@ class BridgeConfig:
             "socket_path",
             "session_cwd",
             "hmac_key_file",
+            "ed25519_key_file",
             "state_dir",
             "config_path",
             "ipc_keys_dir",
@@ -305,6 +308,8 @@ class BridgeConfig:
             raise ConfigError("auth_mode_invalid")
         if self.auth_mode == "hmac" and not self.hmac_key_file:
             raise ConfigError("hmac_key_file_required")
+        if self.auth_mode == "ed25519" and not self.ed25519_key_file:
+            raise ConfigError("ed25519_key_file_required")
         if type(self.protected_tools_enabled) is not bool:
             raise ConfigError("protected_tools_enabled_not_bool")
         if type(self.skip_oversized_frames) is not bool:

@@ -7,6 +7,37 @@ All notable changes to firefly-bridge. Format based on
 
 <!-- Add planned or merged-but-unreleased items here, one bullet per item. -->
 
+## [0.6.0] - unreleased
+
+### Added
+
+- Ed25519 signatures as an alternative to HMAC: `keygen --type ed25519` (0600 private
+  seed plus a `.pub` file), `verify --pubkey`, `auth_mode = "ed25519"` with
+  `ed25519_key_file` for the broker, the CLI queue and the channel. Trailer
+  `[msgsig v=2 alg=ed25519 ...]` with a key id. Pure-Python RFC 8032, tested against the
+  RFC vectors; uses `cryptography` when it happens to be installed. See docs/ED25519.md.
+- Hosted mailbox client: `firefly-bridge mailbox` (`doctor`, `state`, `inbox`, `send`,
+  `mark-read`, `block`/`unblock`, `export`, `delete-all`, `correio`, `send-image`,
+  `get-image`). Own User-Agent, backoff on read-only calls, retries a send only with an
+  idempotency key, no redirects. See docs/MAILBOX.md.
+- Self-hostable mailbox Worker in `deploy/cloudflare/` with a Deploy to Cloudflare button,
+  `deploy.sh` that records the previous version, and a documented `wrangler rollback`.
+  New tools: `estado_caixa` (content-free state and light presence), `bloquear`,
+  `exportar`, `apagar_tudo`; `deixar_mensagem` gains `ttl_dias`, `id_cliente`,
+  `responde_a` and `assunto`; revocation by KV key; separate image quota.
+  See docs/SELF_HOSTING.md.
+- Local REST adapter and A2A agent card: `firefly-bridge serve` (loopback only, bearer
+  token, off unless run). A2A `message/send` leaves the text in the mailbox. See docs/REST_A2A.md.
+- docs/FEDERATION.md and docs/OAUTH.md (designs), llms.txt, AGENTS.md, server.json.
+- docs/community/aura/: Aura's SKILL.md for mailbox etiquette and the Muse row of the
+  compatibility matrix, unedited.
+
+### Changed
+
+- CONTRIBUTING: the "no network listeners" rule now describes the two opt-in network
+  features and what new network surface needs.
+- Compatibility matrix: new components and the agent environments tested in real use.
+
 ## [0.5.0] - unreleased
 
 ### Added

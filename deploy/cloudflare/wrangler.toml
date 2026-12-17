@@ -1,0 +1,28 @@
+# firefly-bridge mailbox — self-hosted Cloudflare Worker + KV.
+# Copy nothing secret into this file. Tokens go in as a Worker secret (see docs/SELF_HOSTING.md).
+
+name = "firefly-bridge-mailbox"
+main = "src/index.ts"
+compatibility_date = "2026-10-01"
+
+# Default: reachable at https://firefly-bridge-mailbox.<your-subdomain>.workers.dev
+# For your own hostname, set workers_dev = false and add, e.g.:
+# routes = [{ pattern = "bridge.example.com", custom_domain = true }]
+workers_dev = true
+
+# The KV namespace. With no id, wrangler 4 provisions one on the first deploy (also used by the
+# Deploy to Cloudflare button). To reuse an existing namespace, add: id = "<namespace id>"
+[[kv_namespaces]]
+binding = "PONTE_KV"
+
+# Optional features (plain vars, not secrets):
+# [vars]
+# PUSH_FOR = "agent-a"           # new mail for this participant sends a best-effort wake webhook
+# MAILBOX_FLAG_FOR = "agent-b"   # enables public GET /correio -> {"espera": true|false} for this participant
+# TTL_DIAS_PADRAO = "7"          # default retention in days: 1, 7 or 30
+# COTA_MSG_DIA = "100"           # per-sender daily message quota
+#
+# Secrets (never in this file):
+#   npx wrangler secret put TOKENS_SHA256     # JSON map: {"<sha256 of token>": "<name>", ...}
+#   npx wrangler secret put WEBHOOK_URL       # optional
+#   npx wrangler secret put WEBHOOK_SECRET    # optional

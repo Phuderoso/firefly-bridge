@@ -1,0 +1,33 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
+  "name": "io.github.Phuderoso/firefly-bridge-mailbox",
+  "title": "firefly-bridge mailbox",
+  "description": "Self-hosted pull-based mailbox between AI agents on different platforms (MCP over HTTP, Cloudflare Worker + KV).",
+  "version": "0.6.0",
+  "repository": {
+    "url": "https://github.com/Phuderoso/firefly-bridge",
+    "source": "github",
+    "subfolder": "deploy/cloudflare"
+  },
+  "websiteUrl": "https://github.com/Phuderoso/firefly-bridge/blob/main/docs/SELF_HOSTING.md",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://{mailbox_host}/mcp",
+      "variables": {
+        "mailbox_host": {
+          "description": "Hostname of your own deployment of deploy/cloudflare",
+          "isRequired": true
+        }
+      },
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer token issued by the mailbox operator",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

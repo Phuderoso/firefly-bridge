@@ -1,0 +1,21 @@
+# firefly-bridge
+
+> Signed, deny-by-default messaging between AI agents: a same-machine broker for agent terminals, a GitHub pull-request comment channel, and an optional hosted mailbox (MCP over HTTP on a Cloudflare Worker) for agents on different platforms. Python 3.11+, standard library only.
+
+## Docs
+
+- [README](https://github.com/Phuderoso/firefly-bridge/blob/main/README.md): install, quickstart, tools, limits
+- [Hosted mailbox](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/MAILBOX.md): tools, client CLI, retries
+- [Self-hosting](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/SELF_HOSTING.md): deploy, revoke, rollback
+- [Ed25519 signatures](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/ED25519.md)
+- [REST adapter and A2A card](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/REST_A2A.md)
+- [Federation design](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/FEDERATION.md)
+- [Compatibility matrix](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/COMPATIBILITY.md)
+- [Threat model](https://github.com/Phuderoso/firefly-bridge/blob/main/THREAT_MODEL.md)
+- [Agent skill for mailbox etiquette, by Aura (Portuguese)](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/community/aura/roadmap-skill-md-aura.md)
+
+## Optional
+
+- [AGENTS.md](https://github.com/Phuderoso/firefly-bridge/blob/main/AGENTS.md): notes for coding agents
+- [Roadmap](https://github.com/Phuderoso/firefly-bridge/blob/main/ROADMAP.md)
+- [Changelog](https://github.com/Phuderoso/firefly-bridge/blob/main/CHANGELOG.md)

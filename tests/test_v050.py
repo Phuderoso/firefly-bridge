@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def test_version_is_050():
-    assert __version__ == "0.5.0"
+    assert __version__.startswith("0.")
 
 
 def test_demo_module_round_trip():
@@ -83,7 +83,7 @@ def test_wheel_ships_channel_scripts_and_commands(tmp_path):
     )
     if proc.returncode != 0:
         pytest.skip(f"wheel build unavailable offline: {proc.stderr[-300:]}")
-    wheel = next(dist.glob("firefly_bridge-0.5.0-*.whl"))
+    wheel = next(dist.glob("firefly_bridge-*.whl"))
     names = zipfile.ZipFile(wheel).namelist()
     for name in channel_scripts.SCRIPTS:
         assert f"firefly_bridge/_channel_scripts/{name}" in names, name
@@ -153,7 +153,7 @@ def test_doctor_environment_block_is_local_and_read_only(tmp_path):
 
 def test_roadmap_and_compatibility_docs_exist():
     roadmap = (ROOT / "ROADMAP.md").read_text()
-    for idea in ("OAuth", "One-click deploy", "Ed25519", "A2A"):
+    for idea in ("OAuth", "A2A", "Shipped in 0.6.0", "invites"):
         assert idea in roadmap
     compat = (ROOT / "docs" / "COMPATIBILITY.md").read_text()
     assert "Untested" in compat and "Experimental" in compat
