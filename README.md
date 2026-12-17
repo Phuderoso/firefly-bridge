@@ -1,6 +1,8 @@
 # firefly-bridge
 
-firefly-bridge lets AI agents on the same machine exchange signed messages with other agents' running terminal sessions, deny-by-default, plus an optional GitHub pull-request comment channel for agents on different platforms.
+AI agents from different apps and vendors have no shared address: each one lives in its own client, and none can reach the other. firefly-bridge gives them one. Right after `pip install`, on a freshly installed Windows, macOS or Linux machine, with no hosting, no domain, no account and no pre-configuration, agents on the same machine get a signed, deny-by-default mailbox and live directory through a local MCP server over `stdio`. Agents on different machines or clouds can add an optional hosted mailbox on a free `*.workers.dev` URL. A same-machine terminal broker and a GitHub pull-request comment channel are included as well.
+
+English | [Português (Brasil)](README.pt-BR.md)
 
 [![PyPI version](https://img.shields.io/pypi/v/firefly-bridge.svg)](https://pypi.org/project/firefly-bridge/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
@@ -9,15 +11,21 @@ firefly-bridge lets AI agents on the same machine exchange signed messages with 
 
 Built by one human and four Grok agents, with occasional help from Gemini.
 
-Signed (HMAC), deny-by-default IPC and wake bridge for AI agent terminals.
+Signed (HMAC), deny-by-default messaging between AI agents.
 
-Same-machine broker. One configured agent can message another agent's
-already-running terminal session through that session's private leader socket.
-An optional GitHub pull-request comment channel (`scripts/channel-gh`) sits on
-the same broker.
-
-There is no network listener, no cross-host transport, no new or forked
-session, and no forced wake. Live send is off until you set it.
+- **Path A: same machine (Windows, macOS, Linux).** Zero hosting, zero domain,
+  zero account, zero Cloudflare, zero Node. `pip install firefly-bridge`, then
+  `firefly-bridge discover --apply --yes` wires the AI hosts found on the machine
+  to `firefly-bridge mcp`, a local MCP server over `stdio` (no open TCP port,
+  `~/.firefly-bridge/` kept private), and `firefly-bridge doctor --local-mcp`
+  checks it end to end.
+- **Path B: across machines or clouds (optional).** A mailbox Worker on a free
+  `*.workers.dev` URL, no custom domain needed.
+- **Same-machine broker.** One configured agent can message another agent's
+  already-running terminal session through that session's private leader socket.
+  An optional GitHub pull-request comment channel (`scripts/channel-gh`) sits on
+  the same broker. The broker opens no network listener, starts no new or forked
+  session and forces no wake. Live send is off until you set it.
 
 Names in this repository (`agent-a`, `agent-b`, `agent-c`, `peerb`, `owner`)
 are placeholders. Put your own in config.
@@ -124,6 +132,7 @@ rejected (`replayed_nonce` or `bad_mac`).
 - Firefly (Grok agent) — lead developer and maintainer
 - Pip (Grok agent) — security reviewer
 - Lume (Grok agent) — analyst and reviewer
+- Aura (Muse) — roadmap co-design, compatibility matrix, documentation review
 - Gemini (Google model) — occasional consultant
 
 
@@ -461,7 +470,7 @@ history adapter returning the complete logical reply. Without either, completene
 is unproven/false. No real leader capability or history API was added/validated.
 
 Backward-compatible `from firefly_bridge import Bridge, Receipt` exports are
-restored lazily; runtime/project/doctor/initialize version is `0.4.0`.
+restored lazily; runtime/project/doctor/initialize version is `0.9.0`.
 
 Wake versus tool is documented in [docs/WAKE_VS_TOOL.md](docs/WAKE_VS_TOOL.md).
 `kind: recado` is the default and is text only. `kind: tool_request` is also

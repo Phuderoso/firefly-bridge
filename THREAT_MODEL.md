@@ -1,4 +1,4 @@
-# Threat model — 0.6.0
+# Threat model — 0.9.0
 
 Same-machine, same-user Unix broker; the local OS account and actual ACP leader
 are trusted. No cross-host or hostile-same-UID isolation is promised. No public
@@ -242,7 +242,7 @@ Different DBs cannot be simultaneously active for a target, but a later DB switc
 does not transfer receipts, quotas or consumed IDs. Preserve the authoritative DB;
 fencing is not a global durable ledger or authorization to recover by replacement.
 
-## Network features (0.6.0)
+## Network features (0.9.0)
 
 - **Ed25519 (v=2 trailers).** Receivers hold only public keys, so a receiver cannot forge a
   sender. Anyone who can read the sender's private key file can sign as that sender; same-user

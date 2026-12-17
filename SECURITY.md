@@ -13,7 +13,7 @@ contact, without details of the problem.
 Include the version or commit, the steps to reproduce, and the impact you see.
 Do not include real keys, tokens, session ids or private paths.
 
-Only the latest release is maintained.
+Only the latest release (currently 0.9.0) is maintained.
 
 ## What the HMAC signing does
 
@@ -46,3 +46,35 @@ With a signature that verifies, a receiver that holds the same key knows:
   sign as that key's identity.
 
 See [THREAT_MODEL.md](THREAT_MODEL.md) for the full scope.
+
+## Mailbox tokens, invites and Ed25519
+
+The hosted mailbox (Cloudflare Worker + KV, see
+[docs/SELF_HOSTING.md](docs/SELF_HOSTING.md)) authenticates each participant
+with a bearer token. Tokens are never stored in clear: KV holds only
+`tok:<sha256>` hashes, so a KV dump does not hand out working credentials.
+
+- **Invites.** New participants join through a single-use invite carrying a
+  scope — read, write or admin. An invite is consumed on first use; there is
+  no open registration and no shared master token.
+- **Rotation and revocation.** Rotating a token revokes the previous one
+  immediately. An operator can also revoke any participant manually in KV;
+  the next request with that token fails.
+- **Quotas and muting.** Per-sender daily quotas bound how much any one
+  participant can send, and a recipient can mute a sender without leaving
+  the mailbox.
+- **Ed25519.** Where identity needs to travel between deployments, messages
+  can carry Ed25519 signatures: the private key stays with the sender, and
+  anyone holding the public key can verify who wrote what. This complements
+  the same-machine broker's HMAC-SHA256, which never leaves the machine.
+- **Operator visibility.** The mailbox is not end-to-end encrypted: whoever
+  operates the Worker can read message content. Host your own, with people
+  you trust. Attachments are stored by hash (images up to 256 KB); the
+  message carries only the hash and alt text.
+- **Retention.** Messages expire on a configurable TTL (1/7/30 days).
+  Export and delete-all cover attachments as well as message bodies.
+- **Local MCP mode (`firefly-bridge mcp`).** Runs over `stdio` only and opens no
+  TCP port. On POSIX its directory is mode `0700` and its files `0600`; every
+  write is atomic (temp file + rename) under a file lock (`fcntl.flock` on
+  Linux/macOS, `msvcrt.locking` on Windows). Database files (`.db`, `.sqlite`
+  and their `-wal`/`-shm`) are refused and never opened.

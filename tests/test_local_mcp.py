@@ -236,3 +236,87 @@ def test_doctor_local_mcp_self_test(tmp_path, monkeypatch, capsys):
     assert main(["doctor", "--local-mcp"]) == 0
     assert json.loads(capsys.readouterr().out)["local_mcp"] == "ok"
     assert not (tmp_path / ".firefly-bridge").exists()  # never touches the real mailbox
+
+
+# ---------------------------------------------------------------- Windows simulation
+class _FakeMsvcrt:
+    """Stand-in for the Windows-only msvcrt module: records byte-range lock calls."""
+
+    LK_UNLCK, LK_LOCK, LK_NBLCK = 0, 1, 2
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[int, int]] = []
+
+    def locking(self, fd: int, mode: int, nbytes: int) -> None:
+        assert os.lseek(fd, 0, os.SEEK_CUR) == 0  # locks byte 0, like the real call expects
+        assert os.fstat(fd).st_size >= 1
+        self.calls.append((mode, nbytes))
+
+
+def test_windows_simulation_without_fcntl_or_fchmod(tmp_path, monkeypatch):
+    """Simulate Windows: no fcntl, msvcrt.locking instead, no os.fchmod. Nothing may crash."""
+    fake = _FakeMsvcrt()
+    monkeypatch.setattr(local_mcp, "fcntl", None)
+    monkeypatch.setattr(local_mcp, "msvcrt", fake)
+    monkeypatch.delattr(os, "fchmod", raising=False)
+
+    d = tmp_path / "fb" / "local-mailbox"
+    alice, bob = LocalMCP(d, "alice"), LocalMCP(d, "bob")
+    call(bob, "update_profile", {"role": "inbox"})
+    sent, err = call(alice, "send_message", {"to": "bob", "body": "oi do windows"})
+    assert not err
+    got, err = call(bob, "read_messages", {})
+    assert not err and any(m.get("id") == sent.get("id") for m in got["messages"])
+    with pytest.raises(local_mcp.ToolError):
+        local_mcp.atomic_write(d / "x.sqlite", "{}")
+
+    modes = [m for m, _ in fake.calls]
+    assert fake.LK_LOCK in modes and fake.LK_UNLCK in modes
+    assert modes.count(fake.LK_LOCK) == modes.count(fake.LK_UNLCK)  # every lock is released
+
+    # discover --apply --yes on the simulated Windows home
+    home = tmp_path / "winhome"
+    for rel, body in (
+        (".cursor/mcp.json", {"mcpServers": {}}),
+        ("AppData/Roaming/Claude/claude_desktop_config.json", {"mcpServers": {}}),
+        ("AppData/Roaming/Code/User/mcp.json", {"servers": {}}),
+        (".gemini/settings.json", {"mcpServers": {}}),
+    ):
+        p = home / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(body))
+    before = {p: p.read_bytes() for p in home.rglob("*.json")}
+    rows = discover.scan(home)  # read-only default
+    found = {r["host"] for r in rows if r["status"] == "found"}
+    assert {"cursor", "claude-desktop", "vscode", "gemini-cli"} <= found
+    assert {p: p.read_bytes() for p in home.rglob("*.json")} == before
+    with pytest.raises(discover.DiscoverError):
+        discover.apply(home, yes=False)
+    res = discover.apply(home, yes=True)
+    assert {c["host"] for c in res["changed"]} == {"cursor", "claude-desktop", "vscode", "gemini-cli"}
+    assert "firefly-bridge" in json.loads((home / ".cursor/mcp.json").read_text())["mcpServers"]
+    assert "firefly-bridge" in json.loads(
+        (home / "AppData/Roaming/Claude/claude_desktop_config.json").read_text())["mcpServers"]
+    vs = json.loads((home / "AppData/Roaming/Code/User/mcp.json").read_text())["servers"]["firefly-bridge"]
+    assert vs["type"] == "stdio" and vs["command"] == "firefly-bridge" and vs["args"] == ["mcp"]
+    assert "firefly-bridge" in json.loads((home / ".gemini/settings.json").read_text())["mcpServers"]
+
+    # doctor --local-mcp self-test
+    assert local_mcp.self_test() == {"local_mcp": "ok"}
+
+
+def test_windows_redirected_appdata_is_detected(tmp_path, monkeypatch):
+    home = tmp_path / "profile"
+    home.mkdir()
+    redirected = tmp_path / "D_drive" / "Roaming"
+    cfg = redirected / "Claude" / "claude_desktop_config.json"
+    cfg.parent.mkdir(parents=True)
+    cfg.write_text(json.dumps({"mcpServers": {}}))
+    monkeypatch.setattr(discover.Path, "home", classmethod(lambda cls: home))
+    monkeypatch.setenv("APPDATA", str(redirected))
+    rows = {r["host"]: r for r in discover.scan(None)}
+    assert rows["claude-desktop"]["status"] == "found"
+    assert rows["claude-desktop"]["config"] == str(cfg)
+    # explicit --home keeps the scan inside that home (APPDATA ignored)
+    rows = {r["host"]: r for r in discover.scan(home)}
+    assert rows["claude-desktop"]["status"] == "not found"

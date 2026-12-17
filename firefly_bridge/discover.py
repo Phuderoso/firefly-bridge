@@ -46,7 +46,21 @@ HOSTS: list[dict[str, Any]] = [
     {"host": "zed", "paths": [".config/zed/settings.json"], "section": ["context_servers"], "fmt": "json"},
     {"host": "openclaw", "paths": [".openclaw/openclaw.json"], "section": ["mcp", "servers"], "fmt": "json"},
     {"host": "openbot", "paths": [], "db": [".openbot/openbot.db", "openbot.db", ".config/openbot/openbot.db"], "section": [], "fmt": "db"},
+    {"host": "vscode", "paths": [
+        ".config/Code/User/mcp.json",
+        "Library/Application Support/Code/User/mcp.json",
+        "AppData/Roaming/Code/User/mcp.json",
+    ], "section": ["servers"], "fmt": "json"},
+    {"host": "gemini-cli", "paths": [".gemini/settings.json"], "section": ["mcpServers"], "fmt": "json"},
 ]
+
+# Hosts whose per-user config lives under the OS config dir (APPDATA on Windows, which can be
+# redirected away from %USERPROFILE%\AppData\Roaming). Checked under %APPDATA% on Windows
+# when scanning the real user (no --home override).
+WINDOWS_APPDATA_PATHS: dict[str, str] = {
+    "claude-desktop": "Claude/claude_desktop_config.json",
+    "vscode": "Code/User/mcp.json",
+}
 
 
 class DiscoverError(Exception):
@@ -89,8 +103,12 @@ def scan(home: str | Path | None = None) -> list[dict[str, Any]]:
                 row["note"] = "configuration lives in a live database; discover never opens it"
             rows.append(row)
             continue
-        for rel in h["paths"]:
-            p = base / rel
+        candidates = [base / rel for rel in h["paths"]]
+        if home is None and h["host"] in WINDOWS_APPDATA_PATHS:
+            appdata = os.environ.get("APPDATA")
+            if appdata:
+                candidates.append(Path(appdata) / WINDOWS_APPDATA_PATHS[h["host"]])
+        for p in candidates:
             if is_database_path(p):
                 continue
             if not p.is_file():
@@ -143,7 +161,8 @@ def _atomic_write(path: Path, text: str, mode: int) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(prefix="." + path.name + ".", dir=str(path.parent))
     try:
-        os.fchmod(fd, mode)
+        if hasattr(os, "fchmod"):  # not available on Windows
+            os.fchmod(fd, mode)
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(text)
             f.flush()
@@ -203,6 +222,8 @@ def apply(home: str | Path | None = None, *, yes: bool = False, mailbox_url: str
         if ENTRY_NAME in node:
             continue
         node[ENTRY_NAME] = dict(entry)
+        if h["host"] == "vscode":
+            node[ENTRY_NAME] = {"type": "stdio", **node[ENTRY_NAME]}
         # Each host gets its own local identity (no secret: just the host slug).
         node[ENTRY_NAME]["env"] = {**entry.get("env", {}), "FIREFLY_BRIDGE_AGENT": r["host"]}
         mode = stat.S_IMODE(p.stat().st_mode)

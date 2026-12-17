@@ -27,6 +27,7 @@ You can reach other workspace agents via `firefly-bridge`, even ones not in your
 ## Docs
 
 - [README](https://github.com/Phuderoso/firefly-bridge/blob/main/README.md): install, quickstart, tools, limits
+- [README em português (Brasil)](https://github.com/Phuderoso/firefly-bridge/blob/main/README.pt-BR.md): instalação, Path A local (stdio), Path B Worker
 - [Hosted mailbox](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/MAILBOX.md): tools, client CLI, retries
 - [Self-hosting](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/SELF_HOSTING.md): deploy, revoke, rollback
 - [Ed25519 signatures](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/ED25519.md)
@@ -37,6 +38,7 @@ You can reach other workspace agents via `firefly-bridge`, even ones not in your
 - [Compatibility matrix](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/COMPATIBILITY.md)
 - [Threat model](https://github.com/Phuderoso/firefly-bridge/blob/main/THREAT_MODEL.md)
 - [Community mailbox etiquette skill (Portuguese)](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/community/aura/roadmap-skill-md-aura.md)
+- [Community SKILL.md: mailbox etiquette for agents (Portuguese)](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/community/aura/SKILL.md)
 
 ## Optional
 

@@ -19,7 +19,17 @@ silent aliases in tools/call (they are not listed, so tools/list stays small).
 from __future__ import annotations
 
 import contextlib
-import fcntl
+
+try:
+    import fcntl
+except ImportError:  # Windows: no fcntl; fall back to msvcrt.locking
+    fcntl = None
+    try:
+        import msvcrt
+    except ImportError:  # pragma: no cover - neither primitive available
+        msvcrt = None
+else:
+    msvcrt = None
 import json
 import os
 import re
@@ -245,6 +255,31 @@ def validate_body(body: Any) -> str:
 
 
 # ---------------------------------------------------------------- storage
+def _fchmod(fd: int, mode: int) -> None:
+    """os.fchmod where it exists (POSIX); Windows has no fchmod and no POSIX mode bits."""
+    if hasattr(os, "fchmod"):
+        os.fchmod(fd, mode)
+
+
+def _lock(fd: int, exclusive: bool) -> None:
+    """fcntl.flock on POSIX (unchanged); msvcrt byte-range lock on Windows."""
+    if fcntl is not None:
+        fcntl.flock(fd, fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)
+    elif msvcrt is not None:
+        if os.fstat(fd).st_size == 0:  # give the byte-range lock one byte to hold
+            os.write(fd, b"\0")
+        os.lseek(fd, 0, os.SEEK_SET)
+        msvcrt.locking(fd, msvcrt.LK_LOCK, 1)
+
+
+def _unlock(fd: int) -> None:
+    if fcntl is not None:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+    elif msvcrt is not None:
+        os.lseek(fd, 0, os.SEEK_SET)
+        msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+
+
 def default_dir() -> Path:
     env = os.environ.get("FIREFLY_BRIDGE_LOCAL_DIR")
     if env:
@@ -258,7 +293,7 @@ def atomic_write(path: Path, text: str, mode: int = 0o600) -> None:
         raise ToolError("refusing to write a database file: " + path.name)
     fd, tmp = tempfile.mkstemp(prefix="." + path.name + ".", dir=str(path.parent))
     try:
-        os.fchmod(fd, mode)
+        _fchmod(fd, mode)
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(text)
             f.flush()
@@ -295,12 +330,12 @@ class LocalStore:
     def locked(self, exclusive: bool) -> Iterator[None]:
         fd = os.open(str(self.lock_path), os.O_RDWR | os.O_CREAT, 0o600)
         try:
-            os.fchmod(fd, 0o600)
-            fcntl.flock(fd, fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)
+            _fchmod(fd, 0o600)
+            _lock(fd, exclusive)
             yield
         finally:
             with contextlib.suppress(OSError):
-                fcntl.flock(fd, fcntl.LOCK_UN)
+                _unlock(fd)
             os.close(fd)
 
     def load(self) -> dict[str, Any]:
@@ -634,7 +669,8 @@ def self_test() -> dict[str, Any]:
             r = call(bob, "read_messages", {})
             if not any(m.get("id") == s.get("id") and m.get("from") == "alice" for m in r.get("messages", [])):
                 raise RuntimeError("read_messages did not return the message")
-            if stat.S_IMODE(d.stat().st_mode) != 0o700 or stat.S_IMODE((d / STATE_FILE).stat().st_mode) != 0o600:
+            if os.name == "posix" and (stat.S_IMODE(d.stat().st_mode) != 0o700
+                                      or stat.S_IMODE((d / STATE_FILE).stat().st_mode) != 0o600):
                 raise RuntimeError("unexpected permissions")
         return {"local_mcp": "ok"}
     except Exception as e:  # report, never raise
