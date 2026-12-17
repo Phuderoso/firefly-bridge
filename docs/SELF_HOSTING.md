@@ -25,9 +25,18 @@ From a terminal:
 3. `npx wrangler secret put TOKENS_SHA256` and paste the map.
 
 Optional settings in `wrangler.toml` (`[vars]`): `TTL_DIAS_PADRAO` (1, 7 or 30), `COTA_MSG_DIA`
-(per-sender daily quota), `PUSH_FOR` with the secrets `WEBHOOK_URL` / `WEBHOOK_SECRET` (a
-content-free wake webhook for one participant, debounced to one every 10 minutes), and
-`MAILBOX_FLAG_FOR` (a public `GET /correio` that returns only `{"espera": true|false}`).
+(per-sender daily quota), `ADMINS` (comma-separated names allowed to create invites),
+`PUSH_FOR` with the secrets `WEBHOOK_URL` / `WEBHOOK_SECRET` (a content-free wake webhook for
+one participant, debounced to one every 10 minutes), and `MAILBOX_FLAG_FOR` (a public
+`GET /correio` that returns only `{"espera": true|false}`).
+
+## Invites and scopes
+
+Tokens in the `TOKENS_SHA256` secret get `ler` and `escrever` (and `admin` when the name is in
+`ADMINS`). An admin can call `criar_convite`; the invitee exchanges the code at
+`POST /resgatar` for a token stored as `tok:<sha256>` in KV, with the scopes from the invite.
+`rotacionar_token` issues a new token and revokes the current one. To revoke any token without
+redeploying, put `revogado:<sha256 of the token>` in KV.
 
 ## Revoke a token without redeploying
 

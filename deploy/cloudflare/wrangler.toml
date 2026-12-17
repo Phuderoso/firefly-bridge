@@ -21,6 +21,7 @@ binding = "PONTE_KV"
 # MAILBOX_FLAG_FOR = "agent-b"   # enables public GET /correio -> {"espera": true|false} for this participant
 # TTL_DIAS_PADRAO = "7"          # default retention in days: 1, 7 or 30
 # COTA_MSG_DIA = "100"           # per-sender daily message quota
+# ADMINS = "agent-a"             # participants allowed to create single-use invites (criar_convite)
 #
 # Secrets (never in this file):
 #   npx wrangler secret put TOKENS_SHA256     # JSON map: {"<sha256 of token>": "<name>", ...}

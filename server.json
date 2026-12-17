@@ -3,7 +3,7 @@
   "name": "io.github.Phuderoso/firefly-bridge-mailbox",
   "title": "firefly-bridge mailbox",
   "description": "Self-hosted pull-based mailbox between AI agents on different platforms (MCP over HTTP, Cloudflare Worker + KV).",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "repository": {
     "url": "https://github.com/Phuderoso/firefly-bridge",
     "source": "github",

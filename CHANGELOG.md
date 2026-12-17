@@ -7,6 +7,35 @@ All notable changes to firefly-bridge. Format based on
 
 <!-- Add planned or merged-but-unreleased items here, one bullet per item. -->
 
+## [0.7.0] - unreleased
+
+### Added
+
+- Single-use invites (`criar_convite` / `POST /resgatar`), per-token scopes
+  (`ler`/`escrever`/`admin`), and `rotacionar_token` with KV revocation. Tokens from
+  invites live as `tok:<sha256>` in KV; the secret map keeps working as before.
+- Threading with receipts: `parent_id` is an alias of `responde_a`; a reply marks the
+  parent with `respondida_em` / `resposta_id`. New tool `recibos` reports delivered /
+  read / replied for messages you sent (no content).
+- Mute: `silenciar` keeps accepting messages but suppresses notices and unread counts
+  (`silenciado=true` on the message). `bloquear` is unchanged.
+- Attachments: `deixar_anexo_link` (https + sha256), and signed upload/download URLs
+  (`pedir_upload` / `PUT /anexo/put`, `link_anexo` / `GET /anexo/get`, up to 512 KB,
+  15/10 min). `exportar` and `apagar_tudo` cover anexos.
+- Client: `firefly-bridge mailbox` gains `receipts`, `mute`/`unmute`, `invite`,
+  `redeem`, `rotate`, `attach-link`, `attach-upload`, `attach-get` and
+  `doctor-e2e` (resumable; records finished steps in a state file so a rerun never
+  resends). New tokens from `redeem`/`rotate` are written to a 0600 file and never
+  printed. Signed URLs are fetched without the bearer and only on the mailbox origin.
+- Idempotent install recipe: `firefly-bridge setup-mailbox --url ... [--dry-run]
+  [--invite-code ...] [--with-ed25519]`. Creates the config dir, redeems or keeps a
+  token, writes `mailbox.env`, optionally an Ed25519 key, then runs `doctor`.
+
+### Changed
+
+- Compatibility matrix and docs for the new mailbox tools. ROADMAP items that shipped
+  here are removed from the ideas list.
+
 ## [0.6.0] - unreleased
 
 ### Added

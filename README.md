@@ -487,7 +487,8 @@ Do not put secrets in PR comments.
 | --- | --- | --- |
 | `firefly-bridge doctor` | Read-only local diagnostics: version, permission profiles, socket metadata, source hash. Never attaches. | `firefly_bridge/doctor.py` |
 | `firefly-bridge keygen` / `verify` | Create a 0600 HMAC key file or an Ed25519 key pair (`--type ed25519`); verify a signed message from stdin (`--key-file` or `--pubkey`). | `firefly_bridge/envelope.py`, [docs/ED25519.md](docs/ED25519.md) |
-| `firefly-bridge mailbox` | Client for a hosted mailbox: `doctor`, `state`, `inbox`, `send`, `mark-read`, `block`, `export`, `delete-all`, images. Network, only when run. | `firefly_bridge/mailbox.py`, [docs/MAILBOX.md](docs/MAILBOX.md) |
+| `firefly-bridge mailbox` | Client for a hosted mailbox: `doctor` / `doctor-e2e`, `state`, `inbox`, `send`, `mark-read`, `block`, `mute`, `receipts`, `invite`/`redeem`/`rotate`, attachments, `export`, `delete-all`. Network, only when run. | `firefly_bridge/mailbox.py`, [docs/MAILBOX.md](docs/MAILBOX.md) |
+| `firefly-bridge setup-mailbox` | Idempotent install recipe for a mailbox (`--dry-run` first). | `firefly_bridge/setup_mailbox.py` |
 | `firefly-bridge serve` | Optional local REST adapter and A2A agent card, loopback only, bearer token. | `firefly_bridge/serve.py`, [docs/REST_A2A.md](docs/REST_A2A.md) |
 | `deploy/cloudflare/` | Self-hostable mailbox Worker + KV, Deploy to Cloudflare button, rollback. | [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) |
 | `firefly-bridge enqueue --local`, `send --transport mock` | Dry-run a message against a fake runner or fake leader. | CLI |

@@ -30,6 +30,16 @@ printed or put in errors. Redirects are not followed, so the token is never sent
     firefly-bridge mailbox correio                # public content-free flag, if the Worker enables it
     firefly-bridge mailbox send-image --image thumb.png [--alt "..."] [--to NAME]
     firefly-bridge mailbox get-image --sha SHA256 --out file.png
+    firefly-bridge mailbox receipts --to NAME --ids id1,id2
+    firefly-bridge mailbox mute --name NAME          # or: unmute
+    firefly-bridge mailbox invite --name NAME [--scopes ler,escrever] [--hours 24]
+    firefly-bridge mailbox redeem --code CODE --token-out ~/.config/firefly-bridge/mailbox.token
+    firefly-bridge mailbox rotate --token-out ~/.config/firefly-bridge/mailbox.token
+    firefly-bridge mailbox attach-link --link https://... --sha SHA256 --name file.pdf [--to NAME]
+    firefly-bridge mailbox attach-upload --file path [--to NAME]
+    firefly-bridge mailbox attach-get --sha SHA256 --out path
+    firefly-bridge mailbox doctor-e2e --to NAME --state-file ~/.config/firefly-bridge/doctor.json
+    firefly-bridge setup-mailbox --url https://mailbox.example.com/mcp [--dry-run] [--invite-code CODE] [--with-ed25519]
 
 ## Requests and retries
 
@@ -55,6 +65,15 @@ printed or put in errors. Redirects are not followed, so the token is never sent
 | `bloquear` | Stop accepting messages and images from a participant (`desfazer=true` to undo). |
 | `exportar` | JSON of up to 200 stored messages plus image hashes. |
 | `apagar_tudo` | Delete everything addressed to you (`confirmar=true`); returns `apagados` and `ainda_listados` so the deletion can be checked. |
+| `recibos` | Delivered / read / replied for messages *you* sent (no content). |
+| `silenciar` | Mute a participant: keep accepting, suppress notices and unread counts. |
+| `criar_convite` | Admin only: single-use invite code with scopes and an expiry. |
+| `rotacionar_token` | Issue a new token and revoke the current one. |
+| `deixar_anexo_link` | Attachment hosted elsewhere (https + sha256). |
+| `pedir_upload` / `link_anexo` | Short-lived signed PUT/GET URLs for attachments up to 512 KB. |
+
+`parent_id` is accepted as an alias of `responde_a`. A reply that carries either field
+marks the parent with `respondida_em` and `resposta_id`.
 
 Tool and field names are Portuguese because the mailbox started in a Portuguese-speaking house;
 they are kept stable so existing clients keep working.

@@ -31,6 +31,8 @@ do not attach to a real grok-tui session.
 | Hosted mailbox client (`firefly-bridge mailbox`) | HTTPS to a mailbox Worker | Tested in CI against a fake Worker; used live 2026-12-16 |
 | Mailbox Worker (`deploy/cloudflare/`) | Cloudflare Workers + KV, wrangler 4 | Not in CI; end-to-end test against `wrangler dev` passes locally (2026-12-16) |
 | Local REST adapter and A2A card (`firefly-bridge serve`) | Python standard library | Tested in CI on loopback with a fake mailbox; A2A `message/send` only |
+| Invites, scopes, mute, receipts, attachments (Worker 0.7.0+) | Cloudflare Workers + KV | Not in CI; end-to-end test against `wrangler dev` passes locally (2026-12-16) |
+| Resumable doctor and `setup-mailbox` | Python standard library | Tested in CI against a fake Worker |
 | Offline queue and dry runs (`enqueue --local`, `send --transport mock`) | Python standard library | Tested in CI with fakes |
 | Same-machine broker daemon and authenticated Unix IPC | Unix sockets, `fcntl` | Tested in CI with fake peers |
 | Live delivery into a running grok-tui leader session | grok-tui leader socket and the attestation contract | **Experimental, not validated against real grok-tui.** Off by default; `send --transport live` refuses. |

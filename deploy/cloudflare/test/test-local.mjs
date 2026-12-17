@@ -18,7 +18,7 @@ const nomes = r.j.result.tools.map((t) => t.name);
 check("ferramentas antigas continuam", ["deixar_mensagem", "ler_mensagens", "marcar_lida", "deixar_imagem", "ler_imagem"].every((n) => nomes.includes(n)), nomes.join(","));
 check("ferramentas novas", ["estado_caixa", "bloquear", "exportar", "apagar_tudo"].every((n) => nomes.includes(n)));
 r = await rpc(F, "initialize", { protocolVersion: "2025-06-18" });
-check("versão 2.5.0", r.j.result.serverInfo.version === "0.6.0", r.j.result.serverInfo.version);
+check("version 0.6+", /^0\.([6-9]|\d\d)\./.test(r.j.result.serverInfo.version), r.j.result.serverInfo.version);
 
 let x = await call(F, "deixar_mensagem", { texto: "ttl 1 dia", ttl_dias: 1 });
 const exp1 = Date.parse(x.o.expira) - Date.now();

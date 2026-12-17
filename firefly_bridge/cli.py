@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -167,6 +168,8 @@ def main(argv: list[str] | None = None) -> int:
         choices=(
             "doctor", "state", "inbox", "send", "mark-read", "block", "unblock",
             "export", "delete-all", "correio", "send-image", "get-image",
+            "receipts", "mute", "unmute", "invite", "redeem", "rotate",
+            "attach-link", "attach-upload", "attach-get", "doctor-e2e",
         ),
     )
     mb.add_argument("--url", default=None, help="Default: FIREFLY_BRIDGE_MAILBOX_URL")
@@ -185,6 +188,24 @@ def main(argv: list[str] | None = None) -> int:
     mb.add_argument("--sha", default=None, help="Image sha256 (get-image)")
     mb.add_argument("--out", default=None, help="Output path (get-image)")
     mb.add_argument("--yes", action="store_true", help="Required for delete-all")
+    mb.add_argument("--ids", default=None, help="Comma-separated message ids (receipts)")
+    mb.add_argument("--scopes", default=None, help="Comma-separated: ler,escrever (invite)")
+    mb.add_argument("--hours", type=int, default=24, help="Invite validity, 1-168 (invite)")
+    mb.add_argument("--code", default=None, help="Single-use invite code (redeem)")
+    mb.add_argument("--token-out", default=None, help="Write a new token here, mode 0600 (redeem, rotate)")
+    mb.add_argument("--link", default=None, help="https URL of the attachment (attach-link)")
+    mb.add_argument("--file", default=None, help="File to upload, up to 512 KB (attach-upload)")
+    mb.add_argument("--size", type=int, default=None)
+    mb.add_argument("--state-file", default=None, help="Resume file for doctor-e2e")
+    mb.add_argument("--reset", action="store_true", help="doctor-e2e: start over")
+
+    sm = sub.add_parser("setup-mailbox", help="Idempotent mailbox install recipe (--dry-run first)")
+    sm.add_argument("--url", required=True)
+    sm.add_argument("--config-dir", default="~/.config/firefly-bridge")
+    sm.add_argument("--token-file", default=None)
+    sm.add_argument("--invite-code", default=None)
+    sm.add_argument("--with-ed25519", action="store_true")
+    sm.add_argument("--dry-run", action="store_true")
 
     srv = sub.add_parser("serve", help="Optional local REST adapter + A2A card (loopback only)")
     srv.add_argument("--host", default="127.0.0.1")
@@ -317,6 +338,19 @@ def _run(args) -> int:
         return _mailbox(args)
     if args.cmd == "serve":
         return _serve(args)
+    if args.cmd == "setup-mailbox":
+        from firefly_bridge.setup_mailbox import setup_mailbox
+
+        out = setup_mailbox(
+            url=args.url,
+            config_dir=args.config_dir,
+            token_file=args.token_file,
+            invite_code=args.invite_code,
+            with_ed25519=args.with_ed25519,
+            dry_run=args.dry_run,
+        )
+        _emit(out)
+        return 0 if out["ok"] else 1
     if args.cmd == "daemon":
         from firefly_bridge.daemon import load_or_exit, run_daemon
 
@@ -634,9 +668,50 @@ def _mailbox(args) -> int:
 
     try:
         url = resolve_url(args.url)
-        client = MailboxClient(url, None if args.action == "correio" else load_token(token_file=args.token_file))
+        no_token = args.action in ("correio", "redeem")
+        client = MailboxClient(url, None if no_token else load_token(token_file=args.token_file))
         a = args.action
-        if a == "doctor":
+        if a in ("redeem", "rotate") and not args.token_out:
+            raise MailboxError("--token-out is required: the new token is written there, never printed")
+        if a == "redeem":
+            if not args.code:
+                raise MailboxError("--code is required")
+            res = client.redeem_invite(args.code)
+            out = _store_token(res, args.token_out, key="token")
+        elif a == "rotate":
+            res = client.rotate_token()
+            out = _store_token(res.get("json") or {}, args.token_out, key="token")
+            out["is_error"] = bool(res.get("is_error")) or not out.get("ok")
+        elif a == "receipts":
+            if not (args.to and args.ids):
+                raise MailboxError("--to and --ids are required")
+            out = client.receipts(args.to, [x for x in args.ids.split(",") if x])
+        elif a in ("mute", "unmute"):
+            if not args.name:
+                raise MailboxError("--name is required")
+            out = client.mute(args.name, undo=a == "unmute")
+        elif a == "invite":
+            if not args.name:
+                raise MailboxError("--name is required")
+            scopes = [x for x in (args.scopes or "").split(",") if x] or None
+            out = client.create_invite(args.name, scopes=scopes, hours=args.hours)
+        elif a == "attach-link":
+            if not (args.link and args.sha and args.name):
+                raise MailboxError("--link, --sha and --name are required")
+            out = client.send_link_attachment(args.link, args.sha, args.name, to=args.to, size=args.size, text=args.text or "")
+        elif a == "attach-upload":
+            if not args.file:
+                raise MailboxError("--file is required")
+            out = client.upload_attachment(args.file, to=args.to, name=args.name)
+        elif a == "attach-get":
+            if not (args.sha and args.out):
+                raise MailboxError("--sha and --out are required")
+            out = client.download_attachment(args.sha, args.out)
+        elif a == "doctor-e2e":
+            if not (args.to and args.state_file):
+                raise MailboxError("--to and --state-file are required")
+            out = client.doctor_e2e(to=args.to, state_file=args.state_file, reset=args.reset)
+        elif a == "doctor":
             out = client.doctor()
         elif a == "state":
             out = client.state()
@@ -681,9 +756,24 @@ def _mailbox(args) -> int:
         _emit({"error": str(exc), "status": exc.status})
         return 1
     _emit(out)
-    if a == "doctor":
+    if a in ("doctor", "doctor-e2e"):
         return 0 if out.get("ok") else 1
     return 1 if isinstance(out, dict) and out.get("is_error") else 0
+
+
+def _store_token(res: dict, path: str, *, key: str) -> dict:
+    token = res.get(key) if isinstance(res, dict) else None
+    safe = {k: v for k, v in (res or {}).items() if k != key}
+    if not token:
+        return {"ok": False, **safe}
+    target = Path(path).expanduser()
+    fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        os.fchmod(fd, 0o600)
+        os.write(fd, (token + "\n").encode())
+    finally:
+        os.close(fd)
+    return {**safe, "ok": True, "token_file": str(target), "token_printed": False}
 
 
 def _serve(args) -> int:
@@ -742,6 +832,7 @@ _SUBCOMMANDS = frozenset(
         "watch-wake",
         "mailbox",
         "serve",
+        "setup-mailbox",
     }
 )
 

@@ -14,6 +14,7 @@ a separate optional Worker route so bearer tokens keep working:
 4. `/token` issues a short-lived access token mapped to that participant, plus a refresh token,
    both stored only as hashes in KV and revocable through the same `revogado:` key.
 
-Why it is not implemented yet: it adds a consent page, client registration state and token
-rotation to a Worker that is otherwise stateless, and the clients used so far all accept a bearer
-token. It stays on the roadmap.
+Why it is not implemented yet: it adds a consent page and client registration state to a Worker
+that is otherwise mostly stateless, and the clients used so far all accept a bearer token. Single-
+use invites and token rotation already exist without OAuth (see SELF_HOSTING.md); OAuth would
+wrap them in the MCP authorization flow. It stays on the roadmap.
