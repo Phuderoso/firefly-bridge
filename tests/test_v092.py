@@ -435,3 +435,87 @@ def test_jsonc_insert_refuses_non_object_parent():
 def test_version_is_092():
     from firefly_bridge import __version__
     assert __version__ == "0.9.3"
+
+# FIR-150 review follow-up: symlinks already wired or not valid are reported as skipped too.
+
+def _link(tmp_path, h, rel, text):
+    real = tmp_path / "dotfiles" / Path(rel).name
+    real.parent.mkdir(parents=True, exist_ok=True)
+    real.write_text(text)
+    link = h / rel
+    link.parent.mkdir(parents=True, exist_ok=True)
+    link.symlink_to(real)
+    return link, real
+
+
+def _wired(text):
+    return text.rstrip("\n") + '\n\n[mcp_servers.firefly-bridge]\ncommand = "firefly-bridge"\nargs = ["mcp"]\n'
+
+
+def test_symlinked_config_already_wired_is_reported_skipped(tmp_path, monkeypatch):
+    monkeypatch.setattr(discover, "resolve_command", lambda: [EXE, "mcp"])
+    h = tmp_path / "h"
+    text = _wired(CODEX_TOML)
+    link, real = _link(tmp_path, h, ".codex/config.toml", text)
+    row = [r for r in discover.scan(h) if r["config"] == str(link)][0]
+    assert row["has_firefly_bridge"] is True and row["symlink"] is True
+    res = discover.apply(h, yes=True)
+    assert {"host": "codex", "config": str(link), "reason": "symlink"} in res["skipped"]
+    assert link.is_symlink() and real.read_text() == text
+    assert not list(link.parent.glob("*.bak-*"))
+
+
+@pytest.mark.parametrize("rel,text,word,host", [
+    (".codex/config.toml", "[mcp_servers\nbroken", "TOML", "codex"),
+    (".gemini/settings.json", "{not json", "JSON", "gemini-cli"),
+])
+def test_symlinked_config_not_valid_is_flagged_and_reported(tmp_path, monkeypatch, rel, text, word, host):
+    monkeypatch.setattr(discover, "resolve_command", lambda: [EXE, "mcp"])
+    h = tmp_path / "h"
+    link, real = _link(tmp_path, h, rel, text)
+    row = [r for r in discover.scan(h) if r["config"] == str(link)][0]
+    assert row["status"] == "found (not valid " + word + "; left untouched)"
+    assert row["symlink"] is True and row["apply_supported"] is False
+    res = discover.apply(h, yes=True)
+    assert {"host": host, "config": str(link), "reason": "symlink"} in res["skipped"]
+    assert link.is_symlink() and real.read_text() == text
+
+
+def test_only_reports_symlink_only_for_that_host(tmp_path, monkeypatch):
+    monkeypatch.setattr(discover, "resolve_command", lambda: [EXE, "mcp"])
+    h = make_home(tmp_path)
+    codex = h / ".codex/config.toml"
+    codex_text = codex.read_text()
+    real = tmp_path / "dotfiles-codex.toml"
+    codex.rename(real)
+    codex.symlink_to(real)
+    grok = h / ".grok/config.toml"
+    grok_text = grok.read_text()
+    greal = tmp_path / "dotfiles-grok.toml"
+    grok.rename(greal)
+    grok.symlink_to(greal)
+    res = discover.apply(h, yes=True, only="codex")
+    assert {"host": "codex", "config": str(codex), "reason": "symlink"} in res["skipped"]
+    assert not [s for s in res["skipped"] if s["host"] != "codex"]
+    assert res["changed"] == []
+    assert codex.is_symlink() and real.read_text() == codex_text
+    assert grok.is_symlink() and greal.read_text() == grok_text
+    # the other way round: --only grok-tui reports the grok symlink, not codex
+    res = discover.apply(h, yes=True, only="grok-tui")
+    assert {"host": "grok-tui", "config": str(grok), "reason": "symlink"} in res["skipped"]
+    assert not [s for s in res["skipped"] if s["host"] != "grok-tui"]
+
+
+def test_continue_list_style_is_manual_not_skipped(tmp_path, monkeypatch):
+    monkeypatch.setattr(discover, "resolve_command", lambda: [EXE, "mcp"])
+    h = tmp_path / "h"
+    p = h / ".continue/config.json"
+    p.parent.mkdir(parents=True)
+    text = json.dumps({"models": [], "mcpServers": [{"name": "other", "command": "x"}]}, indent=2) + "\n"
+    p.write_text(text)
+    row = [r for r in discover.scan(h) if r["config"] == str(p)][0]
+    assert row["apply_supported"] is False and not row.get("symlink")
+    res = discover.apply(h, yes=True)
+    assert not [s for s in res["skipped"] if s["host"] == "continue"]
+    assert not [c for c in res["changed"] if c["host"] == "continue"]
+    assert p.read_text() == text

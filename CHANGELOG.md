@@ -10,6 +10,8 @@ All notable changes to firefly-bridge. Format based on
 ### Fixed
 
 - discover --apply: a config that is already a symlink at scan time is now listed under "skipped" (reason "symlink"), like a symlink that appears between the scan and the write. It was already never written; only the report was missing.
+- discover --apply: a symlinked config that already has the firefly-bridge entry, or whose target is not valid JSON/TOML, is now also listed under "skipped" (reason "symlink"). Symlinks are still never written.
+- Mailbox Worker: the webhook push User-Agent now follows VERSAO instead of a fixed 0.9.0.
 - Source distribution: scripts/__pycache__/*.pyc files are no longer included (MANIFEST.in).
 - Module docstring of discover.py described the pre-0.9.2 behaviour (JSONC rewritten as plain JSON); it now describes the in-place JSONC edit that keeps comments.
 - Version strings that lagged behind 0.9.3: the self-hostable mailbox Worker (VERSAO in deploy/cloudflare/src/index.ts, reported by /health and MCP serverInfo) said 0.9.0, deploy/cloudflare/package.json said 0.9.2, and so did SECURITY.md and one README.md line.

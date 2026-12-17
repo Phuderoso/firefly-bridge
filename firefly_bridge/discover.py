@@ -271,6 +271,9 @@ def scan(home: str | Path | None = None) -> list[dict[str, Any]]:
                     data, jsonc = load_config_text(raw)
             except (OSError, ValueError):  # tomllib.TOMLDecodeError subclasses ValueError
                 row["status"] = "found (not valid " + ("TOML" if h["fmt"] == "toml" else "JSON") + "; left untouched)"
+                if p.is_symlink():  # an invalid symlink is still a symlink: flagged and never edited
+                    row["symlink"] = True
+                    row["apply_supported"] = False
                 break
             section = host_section(h, data)
             present, names = _server_names(data, section)
@@ -611,11 +614,12 @@ def apply(home: str | Path | None = None, *, yes: bool = False, mailbox_url: str
     for r in rows:
         if only and r["host"] != only:
             continue
+        if r.get("symlink"):  # never written; reported even if already wired or not valid
+            skipped.append({"host": r["host"], "config": r["config"], "reason": "symlink"})
+            continue
         if r["status"] != "found" or r.get("has_firefly_bridge"):
             continue
-        if not r.get("apply_supported", True):
-            if r.get("symlink"):  # reported, like a symlink that appears after the scan
-                skipped.append({"host": r["host"], "config": r["config"], "reason": "symlink"})
+        if not r.get("apply_supported", True):  # e.g. Continue list-style servers: manual, not skipped
             continue
         p = Path(r["config"])
         if is_database_path(p):

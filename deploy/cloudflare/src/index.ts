@@ -420,7 +420,7 @@ async function entregaPush(env: Env): Promise<{ ok: boolean; erro?: string }> {
     try {
       const res = await fetch(url, {
         method: "POST",
-        headers: { "content-type": "application/json", authorization: "Bearer " + seg, "user-agent": "firefly-bridge-mailbox/0.9.0" },
+        headers: { "content-type": "application/json", authorization: "Bearer " + seg, "user-agent": `firefly-bridge-mailbox/${VERSAO}` },
         body: JSON.stringify({ evento: "recado_novo_na_ponte", para: env.PUSH_FOR, ts: new Date().toISOString() }),
       });
       if (res.ok) return { ok: true };

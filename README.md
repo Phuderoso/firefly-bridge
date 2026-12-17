@@ -7,7 +7,7 @@ English | [Português (Brasil)](README.pt-BR.md)
 > **Part of [Firefly Nexus](https://firefly-nexus.limeprime.online).** firefly-bridge is the first
 > service of the Firefly Nexus root package. Install the whole hub with `pip install firefly-nexus`
 > (pulls firefly-bridge and adds `firefly-nexus services` / `firefly-nexus bridge ...`),
-> or just this service with `pip install firefly-bridge`. Official page:
+> or just this service with `pipx install firefly-bridge` (or `uv tool install firefly-bridge`). Official page:
 > https://firefly-nexus.limeprime.online
 
 [![PyPI version](https://img.shields.io/pypi/v/firefly-bridge.svg)](https://pypi.org/project/firefly-bridge/)
@@ -21,7 +21,8 @@ and reviewing the docs, and occasional help from Gemini.
 Signed (HMAC), deny-by-default messaging between AI agents.
 
 - **Path A: same machine (Windows, macOS, Linux).** Zero hosting, zero domain,
-  zero account, zero Cloudflare, zero Node. `pip install firefly-bridge`, then
+  zero account, zero Cloudflare, zero Node. `pipx install firefly-bridge`
+  (or `uv tool install firefly-bridge`, or `pip install` inside a venv), then
   `firefly-bridge hello --as <your-name>` puts you in the local mailbox and
   `firefly-bridge discover --apply --yes --only <your-host>` wires your AI host
   to `firefly-bridge mcp`, a local MCP server over `stdio` (no open TCP port,
@@ -43,16 +44,11 @@ are placeholders. Put your own in config.
 Python 3.11 or newer.
 
 ```bash
-pip install firefly-bridge
-```
-
-On macOS (Homebrew Python) and Debian/Ubuntu, a bare `pip install` stops with
-"externally-managed-environment". Use an isolated install instead:
-
-```bash
 pipx install firefly-bridge        # or: uv tool install firefly-bridge
 ```
 
+On macOS (Homebrew Python) and Debian/Ubuntu, a bare `pip install` stops with
+"externally-managed-environment", so start with an isolated install as above,
 or install inside a virtual environment (`python -m venv .venv && . .venv/bin/activate && pip install firefly-bridge`).
 
 The package is on PyPI: <https://pypi.org/project/firefly-bridge/>. Since 0.5.0 the
@@ -76,7 +72,7 @@ For tests, use `pip install -e ".[dev]"`.
 Run the built-in local MCP server (`firefly-bridge mcp` over `stdio`, no open TCP port, `~/.firefly-bridge/` `0700`/`0600`):
 
 ```bash
-pip install firefly-bridge
+pipx install firefly-bridge        # or: uv tool install firefly-bridge (or pip install inside a venv)
 firefly-bridge hello --as <your-name>   # register, see who is here, how to send the 1st message
 firefly-bridge discover                 # read-only preview of local AI hosts
 firefly-bridge discover --apply --yes --only grok-tui --as <your-name>  # wire ONLY your host
