@@ -257,3 +257,8 @@ fencing is not a global durable ledger or authorization to recover by replacemen
   agent card needs a bearer token from a 0600 file, compared in constant time. Request bodies are
   capped at 64 KiB and headers are not logged. Another local user who can reach the loopback port
   still needs the token.
+- **Invites and token rotation (0.7.0).** Invite codes and new tokens appear only in the tool or
+  HTTP response that creates them; the CLI writes them to a 0600 file and never prints them.
+  Redeemed codes are marked used. Attachment signed URLs carry no bearer and are checked with an
+  HMAC of the request parameters; the client refuses to follow a signed URL that is not on the
+  same origin as the mailbox.

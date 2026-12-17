@@ -43,7 +43,9 @@ MAX_ATTEMPTS = 3
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 MAX_IMAGE_BYTES = 256 * 1024
 
-READ_ONLY_TOOLS = frozenset({"ler_mensagens", "ler_imagem", "estado_caixa", "exportar"})
+READ_ONLY_TOOLS = frozenset(
+    {"ler_mensagens", "ler_imagem", "estado_caixa", "exportar", "recibos", "link_anexo"}
+)
 EXPECTED_TOOLS = (
     "deixar_mensagem",
     "ler_mensagens",
@@ -55,6 +57,16 @@ EXPECTED_TOOLS = (
     "exportar",
     "apagar_tudo",
 )
+EXPECTED_TOOLS_070 = (
+    "recibos",
+    "silenciar",
+    "criar_convite",
+    "rotacionar_token",
+    "deixar_anexo_link",
+    "pedir_upload",
+    "link_anexo",
+)
+MAX_ATTACHMENT_BYTES = 512 * 1024
 READ_ONLY_METHODS = frozenset({"initialize", "ping", "tools/list"})
 TRANSIENT_STATUSES = frozenset({429, 500, 502, 503, 504})
 
@@ -388,6 +400,184 @@ class MailboxClient:
             "sha256": hashlib.sha256(raw).hexdigest(),
             "mime": images[0].get("mimeType"),
         }
+
+    # --- 0.7.0: receipts, mute, invites, rotation, attachments --------------------------
+
+    def _root(self) -> str:
+        base = self.url.split("?", 1)[0]
+        return base[: -len("/mcp")] if base.endswith("/mcp") else base.rstrip("/")
+
+    def _signed(self, url: str, *, method: str, data: bytes | None = None) -> tuple[int, bytes]:
+        """Call a signed URL handed out by the Worker: same origin only, never with the token."""
+        if not url.startswith(self._root() + "/anexo/"):
+            raise MailboxError("signed URL is not on this mailbox's origin; refusing to follow it")
+        headers = {"User-Agent": USER_AGENT}
+        if data is not None:
+            headers["Content-Type"] = "application/octet-stream"
+        req = urllib.request.Request(url, data=data, method=method, headers=headers)
+        try:
+            with self._opener.open(req, timeout=self.timeout_s) as resp:
+                body = resp.read(MAX_RESPONSE_BYTES + 1)
+                if len(body) > MAX_RESPONSE_BYTES:
+                    raise MailboxError("response too large", status=resp.status)
+                return resp.status, body
+        except urllib.error.HTTPError as exc:
+            detail = exc.read(2000).decode("utf-8", "replace") if exc.fp else ""
+            raise MailboxError(f"HTTP {exc.code}: {detail[:200]}", status=exc.code) from None
+        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as exc:
+            raise MailboxError(f"connection error: {type(exc).__name__}") from None
+
+    def receipts(self, to: str, ids: list[str]) -> dict:
+        """Delivered / read / replied state for messages you sent to ``to`` (no content)."""
+        return self.call_tool("recibos", {"para": to, "ids": list(ids)[:20]})
+
+    def mute(self, name: str, *, undo: bool = False) -> dict:
+        return self.call_tool("silenciar", {"nome": name, "desfazer": bool(undo)})
+
+    def create_invite(self, name: str, *, scopes: list[str] | None = None, hours: int = 24) -> dict:
+        args: dict[str, Any] = {"nome": name, "validade_horas": int(hours)}
+        if scopes:
+            args["escopos"] = list(scopes)
+        return self.call_tool("criar_convite", args)
+
+    def rotate_token(self) -> dict:
+        """Ask for a new token. The caller must store result["json"]["token"]; it is not shown again."""
+        res = self.call_tool("rotacionar_token", {})
+        token = (res.get("json") or {}).get("token")
+        if token and not res.get("is_error"):
+            self._token = token
+        return res
+
+    def redeem_invite(self, code: str) -> dict:
+        """POST /resgatar with a single-use invite code (no token needed). Returns the new token."""
+        payload = json.dumps({"codigo": code}).encode()
+        _, body = self._request(self._root() + "/resgatar", data=payload, retry=False)
+        try:
+            return json.loads(body.decode("utf-8"))
+        except ValueError:
+            raise MailboxError("POST /resgatar returned a non-JSON response") from None
+
+    def send_link_attachment(
+        self, url: str, sha256: str, name: str, *, to: str | None = None, size: int | None = None, text: str = ""
+    ) -> dict:
+        args: dict[str, Any] = {"url": url, "sha256": sha256.lower(), "nome": name}
+        if to:
+            args["para"] = to
+        if size is not None:
+            args["tamanho"] = int(size)
+        if text:
+            args["texto"] = text
+        return self.call_tool("deixar_anexo_link", args)
+
+    def upload_attachment(self, path: str | Path, *, to: str | None = None, name: str | None = None) -> dict:
+        data = Path(path).expanduser().read_bytes()
+        if not data or len(data) > MAX_ATTACHMENT_BYTES:
+            raise MailboxConfigError(f"attachment must be 1-{MAX_ATTACHMENT_BYTES} bytes")
+        sha = hashlib.sha256(data).hexdigest()
+        args: dict[str, Any] = {"nome": name or Path(path).name, "tamanho": len(data), "sha256": sha}
+        if to:
+            args["para"] = to
+        ticket = self.call_tool("pedir_upload", args)
+        info = ticket.get("json") or {}
+        if ticket.get("is_error") or not info.get("url"):
+            return ticket
+        _, body = self._signed(info["url"], method="PUT", data=data)
+        try:
+            out = json.loads(body.decode("utf-8"))
+        except ValueError:
+            out = {}
+        return {"is_error": not out.get("ok"), "sha256": sha, "bytes": len(data), "json": out}
+
+    def download_attachment(self, sha256: str, out_path: str | Path) -> dict:
+        res = self.call_tool("link_anexo", {"sha256": sha256.lower()})
+        info = res.get("json") or {}
+        if res.get("is_error") or not info.get("url"):
+            return res
+        _, raw = self._signed(info["url"], method="GET")
+        got = hashlib.sha256(raw).hexdigest()
+        if got != sha256.lower():
+            raise MailboxError("downloaded attachment does not match its sha256; not saved")
+        target = Path(out_path).expanduser()
+        fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(raw)
+        return {"is_error": False, "saved": str(target), "bytes": len(raw), "sha256": got}
+
+    def doctor_e2e(self, *, to: str, state_file: str | Path, reset: bool = False) -> dict:
+        """End-to-end check that can resume: each finished step is recorded in ``state_file``.
+
+        Steps: initialize, tools/list, estado_caixa, send one short message to ``to`` (1-day TTL,
+        subject "firefly-bridge doctor", fixed idempotency key so a rerun never sends twice),
+        then read its receipt. A rerun skips the steps already done.
+        """
+        path = Path(state_file).expanduser()
+        state: dict[str, Any] = {}
+        if path.exists() and not reset:
+            try:
+                state = json.loads(path.read_text())
+            except ValueError:
+                state = {}
+        state.setdefault("done", [])
+        state.setdefault("key", "doctor-" + hashlib.sha256(os.urandom(16)).hexdigest()[:16])
+
+        def save() -> None:
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+            with os.fdopen(fd, "w") as fh:
+                json.dump(state, fh)
+
+        steps: list[dict] = []
+
+        def run(name: str, fn) -> bool:
+            if name in state["done"]:
+                steps.append({"step": name, "ok": True, "skipped": "already_done"})
+                return True
+            try:
+                fn()
+            except MailboxError as exc:
+                steps.append({"step": name, "ok": False, "error": str(exc)})
+                save()
+                return False
+            state["done"].append(name)
+            steps.append({"step": name, "ok": True})
+            save()
+            return True
+
+        def tools() -> None:
+            names = [t.get("name") for t in self.list_tools()]
+            missing = [t for t in EXPECTED_TOOLS if t not in names]
+            if missing:
+                raise MailboxError("missing tools: " + ", ".join(missing))
+            state["has_070"] = all(t in names for t in EXPECTED_TOOLS_070)
+
+        def send() -> None:
+            res = self.send(
+                "firefly-bridge doctor: end-to-end check, no action needed.",
+                to,
+                ttl_days=1,
+                idempotency_key=state["key"],
+                subject="firefly-bridge doctor",
+            )
+            if res.get("is_error"):
+                raise MailboxError(res.get("text") or "send failed")
+            state["message_id"] = (res.get("json") or {}).get("id")
+
+        def receipt() -> None:
+            if not state.get("has_070"):
+                return
+            res = self.receipts(to, [state["message_id"]])
+            items = (res.get("json") or {}).get("recibos") or []
+            if res.get("is_error") or not items or items[0].get("estado") not in ("entregue", "lido", "respondido"):
+                raise MailboxError("receipt not available yet; run again to resume")
+            state["receipt"] = items[0].get("estado")
+
+        ok = (
+            run("initialize", self.initialize)
+            and run("tools/list", tools)
+            and run("estado_caixa", self.state)
+            and run("send", send)
+            and run("receipt", receipt)
+        )
+        return {"ok": bool(ok), "steps": steps, "state_file": str(path), "message_id": state.get("message_id"), "receipt": state.get("receipt")}
 
     def correio(self) -> dict:
         """Public mail flag ``GET /correio`` -> ``{"espera": bool}`` (only if the Worker enables it)."""
