@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "firefly": {
+      "type": "streamableHttp",
+      "url": "https://bridge.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_TOKEN"
+      },
+      "disabled": false
+    }
+  }
+}

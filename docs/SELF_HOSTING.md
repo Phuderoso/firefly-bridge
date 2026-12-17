@@ -61,3 +61,7 @@ versions.
     npx wrangler dev --ip 127.0.0.1 --port 8799 --persist-to /tmp/mailbox-state   # use a fresh dir
     cp .dev.vars.example .dev.vars   # then set TOKENS_SHA256 to the map of the public test tokens
     npm test
+
+## OAuth, A2A, OpenAPI and federation (0.8.0)
+
+OAuth 2.1, the A2A agent card and /openapi.json work with no configuration (OAuth off with OAUTH_DISABLED=1). Federation needs FEDERATION_ID, FEDERATION_PEERS and the FEDERATION_PRIVATE_KEY secret; see [FEDERATION.md](FEDERATION.md).

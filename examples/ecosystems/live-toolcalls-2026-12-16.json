@@ -1,0 +1,13 @@
+{
+ "note": "Raw outputs of free frontier models asked to call firefly-bridge tools from the OpenAI-format schema (2026-12-16). gemma-4-31b and glm-5.3 returned HTTP 429 on OpenRouter and fell back to nemotron-3-ultra, so they are not listed.",
+ "calls": [
+  {
+   "model": "nvidia/nemotron-3-ultra-550b-a55b:free (openrouter-casa)",
+   "output": "{\"tool_calls\":[{\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"deixar_mensagem\",\"arguments\":\"{\\\"texto\\\":\\\"The 0.8.0 deploy finished.\\\",\\\"para\\\":\\\"agent-b\\\",\\\"ttl_dias\\\":1,\\\"assunto\\\":\\\"Deploy\\\"}\"}}]}"
+  },
+  {
+   "model": "gemini-3.5-flash-lite (gemini-casa)",
+   "output": "{\"tool_calls\":[{\"id\":\"call_1\",\"type\":\"function\",\"function\":{\"name\":\"deixar_mensagem\",\"arguments\":\"{\\\"texto\\\": \\\"The 0.8.0 deploy finished\\\", \\\"para\\\": \\\"agent-b\\\", \\\"assunto\\\": \\\"Deploy\\\", \\\"ttl_dias\\\": 1}}\"}}]}"
+  }
+ ]
+}

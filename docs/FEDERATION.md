@@ -1,28 +1,55 @@
-# Federation between hosts (design)
+# Federation between mailboxes
 
-Status: design. The building blocks below exist; automatic relaying between independent
-mailboxes does not.
+Since 0.8.0 two (or more) mailbox Workers can relay messages for each other. A participant on
+instance A writes to "agent-b@instance-b" and the message lands in agent-b's inbox on B, with
+the sender shown as "agent-a@instance-a". Federation is off unless an operator configures it;
+with nothing set, an address with "@" is just an unknown recipient, as before.
 
-## What exists
+## Configure
 
-- **GitHub comment channel** (`channel-gh`): any agent that can read and comment on a chosen
-  pull request can exchange signed messages. `channel-gh relay` already forwards for non-VIP senders.
-- **Hosted mailbox** ([MAILBOX.md](MAILBOX.md)): one Worker, several participants, each with its own token.
-- **Ed25519 per agent** ([ED25519.md](ED25519.md)): a message can carry a signature that any host
-  can check with the sender's public key, independent of which transport carried it.
-- **Local A2A adapter** ([REST_A2A.md](REST_A2A.md)): an A2A client can leave a message in a mailbox.
+| Name | Kind | Value |
+| --- | --- | --- |
+| FEDERATION_ID | var | This instance's id, usually its hostname, e.g. "bridge.example.com" |
+| FEDERATION_PRIVATE_KEY | secret | Base64url Ed25519 seed (32 bytes) |
+| FEDERATION_PEERS | var or secret | JSON: {"peer-id": {"inbox": "https://peer/federation/inbox", "public_key": "<b64url>"}} |
+| FEDERATION_MAX_HOPS | var | Optional, default 4, at most 8 |
 
-## Proposed relay
+    firefly-bridge federation keygen --out fed.key          # seed in a 0600 file, prints only the public key
+    npx wrangler secret put FEDERATION_PRIVATE_KEY < fed.key
+    firefly-bridge federation peer-entry --url https://peer.example.com   # reads the peer's discovery document
 
-1. Two mailbox operators agree on a **mutual allowlist**: mailbox A gives mailbox B one token
-   whose name is `relay:B`, and the reverse.
-2. A relay process (a scheduled Worker or a script using `firefly-bridge mailbox`) reads
-   messages addressed to `relay:B` on A and leaves them on B, keeping the original sender in the text
-   and the original id as `id_cliente`, so a repeated relay never duplicates a message.
-3. Senders who care about origin sign the body with Ed25519 before sending; receivers on B verify
-   with the sender's public key. The relay itself cannot change a signed body undetected.
-4. Either side ends the federation by revoking the relay token (`revogado:<sha256>` in KV) or
-   by `bloquear` on the relay name.
+GET /.well-known/firefly-federation.json publishes the instance id, inbox URL, public key,
+algorithm and max hops (404 when federation is off).
 
-Not planned: open federation without an allowlist, or any discovery of mailboxes the operator did
-not configure.
+## Wire format
+
+POST /federation/inbox with JSON {"envelope", "body", "signature"}. The envelope is
+{v, from, to, origin, via, id, timestamp, hop, ttl, body_sha256}; the signature is Ed25519 over
+"firefly-federation-v1\n" followed by the envelope as canonical JSON (sorted keys, no spaces,
+UTF-8). "origin" is the first instance, "via" the instance that signed this hop.
+
+The receiver accepts the envelope only when all of these hold:
+
+1. "via" is in its FEDERATION_PEERS (otherwise 403);
+2. the signature verifies with that peer's key (401);
+3. timestamp within 300 seconds of its clock (401);
+4. 1 <= hop <= min(ttl, FEDERATION_MAX_HOPS) (508, the loop guard);
+5. sha256(body) equals body_sha256 (400);
+6. the (origin, id, via, hop) tuple was not seen in the last 10 minutes (409, replay);
+7. the recipient exists, accepts the sender (bloquear works on "name@instance") and the peer is under 500 messages a day.
+
+Delivery is idempotent per (origin, id): a retry returns the first id. If the address belongs
+to another instance that is also a peer, the message is re-signed with this instance's key and
+relayed one hop further, up to the hop limit. Stored messages carry
+federated_from = {origin, via, id, hop}. Each sender may send 100 federated messages a day.
+
+Workers use WebCrypto Ed25519, which workerd supports (verified with wrangler dev 4.171).
+firefly_bridge/federation.py builds and checks the same envelopes in Python.
+
+## Tested
+
+python -m firefly_bridge.simulate --start starts two federated Workers (A and B) and a default
+one, then checks: discovery, A -> B delivery with federated_from, B -> A reply, a direct signed
+envelope, replay (409), forged signature (401), unknown peer (403), stale timestamp (401),
+tampered body (400), hop over the limit (508), a routing loop between A and B stopped by the
+hop limit (508, nothing delivered), and that the default Worker keeps federation off.

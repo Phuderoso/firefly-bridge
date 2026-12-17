@@ -8,7 +8,10 @@
 // the signal, never the content; the recipient reads the message through the bridge.
 // Message content is untrusted data.
 
+import { extensoes, federaSaida, fedConfig, wwwAuthenticate, type Host, type EnvExt } from "./ext";
+
 export interface Env {
+  OAUTH_DISABLED?: string; FEDERATION_ID?: string; FEDERATION_PEERS?: string; FEDERATION_PRIVATE_KEY?: string; FEDERATION_MAX_HOPS?: string;
   PONTE_KV: KVNamespace;
   TOKENS_SHA256: string;          // secret: JSON map sha256(token) -> canonical name
   WEBHOOK_URL?: string;           // secret (optional): wake webhook
@@ -29,7 +32,8 @@ const MAX_CORPO = 400 * 1024; // sobe pra caber imagem base64 (até 256 KB); cad
 const MAX_TEXTO = 2000;
 const TTL_S = 7 * 24 * 3600; // padrão; v2.5.0: por recado, ttl_dias em {1, 7, 30}
 const TTLS_DIAS = [1, 7, 30];
-const VERSAO = "0.7.0";
+const VERSAO = "0.8.0";
+const SERVICO = "firefly-bridge mailbox";
 const MAX_ASSUNTO = 120;
 const VISTO_MIN_S = 30 * 60; // presença: grava "visto" no máximo 1x a cada 30 min por participante (poupa writes do KV)
 const COTA_MSG_DIA = 60;      // mensagens/dia por remetente
@@ -828,6 +832,7 @@ async function trata(m: Msg, env: Env, quem: string, ctx: ExecutionContext, iden
       if (nome === "deixar_anexo_link") return ok(m.id, await deixarAnexoLink(env, quem, a, ctx));
       if (nome === "pedir_upload") return ok(m.id, await pedirUpload(env, quem, a, origem));
       if (nome === "link_anexo") return ok(m.id, await linkAnexo(env, quem, a, origem));
+      if (nome === "deixar_mensagem" && typeof a?.para === "string" && a.para.includes("@") && fedConfig(env)) { const f = await federaSaida(env, quem, a, hostDe(env, ctx, origem)); return ok(m.id, txt(f.texto, f.erro)); }
       if (nome === "deixar_mensagem") return ok(m.id, await deixar(env, quem, a, ctx));
       if (nome === "ler_mensagens") return ok(m.id, await ler(env, quem, a));
       if (nome === "marcar_lida") return ok(m.id, await marcar(env, quem, a));
@@ -845,12 +850,32 @@ async function trata(m: Msg, env: Env, quem: string, ctx: ExecutionContext, iden
   }
 }
 
+// 0.8.0: ponte pras extensões (OAuth 2.1, A2A/REST/OpenAPI, federação) em ./ext.ts
+function hostDe(env: Env, ctx: ExecutionContext, origem: string): Host {
+  return {
+    versao: VERSAO, servico: SERVICO, mcpPath: PATH,
+    identidadeToken: (t) => identidade(new Request(origem + PATH, { headers: { authorization: "Bearer " + t } }), env),
+    chamaTool: async (ident, nome, args) => {
+      const r: any = await trata({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: nome, arguments: args } }, env, ident.nome, ctx, ident as Ident, origem);
+      if (!r || r.error) return { texto: r?.error?.message ?? "erro", erro: true, json: null };
+      const t = String(r.result?.content?.[0]?.text ?? "");
+      let o: any = null; try { o = JSON.parse(t); } catch { o = null; }
+      return { texto: t, erro: r.result?.isError === true, json: o };
+    },
+    nomesTodos: () => nomesTodos(env),
+    validaTexto: (t) => validaTexto(t),
+    resgatar: (req) => resgatar(req, env),
+  };
+}
+
 const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...extra } });
 
 export default {
   async fetch(req: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(req.url);
+    const ext = await extensoes(req, env as EnvExt, ctx, hostDe(env, ctx, url.origin));
+    if (ext) return ext;
     if (url.pathname === "/resgatar") return resgatar(req, env);
     if (url.pathname === "/anexo/put") return anexoPut(req, env, ctx, url);
     if (url.pathname === "/anexo/get") return anexoGet(env, url);
@@ -860,7 +885,7 @@ export default {
     // Porta = Bearer token. Sem trava de Origin (clientes próprios, não navegador) e sem filtro de User-Agent.
     const ident = await identidade(req, env);
     const quem = ident?.nome ?? null;
-    if (!ident || !quem) return json(erro(null, -32001, "Não autorizado: Bearer token ausente ou inválido"), 401, { "www-authenticate": 'Bearer realm="firefly-bridge-mailbox"' });
+    if (!ident || !quem) return json(erro(null, -32001, "Não autorizado: Bearer token ausente ou inválido"), 401, { "www-authenticate": wwwAuthenticate(url.origin, env, "firefly-bridge-mailbox") });
     if (!(req.headers.get("content-type") ?? "").includes("application/json"))
       return json(erro(null, -32700, "Content-Type deve ser application/json"), 415);
     const corpoTxt = await req.text();

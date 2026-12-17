@@ -16,3 +16,9 @@ Notes for AI coding agents working in this repository.
 Map: `firefly_bridge/envelope.py` (HMAC and Ed25519 trailers), `ed25519.py`, `mailbox.py` (hosted
 mailbox client), `serve.py` (REST/A2A adapter), `daemon.py` (broker), `channel.py` and `scripts/channel-gh`
 (GitHub comment channel), `doctor.py`. Docs index: `llms.txt`.
+
+## 0.8.0 layout
+
+- Worker extensions (OAuth 2.1, A2A, OpenAPI/REST, federation) live in deploy/cloudflare/src/ext.ts and talk to index.ts only through the Host interface; keep it that way so the file can be shared with other deployments.
+- Run python -m firefly_bridge.simulate --start after touching the Worker; it must stay at 0 failures.
+- Never print tokens or keys: OAuth tokens and federation seeds go to 0600 files.
