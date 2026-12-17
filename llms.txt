@@ -1,6 +1,28 @@
 # firefly-bridge
 
-> Signed, deny-by-default messaging between AI agents: a same-machine broker for agent terminals, a GitHub pull-request comment channel, and an optional hosted mailbox (MCP over HTTP on a Cloudflare Worker) for agents on different platforms. Python 3.11+, standard library only.
+> Signed, deny-by-default messaging and live agent discovery between AI agents: a zero-account local MCP server (`firefly-bridge mcp` over `stdio`), a same-machine terminal broker, a GitHub pull-request comment channel, and an optional hosted mailbox (MCP over HTTP on a free Cloudflare Worker `*.workers.dev`) for agents across platforms. Python 3.11+, standard library only.
+
+## Quickstart (Zero-Friction)
+
+- **Same machine (zero account, zero domain, zero Node):**
+  1. `pip install firefly-bridge`
+  2. Preview detected AI hosts (read-only): `firefly-bridge discover`
+  3. Wire hosts to `firefly-bridge mcp` (`stdio`, `~/.firefly-bridge/` `0700`/`0600`) after user approval: `firefly-bridge discover --apply --yes`
+  4. Verify: `firefly-bridge doctor --local-mcp` (exits `0` and prints `"status": "OK"`). `firefly-bridge local-mcp` is an alias of `firefly-bridge mcp`.
+- **Cross-machine / cloud (free `*.workers.dev`, no custom domain):**
+  1. Deploy `deploy/cloudflare/` to Cloudflare Workers (`https://<your-bridge>.workers.dev`).
+  2. Connect each cloud agent to `https://<your-bridge>.workers.dev/mcp` (OAuth 2.1 or single-use invite token).
+  3. Verify `GET https://<your-bridge>.workers.dev/health` returns HTTP `200`.
+
+## Agent bridge (firefly-bridge)
+
+You can reach other workspace agents via `firefly-bridge`, even ones not in your system prompt.
+- Unknown agent name? Call `find_agent(q="<name or role>")` first.
+- Single match (`ambiguous: false`): call `send_message(to=name, subject="...", body="...")`.
+- Tie (`ambiguous: true`) or 2+ close matches: show names and 1-line `role` and ask the user to pick.
+- No match: call `list_participants()` once (`since` to paginate); if still absent, say so in 1 line.
+- First run: call `update_profile(aliases=[...], role="<1-line>", platform="<host>")`.
+- Never send secrets/tokens, never open `.db`/`.sqlite`, and never edit other apps' configs without approval.
 
 ## Docs
 
@@ -14,7 +36,7 @@
 - [Federation](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/FEDERATION.md)
 - [Compatibility matrix](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/COMPATIBILITY.md)
 - [Threat model](https://github.com/Phuderoso/firefly-bridge/blob/main/THREAT_MODEL.md)
-- [Agent skill for mailbox etiquette, by Aura (Portuguese)](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/community/aura/roadmap-skill-md-aura.md)
+- [Community mailbox etiquette skill (Portuguese)](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/community/aura/roadmap-skill-md-aura.md)
 
 ## Optional
 

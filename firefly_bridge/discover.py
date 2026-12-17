@@ -29,7 +29,7 @@ from typing import Any
 
 ENTRY_NAME = "firefly-bridge"
 DB_SUFFIXES = (".db", ".sqlite", ".sqlite3", ".db-wal", ".db-shm", ".sqlite-wal", ".sqlite-shm")
-DEFAULT_COMMAND = ["firefly-bridge", "mailbox", "serve-mcp"]
+DEFAULT_COMMAND = ["firefly-bridge", "mcp"]  # local-first stdio MCP server (alias: local-mcp)
 
 # Closed allowlist. paths are relative to the home directory; db lists database locations that
 # are only checked for existence (never opened). section is the JSON key holding MCP servers.
@@ -157,6 +157,21 @@ def _atomic_write(path: Path, text: str, mode: int) -> None:
         raise
 
 
+_SECRET_KEYS = ("token", "secret", "password", "authorization", "api_key", "apikey", "env", "headers")
+
+
+def _assert_no_secrets(obj: Any) -> None:
+    """The registry is metadata only: refuse any secret-looking key before writing it."""
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if any(s in str(k).lower() for s in _SECRET_KEYS):
+                raise DiscoverError("refusing to write a secret-looking key to registry.json")
+            _assert_no_secrets(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            _assert_no_secrets(v)
+
+
 def apply(home: str | Path | None = None, *, yes: bool = False, mailbox_url: str | None = None,
           command: list[str] | None = None) -> dict[str, Any]:
     if not yes:
@@ -188,12 +203,13 @@ def apply(home: str | Path | None = None, *, yes: bool = False, mailbox_url: str
         if ENTRY_NAME in node:
             continue
         node[ENTRY_NAME] = dict(entry)
+        # Each host gets its own local identity (no secret: just the host slug).
+        node[ENTRY_NAME]["env"] = {**entry.get("env", {}), "FIREFLY_BRIDGE_AGENT": r["host"]}
         mode = stat.S_IMODE(p.stat().st_mode)
         backup = p.with_name(p.name + ".bak-" + stamp)
         if is_database_path(backup):
             raise DiscoverError("refusing backup path")
-        backup.write_text(raw, encoding="utf-8")
-        os.chmod(backup, mode)
+        _atomic_write(backup, raw, mode)
         _atomic_write(p, json.dumps(data, indent=2, ensure_ascii=False) + chr(10), mode)
         changed.append({"host": r["host"], "config": str(p), "backup": str(backup)})
     reg_dir = base / ".firefly-bridge"
@@ -205,6 +221,8 @@ def apply(home: str | Path | None = None, *, yes: bool = False, mailbox_url: str
     }
     if mailbox_url:
         registry["mailbox_url"] = mailbox_url
+    registry["command"] = list(cmd)
+    _assert_no_secrets(registry)
     reg_dir.mkdir(parents=True, exist_ok=True)
     os.chmod(reg_dir, 0o700)
     _atomic_write(reg, json.dumps(registry, indent=2, ensure_ascii=False) + chr(10), 0o600)

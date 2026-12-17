@@ -1,9 +1,9 @@
 // Testes do push confiável (v2.7.1) contra wrangler dev local + mock-hook.mjs. Tokens de TESTE.
 import { readFileSync } from "node:fs";
-const tokens = process.env.TOKENS_FILE ? (JSON.parse(readFileSync(process.env.TOKENS_FILE)).tokens ?? JSON.parse(readFileSync(process.env.TOKENS_FILE))) : { "agent-a": "test-token-agent-a-000000000000000000", "agent-b": "test-token-agent-b-000000000000000000" };
+const tokens = process.env.TOKENS_FILE ? (JSON.parse(readFileSync(process.env.TOKENS_FILE)).tokens ?? JSON.parse(readFileSync(process.env.TOKENS_FILE))) : { "alice": "test-token-agent-a-000000000000000000", "bob": "test-token-agent-b-000000000000000000" };
 const BASE = process.env.PONTE_URL ?? "http://127.0.0.1:8811";
 const MOCK = process.env.MOCK_URL ?? "http://127.0.0.1:8899";
-const NOMES = JSON.parse(process.env.NOMES ?? '{"f":"Firefly","a":"Aura"}');
+const NOMES = JSON.parse(process.env.NOMES ?? '{"f":"alice","a":"bob"}');
 const F = tokens[NOMES.f], A = tokens[NOMES.a];
 let id = 0, falhas = 0, total = 0;
 const espera = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -51,7 +51,7 @@ check("rajada 1b: 1 push + pendente", h.length === 1 && e.push_pending?.motivo =
 await marcaTodas(); await espera(500);
 await espera(46000);
 await cron(); await espera(1000); h = await hits(); e = await estado();
-check("rajada 1b: Firefly já leu tudo → cron NÃO dispara", h.length === 1, "pushes=" + h.length);
+check("rajada 1b: alice já leu tudo → cron NÃO dispara", h.length === 1, "pushes=" + h.length);
 check("rajada 1b: pendência removida", e.push_pending === null, JSON.stringify(e.push_pending));
 
 console.log("== Cenário 2: recado após leitura / após 1 min ==");

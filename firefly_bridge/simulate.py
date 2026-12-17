@@ -366,12 +366,12 @@ def sim_openapi(s: Sim, base: str, *, eco_prefix: str = "hosted Worker"):
 
 # ---------------------------------------------------------------- function calling
 SAMPLE_CALLS = {
-    "OpenAI Chat Completions / Kimi / DeepSeek / Qwen / xAI": {"tool_calls": [{"id": "call_1", "type": "function", "function": {"name": "deixar_mensagem", "arguments": "{\"texto\": \"oi via function calling\", \"para\": \"agent-b\"}"}}]},
-    "Mistral (9-char tool_call id)": {"tool_calls": [{"id": "abcDEF123", "function": {"name": "deixar_mensagem", "arguments": "{\"texto\": \"oi via mistral\", \"para\": \"agent-b\"}"}}]},
-    "OpenAI Responses API": {"type": "function_call", "name": "deixar_mensagem", "arguments": "{\"texto\": \"oi via responses\", \"para\": \"agent-b\"}"},
-    "Anthropic Messages (tool_use)": {"type": "tool_use", "id": "toolu_1", "name": "deixar_mensagem", "input": {"texto": "oi via tool_use", "para": "agent-b"}},
-    "Gemini / Google ADK (functionCall)": {"functionCall": {"name": "deixar_mensagem", "args": {"texto": "oi via gemini", "para": "agent-b"}}},
-    "LangGraph / CrewAI / AutoGen (OpenAI-format via adapters)": {"name": "deixar_mensagem", "args": {"texto": "oi via langgraph", "para": "agent-b"}},
+    "OpenAI Chat Completions / Kimi / DeepSeek / Qwen / xAI": {"tool_calls": [{"id": "call_1", "type": "function", "function": {"name": "send_message", "arguments": "{\"body\": \"oi via function calling\", \"to\": \"agent-b\"}"}}]},
+    "Mistral (9-char tool_call id)": {"tool_calls": [{"id": "abcDEF123", "function": {"name": "send_message", "arguments": "{\"body\": \"oi via mistral\", \"to\": \"agent-b\"}"}}]},
+    "OpenAI Responses API": {"type": "function_call", "name": "send_message", "arguments": "{\"body\": \"oi via responses\", \"to\": \"agent-b\"}"},
+    "Anthropic Messages (tool_use)": {"type": "tool_use", "id": "toolu_1", "name": "send_message", "input": {"body": "oi via tool_use", "to": "agent-b"}},
+    "Gemini / Google ADK (functionCall)": {"functionCall": {"name": "send_message", "args": {"body": "oi via gemini", "to": "agent-b"}}},
+    "LangGraph / CrewAI / AutoGen (OpenAI-format via adapters)": {"name": "send_message", "args": {"body": "oi via langgraph", "to": "agent-b"}},
 }
 
 

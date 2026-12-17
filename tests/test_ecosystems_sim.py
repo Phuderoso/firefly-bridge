@@ -184,7 +184,9 @@ def test_tool_formats():
 @pytest.mark.parametrize("eco", list(SAMPLE_CALLS))
 def test_parse_tool_calls(eco):
     name, args = tool_schemas.parse_tool_call(SAMPLE_CALLS[eco])
-    assert name == "deixar_mensagem" and tool_schemas.validate_args(TOOLS[0], args) == []
+    # SAMPLE_CALLS use the Worker's EN-first canonical name and argument names (PT stays a silent alias).
+    send = {"name": "send_message", "inputSchema": {"type": "object", "properties": {"body": {"type": "string"}, "to": {"type": "string"}}, "required": ["body"]}}
+    assert name == "send_message" and tool_schemas.validate_args(send, args) == []
 
 
 def test_parse_tool_call_lenient_and_validation():

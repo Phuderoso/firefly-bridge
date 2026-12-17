@@ -100,8 +100,13 @@ def main(argv: list[str] | None = None) -> int:
     can.add_argument("--local", action="store_true")
 
     sub.add_parser("status", parents=[cfg_parent], help="Authenticated broker status")
-    sub.add_parser(
+    doc = sub.add_parser(
         "doctor", parents=[cfg_parent], help="Read-only local diagnostics; never attaches"
+    )
+    doc.add_argument(
+        "--local-mcp",
+        action="store_true",
+        help="Only run the isolated local MCP self-test (temp dir; never touches your mailbox)",
     )
     rec = sub.add_parser("receipt", parents=[cfg_parent], help="Read own authenticated receipt")
     rec.add_argument("--message-id", required=True)
@@ -226,6 +231,13 @@ def main(argv: list[str] | None = None) -> int:
     dsc.add_argument("--yes", action="store_true", help="Explicit consent for --apply")
     dsc.add_argument("--mailbox-url", default=None, help="Optional mailbox URL recorded in the registry (never a token)")
     dsc.add_argument("--home", default=None, help=argparse.SUPPRESS)
+    lm = sub.add_parser(
+        "mcp",
+        aliases=["local-mcp"],
+        help="Local-first MCP server over stdio: mailbox + live directory in ~/.firefly-bridge (no port, no account)",
+    )
+    lm.add_argument("--dir", default=None, help="Mailbox directory (default ~/.firefly-bridge/local-mailbox or $FIREFLY_BRIDGE_LOCAL_DIR)")
+    lm.add_argument("--agent", default=None, help="This host's agent name (default $FIREFLY_BRIDGE_AGENT or local-agent)")
     srv = sub.add_parser("serve", help="Optional local REST adapter + A2A card (loopback only)")
     srv.add_argument("--host", default="127.0.0.1")
     srv.add_argument("--port", type=int, default=8787)
@@ -359,6 +371,10 @@ def _run(args) -> int:
         return _federation(args)
     if args.cmd == "serve":
         return _serve(args)
+    if args.cmd in ("mcp", "local-mcp"):
+        from firefly_bridge.local_mcp import cli as local_mcp_cli
+
+        return local_mcp_cli(args)
     if args.cmd == "discover":
         from firefly_bridge.discover import cli as discover_cli
 
@@ -383,7 +399,12 @@ def _run(args) -> int:
         return run_daemon(cfg)
     if args.cmd == "doctor":
         from firefly_bridge.daemon import load_or_exit
-        from firefly_bridge.doctor import doctor
+        from firefly_bridge.doctor import doctor, local_mcp_check
+
+        if getattr(args, "local_mcp", False):
+            out = local_mcp_check()
+            _emit(out)
+            return 0 if out.get("local_mcp") == "ok" else 1
 
         _emit(doctor(load_or_exit(args.config, require_target=False)))
         return 0
@@ -953,6 +974,9 @@ _SUBCOMMANDS = frozenset(
         "mailbox",
         "serve",
         "setup-mailbox",
+        "discover",
+        "mcp",
+        "local-mcp",
     }
 )
 

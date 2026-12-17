@@ -1,6 +1,6 @@
 """Regression tests: firefly-bridge discover (read-only / --apply).
 
-Checklist from Pip's security contract (section 5):
+Checklist from the discover/directory security contract (section 5):
 1. discover without --apply changes no mtime/hash and never opens a .db/.sqlite.
 2. discover --apply refuses .db/.sqlite targets, backs up JSON first, keeps existing secrets
    without printing them, and writes registry.json with mode 0600.
