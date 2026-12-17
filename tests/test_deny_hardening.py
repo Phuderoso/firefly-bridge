@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -189,6 +190,44 @@ def test_ipc_wake_receipt_perm_seen_counts_requests(make_broker, tmp_path, monke
         turn_timeout_s=0.3,
     )
     res = run_channel_turn(cfg, "recado", message_id="w-count", write_wake=False)
+    assert res["perm_seen_n"] == 2
+    assert res["wake_origin_denied_n"] == 2
+    assert res["approvals_n"] == 0
+
+
+def test_ipc_wake_receipt_counts_requests_when_enqueue_outlasts_turn_timeout(make_broker, tmp_path, monkeypatch):
+    # Regression for the CI flake (PR #10, test (3.12), attempt 1: perm_seen_n == 0).
+    # The fake "daemon" finishes the turn inside the enqueue call. If that call alone
+    # takes longer than turn_timeout_s (slow/loaded runner), the channel used to skip
+    # the receipt poll entirely and report the stale enqueue snapshot. Make that
+    # delay deterministic instead of hoping the runner is fast.
+    d = deployment(
+        make_broker,
+        tmp_path,
+        [("p1", edit(tmp_path / "a.md"), [ALLOW, REJECT]), ("p2", edit(tmp_path / "b.md"), [ALLOW, REJECT])],
+    )
+
+    def slow_fake_ipc_call(cfg, op, args):
+        rec = d.handle_ipc("agent-a", op, dict(args or {}))
+        if op.startswith("enqueue"):
+            d.pump_once()
+            d.pump_once()
+            time.sleep(0.45)  # > turn_timeout_s below
+        return rec
+
+    monkeypatch.setattr(ipc_mod, "ipc_call", slow_fake_ipc_call)
+    monkeypatch.setattr(channel, "_daemon_ipc_ready", lambda cfg: True)
+    cfg = ChannelConfig(
+        socket_path=str(tmp_path / "unused.sock"),
+        session_id=SID,
+        state_dir=str(tmp_path / "channel-state"),
+        ledger_path=str(tmp_path / "ledger.json"),
+        wake_dir=str(tmp_path / "wake-notes"),
+        hold_pid_file=str(tmp_path / "missing.pid"),
+        turn_timeout_s=0.3,
+    )
+    res = run_channel_turn(cfg, "recado", message_id="w-count-slow", write_wake=False)
+    assert res["delivered"] is True
     assert res["perm_seen_n"] == 2
     assert res["wake_origin_denied_n"] == 2
     assert res["approvals_n"] == 0

@@ -657,11 +657,19 @@ def _run_via_daemon_ipc(
         }
     deadline = t0 + cfg.turn_timeout_s
     rec = enq
-    while time.time() < deadline:
+    # Always read the receipt at least once, even when enqueue itself used up
+    # turn_timeout_s: otherwise the caller reports the stale enqueue snapshot
+    # (still "queued", no permission_events) for a turn that may already be done.
+    polled = False
+    while True:
         qstate = rec.get("queue_state")
         if qstate in ("delivered", "cancelled", "failed", "closed"):
             break
-        time.sleep(min(0.1, max(0.01, deadline - time.time())))
+        if polled:
+            if time.time() >= deadline:
+                break
+            time.sleep(min(0.1, max(0.01, deadline - time.time())))
+        polled = True
         rec = ipc_call(ipc_cfg, "receipt", {"message_id": mid})
         if "error" in rec:
             break
