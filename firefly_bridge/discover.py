@@ -68,7 +68,11 @@ HOSTS: list[dict[str, Any]] = [
     {"host": "continue", "paths": [".continue/config.json"], "section": ["mcpServers"], "fmt": "json"},
     {"host": "zed", "paths": [".config/zed/settings.json"], "section": ["context_servers"], "fmt": "json"},
     {"host": "openclaw", "paths": [".openclaw/openclaw.json"], "section": ["mcp", "servers"], "fmt": "json"},
-    {"host": "openbot", "paths": [], "db": [".openbot/openbot.db", "openbot.db", ".config/openbot/openbot.db"], "section": [], "fmt": "db"},
+    {"host": "openbot", "paths": [], "db": [
+        "Library/Application Support/OpenBot/openbot.db",  # macOS desktop app (0.9.3)
+        ".openbot/openbot.db", "openbot.db", ".config/openbot/openbot.db",
+        "AppData/Roaming/OpenBot/openbot.db",
+    ], "section": [], "fmt": "db"},
     {"host": "vscode", "paths": [
         ".config/Code/User/mcp.json",
         "Library/Application Support/Code/User/mcp.json",
@@ -102,6 +106,28 @@ WINDOWS_APPDATA_PATHS: dict[str, str] = {
     "claude-desktop": "Claude/claude_desktop_config.json",
     "vscode": "Code/User/mcp.json",
 }
+
+
+HOST_NAMES: tuple[str, ...] = tuple(h["host"] for h in HOSTS)
+
+OPENBOT_NOTE = (
+    "OpenBot keeps its settings in a live database (never opened by discover). Its agents run "
+    "through provider runtimes that read the provider's own config: an OpenBot agent on the "
+    "grok provider -> discover --apply --yes --only grok-tui; on the opencode provider -> "
+    "discover --apply --yes --only opencode. Then start a NEW session of that agent so it "
+    "loads the new MCP entry."
+)
+
+
+def _check_only(only: str | None) -> str | None:
+    if only is None:
+        return None
+    o = only.strip().lower()
+    if o not in HOST_NAMES:
+        raise DiscoverError("unknown host for --only: " + only[:40] + " (known: " + ", ".join(HOST_NAMES) + ")")
+    if o == "openbot":
+        raise DiscoverError("--only openbot: " + OPENBOT_NOTE)
+    return o
 
 
 def resolve_command() -> list[str]:
@@ -215,6 +241,8 @@ def scan(home: str | Path | None = None) -> list[dict[str, Any]]:
                 row["status"] = "detected (manual / runtime-level)"
                 row["config"] = str(base / found[0])
                 row["note"] = "configuration lives in a live database; discover never opens it"
+                if h["host"] == "openbot":
+                    row["note"] = OPENBOT_NOTE
             rows.append(row)
             continue
         candidates = [base / rel for rel in h["paths"]]
@@ -282,11 +310,17 @@ def _section_node(data: Any, section: list[str]) -> Any:
     return node
 
 
-def plan(rows: list[dict[str, Any]], home: str | Path | None = None) -> list[dict[str, Any]]:
+def plan(rows: list[dict[str, Any]], home: str | Path | None = None,
+         only: str | None = None) -> list[dict[str, Any]]:
     base = _home(home)
     steps = []
     for r in rows:
+        if only and r["host"] != only:
+            continue
         if r["status"] != "found":
+            if only:
+                steps.append({"host": r["host"], "config": r.get("config") or "-",
+                              "action": "none (" + r["status"] + "; nothing to edit for this host)"})
             continue
         if r.get("has_firefly_bridge"):
             steps.append({"host": r["host"], "config": r["config"], "action": "none (firefly-bridge entry already present)"})
@@ -552,7 +586,13 @@ def jsonc_insert(raw: str, path: list[str], value: Any, expected: Any) -> str | 
 
 
 def apply(home: str | Path | None = None, *, yes: bool = False, mailbox_url: str | None = None,
-          command: list[str] | None = None) -> dict[str, Any]:
+          command: list[str] | None = None, only: str | None = None,
+          agent: str | None = None) -> dict[str, Any]:
+    only = _check_only(only)
+    if agent is not None:
+        agent = _check_agent(agent)
+        if not only:
+            raise DiscoverError("--as needs --only <host> (one agent name per host)")
     if not yes:
         raise DiscoverError("--apply needs explicit consent: re-run with --apply --yes after reading the plan")
     base = _home(home)
@@ -567,6 +607,8 @@ def apply(home: str | Path | None = None, *, yes: bool = False, mailbox_url: str
         entry["env"] = {"FIREFLY_BRIDGE_MAILBOX_URL": mailbox_url}
     skipped: list[dict[str, Any]] = []
     for r in rows:
+        if only and r["host"] != only:
+            continue
         if r["status"] != "found" or r.get("has_firefly_bridge") or not r.get("apply_supported", True):
             continue
         p = Path(r["config"])
@@ -577,7 +619,7 @@ def apply(home: str | Path | None = None, *, yes: bool = False, mailbox_url: str
             continue
         raw = p.read_bytes().decode("utf-8")  # no newline translation: backup is byte for byte
         h = next(x for x in HOSTS if x["host"] == r["host"])
-        env = {**entry.get("env", {}), "FIREFLY_BRIDGE_AGENT": r["host"]}
+        env = {**entry.get("env", {}), "FIREFLY_BRIDGE_AGENT": agent or r["host"]}
         if h["fmt"] == "toml":
             try:
                 new_text = toml_with_entry(raw, cmd, env)
@@ -623,6 +665,8 @@ def apply(home: str | Path | None = None, *, yes: bool = False, mailbox_url: str
     }
     if skipped:
         registry["skipped"] = skipped
+    if only:
+        registry["only"] = only
     if mailbox_url:
         registry["mailbox_url"] = mailbox_url
     registry["command"] = list(cmd)
@@ -634,7 +678,16 @@ def apply(home: str | Path | None = None, *, yes: bool = False, mailbox_url: str
     return {"changed": changed, "skipped": skipped, "registry": str(reg), "hosts": rows}
 
 
-def render_text(rows: list[dict[str, Any]], steps: list[dict[str, Any]]) -> str:
+def _check_agent(agent: str) -> str:
+    import re
+
+    a = agent.strip()
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 _.\-\[\]]{1,63}", a):
+        raise DiscoverError("--as: invalid name (2-64 letters, digits, space, _ - . [ ])")
+    return a
+
+
+def render_text(rows: list[dict[str, Any]], steps: list[dict[str, Any]], only: str | None = None) -> str:
     out = ["firefly-bridge discover (read-only): known AI host configs"]
     for r in rows:
         line = "  - " + r["host"] + ": " + r["status"]
@@ -643,29 +696,49 @@ def render_text(rows: list[dict[str, Any]], steps: list[dict[str, Any]]) -> str:
         if r.get("servers") is not None:
             line += "  servers=[" + ", ".join(r["servers"]) + "]"
         out.append(line)
-    out.append("plan (nothing written; use --apply --yes to apply):")
+        if r.get("note") and r["host"] == "openbot":
+            out.append("      note: " + r["note"])
+    if only:
+        out.append("plan for --only " + only + " (nothing written; add --apply --yes to apply):")
+    else:
+        out.append("plan (nothing written). Recommended: wire ONLY the host you run in and skip the others:")
+        out.append("  firefly-bridge discover --apply --yes --only <host>   (e.g. --only grok-tui)")
     for s in steps:
         out.append("  - " + s["host"] + ": " + s["action"] + "  " + s["config"])
+    out.append("next: start a new session of that host, then run: firefly-bridge hello --as <your-name>")
     return chr(10).join(out)
 
 
 def cli(args: Any) -> int:
     home = getattr(args, "home", None)
+    try:
+        only = _check_only(getattr(args, "only", None))
+    except DiscoverError as e:
+        print("discover: " + str(e), file=sys.stderr)
+        return 2
     rows = scan(home)
-    steps = plan(rows, home)
+    steps = plan(rows, home, only)
     if not getattr(args, "apply", False):
         if getattr(args, "json", False):
-            print(json.dumps({"read_only": True, "hosts": rows, "plan": steps}, indent=2, ensure_ascii=False))
+            doc: dict[str, Any] = {"read_only": True, "hosts": rows, "plan": steps}
+            if only:
+                doc["only"] = only
+            print(json.dumps(doc, indent=2, ensure_ascii=False))
         else:
-            print(render_text(rows, steps))
+            print(render_text(rows, steps, only))
         return 0
     print(json.dumps({"plan": steps}, indent=2, ensure_ascii=False))
     try:
-        res = apply(home, yes=getattr(args, "yes", False), mailbox_url=getattr(args, "mailbox_url", None))
+        res = apply(home, yes=getattr(args, "yes", False), mailbox_url=getattr(args, "mailbox_url", None),
+                    only=only, agent=getattr(args, "agent_as", None))
     except DiscoverError as e:
         print("discover: " + str(e), file=sys.stderr)
         return 2
     out: dict[str, Any] = {"applied": True, "changed": res["changed"], "registry": res["registry"]}
+    if only:
+        out["only"] = only
+        out["next"] = ("start a NEW session of " + only + " so it loads the entry; then: "
+                       "firefly-bridge hello --as <your-name>")
     if res.get("skipped"):
         out["skipped"] = res["skipped"]
     print(json.dumps(out, indent=2, ensure_ascii=False))

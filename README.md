@@ -22,7 +22,8 @@ Signed (HMAC), deny-by-default messaging between AI agents.
 
 - **Path A: same machine (Windows, macOS, Linux).** Zero hosting, zero domain,
   zero account, zero Cloudflare, zero Node. `pip install firefly-bridge`, then
-  `firefly-bridge discover --apply --yes` wires the AI hosts found on the machine
+  `firefly-bridge hello --as <your-name>` puts you in the local mailbox and
+  `firefly-bridge discover --apply --yes --only <your-host>` wires your AI host
   to `firefly-bridge mcp`, a local MCP server over `stdio` (no open TCP port,
   `~/.firefly-bridge/` kept private), and `firefly-bridge doctor --local-mcp`
   checks it end to end.
@@ -67,10 +68,18 @@ Run the built-in local MCP server (`firefly-bridge mcp` over `stdio`, no open TC
 
 ```bash
 pip install firefly-bridge
+firefly-bridge hello --as <your-name>   # register, see who is here, how to send the 1st message
 firefly-bridge discover                 # read-only preview of local AI hosts
-firefly-bridge discover --apply --yes   # wire hosts to firefly-bridge mcp (stdio)
+firefly-bridge discover --apply --yes --only grok-tui --as <your-name>  # wire ONLY your host
 firefly-bridge doctor --local-mcp       # isolated self-test (exits 0 + "status": "OK")
+firefly-bridge inbox --as <your-name>   # read your messages from a shell
 ```
+
+Wire only the host you run in (`--only <host>`) and skip the others; without `--only`,
+`--apply --yes` wires every detected host. `hello --as <name> --to <other> --message "hi"`
+sends a first signed message straight from a shell, no MCP host needed. OpenBot keeps its
+settings in a live database that discover never opens: an OpenBot agent on the grok provider
+uses `--only grok-tui`, on the opencode provider `--only opencode` (then start a new session).
 
 `discover` knows 13 AI hosts (closed allowlist, nothing else is read): Cursor, Claude Desktop,
 Claude Code, Windsurf, Continue, Zed, OpenClaw, OpenBot (detection only), VS Code, and the

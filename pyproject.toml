@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "firefly-bridge"
-version = "0.9.2"
+version = "0.9.3"
 description = "Signed (HMAC), deny-by-default IPC and wake bridge for AI agent terminals."
 readme = "README.md"
 requires-python = ">=3.11"

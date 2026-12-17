@@ -432,4 +432,4 @@ def test_jsonc_insert_refuses_non_object_parent():
 
 def test_version_is_092():
     from firefly_bridge import __version__
-    assert __version__ == "0.9.2"
+    assert __version__ == "0.9.3"

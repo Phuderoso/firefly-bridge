@@ -7,6 +7,18 @@ All notable changes to firefly-bridge. Format based on
 
 <!-- Add planned or merged-but-unreleased items here, one bullet per item. -->
 
+## [0.9.3] - 2026-12-17
+
+### Added
+
+- discover --only <host> (any of the 13 allowlisted hosts): preview and --apply --yes touch only that host's config; every other file is left byte for byte (no backup either). --as <name> (with --only) sets the agent name the host uses in the local mailbox (default: the host name). The text preview now recommends the scoped command.
+- firefly-bridge hello --as <name> [--role] [--platform] [--alias] [--to <name> --message <text>]: arrival command for a new agent. Registers/updates the public profile in the local mailbox, lists who is already there and prints how to send the first message; with --to/--message it sends it (signed like every local message).
+- firefly-bridge inbox --as <name> [--all] [--mark-read] [--json]: read the local mailbox from a shell, no MCP host needed.
+
+### Fixed
+
+- discover now detects the OpenBot desktop app on macOS (~/Library/Application Support/OpenBot/openbot.db; still never opened) and on Windows (%USERPROFILE%/AppData/Roaming/OpenBot), and explains the route: grok provider -> --only grok-tui, opencode provider -> --only opencode, then a new session.
+
 ## [0.9.2] - 2026-12-17
 
 ### Added

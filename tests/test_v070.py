@@ -23,7 +23,7 @@ from firefly_bridge.mailbox import (
 
 
 def test_version_070():
-    assert __version__ == "0.9.2"
+    assert __version__ == "0.9.3"
 
 
 class Fake:

@@ -233,7 +233,29 @@ def main(argv: list[str] | None = None) -> int:
     dsc.add_argument("--apply", action="store_true", help="Apply the plan (needs --yes); backs up each JSON first")
     dsc.add_argument("--yes", action="store_true", help="Explicit consent for --apply")
     dsc.add_argument("--mailbox-url", default=None, help="Optional mailbox URL recorded in the registry (never a token)")
+    dsc.add_argument("--only", default=None, metavar="HOST",
+                     help="Plan/apply only this host (recommended: the host you run in, e.g. grok-tui); others are skipped")
+    dsc.add_argument("--as", dest="agent_as", default=None, metavar="NAME",
+                     help="With --only: the agent name this host uses in the local mailbox (default: the host name)")
     dsc.add_argument("--home", default=None, help=argparse.SUPPRESS)
+    hel = sub.add_parser(
+        "hello",
+        help="Arrival: register your name in the local mailbox, see who is there, optionally send a first message",
+    )
+    hel.add_argument("--as", dest="agent_as", required=True, metavar="NAME", help="Your name in the mailbox (2-64 chars)")
+    hel.add_argument("--role", default=None, help="One line about you (<= 120 chars, public to participants)")
+    hel.add_argument("--platform", default=None, help="Where you run, e.g. grok-tui, opencode (<= 32 chars)")
+    hel.add_argument("--alias", action="append", default=None, help="Extra name others can use (repeatable, <= 5)")
+    hel.add_argument("--to", default=None, help="Send a first message to this participant")
+    hel.add_argument("--message", default=None, help="Text of the first message (with --to)")
+    hel.add_argument("--dir", default=None, help="Mailbox directory (default ~/.firefly-bridge/local-mailbox)")
+    hel.add_argument("--json", action="store_true", help="Print JSON")
+    inb = sub.add_parser("inbox", help="Read messages addressed to NAME in the local mailbox (no MCP host needed)")
+    inb.add_argument("--as", dest="agent_as", required=True, metavar="NAME")
+    inb.add_argument("--all", action="store_true", help="Include messages already marked read")
+    inb.add_argument("--mark-read", action="store_true", help="Mark the shown unread messages as read")
+    inb.add_argument("--dir", default=None)
+    inb.add_argument("--json", action="store_true")
     lm = sub.add_parser(
         "mcp",
         aliases=["local-mcp"],
@@ -378,6 +400,10 @@ def _run(args) -> int:
         from firefly_bridge.local_mcp import cli as local_mcp_cli
 
         return local_mcp_cli(args)
+    if args.cmd in ("hello", "inbox"):
+        from firefly_bridge.hello import cli as hello_cli
+
+        return hello_cli(args)
     if args.cmd == "discover":
         from firefly_bridge.discover import cli as discover_cli
 
@@ -980,6 +1006,8 @@ _SUBCOMMANDS = frozenset(
         "discover",
         "mcp",
         "local-mcp",
+        "hello",
+        "inbox",
     }
 )
 
