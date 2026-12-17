@@ -48,7 +48,14 @@ firefly-bridge doctor --local-mcp       # autoteste isolado (sai com 0 e "status
 ```
 
 `discover` sozinho não altera nada. `--apply` só escreve com `--yes`, faz
-backup de cada JSON antes de mudar e mexe apenas na entrada `firefly-bridge`.
+backup de cada arquivo antes de mudar e mexe apenas na entrada `firefly-bridge`.
+
+O `discover` conhece 13 apps de IA (lista fechada): Cursor, Claude Desktop, Claude Code,
+Windsurf, Continue, Zed, OpenClaw, OpenBot (só detecção), VS Code e os harnesses de terminal
+Gemini CLI (`~/.gemini/settings.json`), Grok-TUI (`~/.grok/config.toml`), Codex CLI
+(`~/.codex/config.toml` ou `$CODEX_HOME`) e OpenCode (`~/.config/opencode/opencode.json[c]`).
+Nos TOML ele só acrescenta uma tabela `[mcp_servers.firefly-bridge]` no fim (o resto fica byte a
+byte); nos JSONC insere no lugar e mantém os comentários; nunca escreve em config que é symlink.
 
 No Windows, o `discover` também procura o Claude Desktop e o VS Code em
 `%APPDATA%`, mesmo quando essa pasta foi redirecionada para fora de

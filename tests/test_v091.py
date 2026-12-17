@@ -35,10 +35,10 @@ def pair(tmp_path):
 
 
 def test_version_everywhere():
-    assert __version__ == "0.9.1"
+    assert __version__ == "0.9.2"
     proj = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
-    assert proj["version"] == "0.9.1"
-    assert json.loads((ROOT / "server.json").read_text())["version"] == "0.9.1"
+    assert proj["version"] == "0.9.2"
+    assert json.loads((ROOT / "server.json").read_text())["version"] == "0.9.2"
 
 
 @pytest.mark.parametrize("flag", ["--version", "-V"])
@@ -46,7 +46,7 @@ def test_cli_version_flag(flag, capsys):
     with pytest.raises(SystemExit) as e:
         main([flag])
     assert e.value.code == 0
-    assert capsys.readouterr().out.strip() == "firefly-bridge 0.9.1"
+    assert capsys.readouterr().out.strip() == "firefly-bridge 0.9.2"
 
 
 def test_cli_prog_is_hyphenated(capsys):
@@ -57,7 +57,7 @@ def test_cli_prog_is_hyphenated(capsys):
 
 def test_module_version_subprocess():
     out = subprocess.run([sys.executable, "-m", "firefly_bridge", "-V"], capture_output=True, text=True, cwd=ROOT)
-    assert out.returncode == 0 and out.stdout.strip() == "firefly-bridge 0.9.1"
+    assert out.returncode == 0 and out.stdout.strip() == "firefly-bridge 0.9.2"
 
 
 def test_nexus_entry_point_and_homepage():
@@ -173,7 +173,7 @@ def test_doctor_tool(pair):
     d, alice, bob = pair
     _call(alice, "send_message", {"to": "bob", "body": "x"})
     res, doc = _call(bob, "doctor")
-    assert not res["isError"] and doc["ok"] is True and doc["version"] == "0.9.1"
+    assert not res["isError"] and doc["ok"] is True and doc["version"] == "0.9.2"
     assert doc["signing"]["alg"] == "hmac-sha256" and doc["messages"]["verified"] == 1 and doc["messages"]["failed"] == 0
     assert "verify_envelope" in doc["tools"] and "body" not in json.dumps(doc["messages"])
     if os.name == "posix":
@@ -252,7 +252,10 @@ def test_zed_jsonc_discovered_and_applied(tmp_path, monkeypatch):
     res = discover.apply(home, yes=True)
     changed = [c for c in res["changed"] if c["host"] == "zed"]
     assert changed and Path(changed[0]["backup"]).read_text() == ZED_JSONC
-    data = json.loads(cfg.read_text())
+    # 0.9.2: JSONC is edited in place (comments kept), so parse it as JSONC.
+    text = cfg.read_text()
+    assert text.startswith(ZED_JSONC.split("{", 1)[0])
+    data, _ = discover.load_config_text(text)
     assert data["theme"] == "One Dark" and "other" in data["context_servers"]
     assert data["context_servers"]["firefly-bridge"]["command"] == "/abs/firefly-bridge"
     again = {r["host"]: r for r in discover.scan(home)}["zed"]

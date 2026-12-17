@@ -7,6 +7,22 @@ All notable changes to firefly-bridge. Format based on
 
 <!-- Add planned or merged-but-unreleased items here, one bullet per item. -->
 
+## [0.9.2] - 2026-12-17
+
+### Added
+
+- discover / discover --apply now wire the terminal harnesses Grok-TUI (~/.grok/config.toml), Codex CLI (~/.codex/config.toml, or $CODEX_HOME/config.toml) and OpenCode (~/.config/opencode/opencode.json or opencode.jsonc); Gemini CLI (~/.gemini/settings.json) is covered by dedicated tests. The closed allowlist now has 13 hosts: Cursor, Claude Desktop, Claude Code, Windsurf, Continue, Zed, OpenClaw, OpenBot (detection only), VS Code, Gemini CLI, Grok-TUI, Codex CLI, OpenCode.
+- TOML support with the standard-library tomllib (no new runtime dependency): --apply appends one [mcp_servers.firefly-bridge] table plus its .env sub-table at the end of the file, never re-serialises it (comments, order and formatting kept byte for byte), keeps CRLF line endings, and writes only when the re-parsed document equals the original plus exactly that entry. Inline mcp_servers tables or a non-table mcp_servers are reported under "skipped" and left untouched.
+- OpenCode entries use OpenCode's own shape: {"type": "local", "command": [<absolute firefly-bridge>, "mcp"], "enabled": true, "environment": {...}} under mcp (accepted by OpenCode 1.18 and 1.19, which reject a config without enabled); when the file already uses the V2 layout mcp.servers, the entry goes there without enabled.
+- JSONC files (OpenCode opencode.jsonc, Zed settings.json) are edited in place as text: comments and layout are kept; if the edited text does not parse back to the expected data, discover falls back to the 0.9.1 plain-JSON rewrite.
+- apply() result and registry.json list hosts that were skipped and why.
+
+### Fixed
+
+- Symlinked config files are no longer written (os.replace would have replaced a managed dotfile link with a plain file); they show as "manual (config is a symlink; not edited)" and are re-checked right before writing.
+- Backups and rewrites no longer translate line endings: the backup is now byte for byte for CRLF files too.
+- discover --apply without --home honours the same per-user locations as the preview (%APPDATA% on Windows, $CODEX_HOME).
+
 ## [0.9.1] - 2026-12-17
 
 ### Added

@@ -72,6 +72,14 @@ firefly-bridge discover --apply --yes   # wire hosts to firefly-bridge mcp (stdi
 firefly-bridge doctor --local-mcp       # isolated self-test (exits 0 + "status": "OK")
 ```
 
+`discover` knows 13 AI hosts (closed allowlist, nothing else is read): Cursor, Claude Desktop,
+Claude Code, Windsurf, Continue, Zed, OpenClaw, OpenBot (detection only), VS Code, and the
+terminal harnesses Gemini CLI (`~/.gemini/settings.json`), Grok-TUI (`~/.grok/config.toml`),
+Codex CLI (`~/.codex/config.toml` or `$CODEX_HOME`) and OpenCode
+(`~/.config/opencode/opencode.json[c]`). TOML files get one `[mcp_servers.firefly-bridge]`
+table appended (existing content kept byte for byte); JSONC files are edited in place with
+comments kept; symlinked configs and live databases are never written.
+
 ### Path B — Across machines or clouds (free `*.workers.dev`, no custom domain)
 
 1. Deploy `deploy/cloudflare/` to Cloudflare Workers to get `https://<your-bridge>.workers.dev`.
@@ -477,7 +485,7 @@ history adapter returning the complete logical reply. Without either, completene
 is unproven/false. No real leader capability or history API was added/validated.
 
 Backward-compatible `from firefly_bridge import Bridge, Receipt` exports are
-restored lazily; runtime/project/doctor/initialize version is `0.9.1`.
+restored lazily; runtime/project/doctor/initialize version is `0.9.2`.
 
 Wake versus tool is documented in [docs/WAKE_VS_TOOL.md](docs/WAKE_VS_TOOL.md).
 `kind: recado` is the default and is text only. `kind: tool_request` is also
