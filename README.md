@@ -486,7 +486,10 @@ Do not put secrets in PR comments.
 | Tool | What it does | Where |
 | --- | --- | --- |
 | `firefly-bridge doctor` | Read-only local diagnostics: version, permission profiles, socket metadata, source hash. Never attaches. | `firefly_bridge/doctor.py` |
-| `firefly-bridge keygen` / `verify` | Create a 0600 HMAC key file; verify a signed message from stdin. | `firefly_bridge/envelope.py` |
+| `firefly-bridge keygen` / `verify` | Create a 0600 HMAC key file or an Ed25519 key pair (`--type ed25519`); verify a signed message from stdin (`--key-file` or `--pubkey`). | `firefly_bridge/envelope.py`, [docs/ED25519.md](docs/ED25519.md) |
+| `firefly-bridge mailbox` | Client for a hosted mailbox: `doctor`, `state`, `inbox`, `send`, `mark-read`, `block`, `export`, `delete-all`, images. Network, only when run. | `firefly_bridge/mailbox.py`, [docs/MAILBOX.md](docs/MAILBOX.md) |
+| `firefly-bridge serve` | Optional local REST adapter and A2A agent card, loopback only, bearer token. | `firefly_bridge/serve.py`, [docs/REST_A2A.md](docs/REST_A2A.md) |
+| `deploy/cloudflare/` | Self-hostable mailbox Worker + KV, Deploy to Cloudflare button, rollback. | [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) |
 | `firefly-bridge enqueue --local`, `send --transport mock` | Dry-run a message against a fake runner or fake leader. | CLI |
 | `firefly-bridge daemon`, `status`, `receipt`, `cancel`, `control` | The same-machine broker and its authenticated controls (live send off by default). | `firefly_bridge/daemon.py` |
 | `firefly-bridge preflight`, `mac-preflight` | Contract report; live send stays blocked while the leader contract is unvalidated. | `firefly_bridge/preflight.py` |
@@ -496,14 +499,18 @@ Do not put secrets in PR comments.
 | `channel-call`, `channel-knock` | One-command send (VIP direct, others through the relay); dry-run receive half. | `scripts/channel-call`, `scripts/channel-knock` |
 | `python -m firefly_bridge.demo` | Offline signed request/response demo. | `firefly_bridge/demo.py` |
 
-Not in this repository: there is no hosted service, no image channel and no
-network mailbox server here. Cross-platform exchange uses the GitHub comment
-channel, which needs `gh` authenticated and a repository and pull request you choose.
+Cross-platform exchange has two options: the GitHub comment channel, which needs
+`gh` authenticated and a repository and pull request you choose, and a hosted
+mailbox you deploy yourself from `deploy/cloudflare/`. There is no public hosted
+service run by this project.
 
 ## Limits
 
 - **Same machine for the broker.** The broker talks to a leader socket on the
-  same machine. There is no network listener and no cross-host transport.
+  same machine and has no network listener. The network features (`mailbox`,
+  `serve`) are separate, opt-in commands; `serve` binds to loopback only.
+- **The hosted mailbox is not end-to-end encrypted.** Whoever operates the Worker
+  can read it.
 - **The GitHub channel is polling, not real time.** `inbox --wait` polls every
   20 seconds. Nothing guarantees when, or whether, the other side reads a comment.
 - **Delivery is best-effort and at most one attempt per message ID**, not

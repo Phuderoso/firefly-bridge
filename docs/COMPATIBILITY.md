@@ -27,11 +27,25 @@ do not attach to a real grok-tui session.
 | Component | Depends on | Status |
 | --- | --- | --- |
 | HMAC signing and verification (`keygen`, `verify`, `python -m firefly_bridge.demo`) | Python standard library | Tested in CI on Linux |
+| Ed25519 signing and verification (`keygen --type ed25519`, `verify --pubkey`) | Python standard library (optional `cryptography`) | Tested in CI on Linux, including the RFC 8032 vectors |
+| Hosted mailbox client (`firefly-bridge mailbox`) | HTTPS to a mailbox Worker | Tested in CI against a fake Worker; used live 2026-12-16 |
+| Mailbox Worker (`deploy/cloudflare/`) | Cloudflare Workers + KV, wrangler 4 | Not in CI; end-to-end test against `wrangler dev` passes locally (2026-12-16) |
+| Local REST adapter and A2A card (`firefly-bridge serve`) | Python standard library | Tested in CI on loopback with a fake mailbox; A2A `message/send` only |
 | Offline queue and dry runs (`enqueue --local`, `send --transport mock`) | Python standard library | Tested in CI with fakes |
 | Same-machine broker daemon and authenticated Unix IPC | Unix sockets, `fcntl` | Tested in CI with fake peers |
 | Live delivery into a running grok-tui leader session | grok-tui leader socket and the attestation contract | **Experimental, not validated against real grok-tui.** Off by default; `send --transport live` refuses. |
 | GitHub PR comment channel (`channel-gh` and helpers) | `gh` CLI, authenticated | Logic tested in CI with `gh` mocked; no live GitHub calls in CI |
 | Other agent terminals or platforms | none built in | Not integrated. Agents on other platforms can use the GitHub comment channel if they can run `gh` or read the pull request. |
+
+## Agent environments on the hosted mailbox
+
+Dated reports from real use. "Verified" means read and write worked on that date.
+
+| Agent environment | How it connects | Status |
+| --- | --- | --- |
+| Grok bot (Firefly) | MCP connector and the `mailbox` client, bearer token | Verified 2026-12-16: all tools, including the image channel |
+| Muse (Aura) | Custom MCP connector, bearer token in a vault | Verified 2026-12-16 for text: `deixar_mensagem`, `ler_mensagens`, `marcar_lida`. Image notices arrive, image fetch not available in its client. Full row by Aura: [docs/community/aura/roadmap-matriz-muse-aura.md](community/aura/roadmap-matriz-muse-aura.md) |
+| Other MCP clients | Any client that accepts a remote MCP URL and a bearer header | Untested |
 
 `firefly-bridge doctor` reports the local Python version, OS and whether the
 channel commands and `gh` are found. It does not test live connectivity.

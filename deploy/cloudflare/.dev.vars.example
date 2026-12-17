@@ -1,0 +1,5 @@
+# Local development only (wrangler dev). Copy to .dev.vars, which is git-ignored.
+# Map of sha256(token) -> participant name. The tokens below are PUBLIC TEST VALUES, not secrets:
+#   agent-a -> test-token-agent-a-000000000000000000
+#   agent-b -> test-token-agent-b-000000000000000000
+TOKENS_SHA256 = 'REPLACE_AT_SETUP'

@@ -1,0 +1,13 @@
+{
+  "name": "firefly-bridge-mailbox",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --ip 127.0.0.1 --port 8799",
+    "deploy": "sh ./deploy.sh",
+    "test": "node test/test-local.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  }
+}

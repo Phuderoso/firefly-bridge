@@ -87,6 +87,7 @@ class ChannelConfig:
     prefix: str = "agent-a: "
     auth_mode: str = "prefix"
     hmac_key_file: str = ""
+    ed25519_key_file: str = ""
     ledger_path: str = DEFAULT_LEDGER
     hold_pid_file: str = DEFAULT_HOLD_PID_FILE
     approvals_log_path: str = DEFAULT_APPROVALS_LOG
@@ -129,6 +130,7 @@ class ChannelConfig:
             prefix=self.prefix,
             auth_mode=self.auth_mode,
             hmac_key_file=exp(self.hmac_key_file),
+            ed25519_key_file=exp(self.ed25519_key_file),
             ledger_path=exp(self.ledger_path),
             hold_pid_file=exp(self.hold_pid_file),
             approvals_log_path=exp(self.approvals_log_path),
@@ -178,6 +180,7 @@ _SHARED_FROM_BRIDGE = frozenset(
         "prefix",
         "auth_mode",
         "hmac_key_file",
+        "ed25519_key_file",
         "connect_timeout_s",
         "load_timeout_s",
         "turn_timeout_s",
@@ -554,6 +557,19 @@ def build_outbound_text(cfg: ChannelConfig, message_id: str, body: str) -> str:
         key = load_key(cfg.hmac_key_file)
         return sign_text(
             key,
+            prefix=cfg.prefix,
+            sender=cfg.sender,
+            session_id=cfg.session_id,
+            message_id=message_id,
+            body=body,
+        )
+    if cfg.auth_mode == "ed25519":
+        if not cfg.ed25519_key_file:
+            raise ChannelError("ed25519_key_file_required")
+        from firefly_bridge.envelope import load_ed25519_seed, sign_text_ed25519
+
+        return sign_text_ed25519(
+            load_ed25519_seed(cfg.ed25519_key_file),
             prefix=cfg.prefix,
             sender=cfg.sender,
             session_id=cfg.session_id,
