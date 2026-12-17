@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "firefly": {
+      "serverUrl": "https://bridge.example.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:FIREFLY_TOKEN}"
+      }
+    }
+  }
+}

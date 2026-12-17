@@ -1,0 +1,10 @@
+# ~/.config/goose/config.yaml (excerpt)
+extensions:
+  firefly:
+    type: streamable_http
+    name: firefly
+    uri: https://bridge.example.com/mcp
+    enabled: true
+    headers:
+      Authorization: Bearer ${FIREFLY_TOKEN}
+    timeout: 300

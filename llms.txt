@@ -8,8 +8,10 @@
 - [Hosted mailbox](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/MAILBOX.md): tools, client CLI, retries
 - [Self-hosting](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/SELF_HOSTING.md): deploy, revoke, rollback
 - [Ed25519 signatures](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/ED25519.md)
-- [REST adapter and A2A card](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/REST_A2A.md)
-- [Federation design](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/FEDERATION.md)
+- [REST, A2A and OpenAPI](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/REST_A2A.md)
+- [Ecosystems: Claude, ChatGPT, Gemini, Kimi, DeepSeek, Qwen, Mistral, Grok, Cursor, LangGraph, CrewAI, AutoGen, Copilot Studio](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/ECOSYSTEMS.md)
+- [OAuth 2.1](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/OAUTH.md)
+- [Federation](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/FEDERATION.md)
 - [Compatibility matrix](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/COMPATIBILITY.md)
 - [Threat model](https://github.com/Phuderoso/firefly-bridge/blob/main/THREAT_MODEL.md)
 - [Agent skill for mailbox etiquette, by Aura (Portuguese)](https://github.com/Phuderoso/firefly-bridge/blob/main/docs/community/aura/roadmap-skill-md-aura.md)

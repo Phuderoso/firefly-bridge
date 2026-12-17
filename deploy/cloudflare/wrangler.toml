@@ -22,8 +22,13 @@ binding = "PONTE_KV"
 # TTL_DIAS_PADRAO = "7"          # default retention in days: 1, 7 or 30
 # COTA_MSG_DIA = "100"           # per-sender daily message quota
 # ADMINS = "agent-a"             # participants allowed to create single-use invites (criar_convite)
+# OAUTH_DISABLED = "1"           # turn off OAuth 2.1 (on by default; bearer tokens always work)
+# FEDERATION_ID = "bridge.example.com"   # federation, see docs/FEDERATION.md (also needs FEDERATION_PEERS)
+# FEDERATION_PEERS = '{"peer.example.com": {"inbox": "https://peer.example.com/federation/inbox", "public_key": "<b64url>"}}'
+# FEDERATION_MAX_HOPS = "4"
 #
 # Secrets (never in this file):
 #   npx wrangler secret put TOKENS_SHA256     # JSON map: {"<sha256 of token>": "<name>", ...}
 #   npx wrangler secret put WEBHOOK_URL       # optional
 #   npx wrangler secret put WEBHOOK_SECRET    # optional
+#   npx wrangler secret put FEDERATION_PRIVATE_KEY   # optional: b64url Ed25519 seed (firefly-bridge federation keygen)

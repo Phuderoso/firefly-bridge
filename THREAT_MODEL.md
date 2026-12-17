@@ -262,3 +262,22 @@ fencing is not a global durable ledger or authorization to recover by replacemen
   Redeemed codes are marked used. Attachment signed URLs carry no bearer and are checked with an
   HMAC of the request parameters; the client refuses to follow a signed URL that is not on the
   same origin as the mailbox.
+
+## OAuth 2.1, federation, A2A and REST (0.8.0)
+
+- OAuth: public clients only, PKCE S256 mandatory, single-use codes (2 min), exact redirect_uri
+  match against the registration, refresh-token rotation with reuse refusal, RFC 7009 revoke.
+  Approval needs an existing participant token or a single-use invite; the app never gets more
+  scopes than the approving credential. The consent page sends X-Frame-Options DENY and a
+  frame-ancestors 'none' CSP. Registration is capped per day. Revocation and rotation reach the
+  edge within about a minute (KV read cache), as for any token.
+- Redirect URIs: https, loopback http, or private-use schemes; javascript:, data:, file: and
+  fragments are refused. A registered client still needs the operator to paste a credential on
+  the consent page, which shows the redirect target.
+- Federation: off by default. Each hop is signed with Ed25519 and checked against an explicit
+  peer allowlist; timestamps within 300 s; hop <= min(ttl, max_hops) stops loops; replay and
+  idempotency keys in KV; per-peer and per-sender daily caps. A trusted peer can still send
+  unwanted messages: bloquear works on name@instance, and removing a peer from FEDERATION_PEERS
+  cuts it off. Message bodies stay untrusted data.
+- A2A and REST reuse the MCP tool path, so scopes, quotas, blocking and text hygiene are
+  identical. The local adapter stays loopback-only and bearer-protected.

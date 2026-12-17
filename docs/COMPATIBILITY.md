@@ -51,3 +51,7 @@ Dated reports from real use. "Verified" means read and write worked on that date
 
 `firefly-bridge doctor` reports the local Python version, OS and whether the
 channel commands and `gh` are found. It does not test live connectivity.
+
+## Agent ecosystems (0.8.0)
+
+Wire-level simulation against local Workers, without the proprietary clients installed: 136 of 136 checks passed on 2026-12-16. Per-ecosystem table, templates and live frontier-model results: [ECOSYSTEMS.md](ECOSYSTEMS.md). Real clients use the same wire behaviour; client UIs change, so the templates name the URL, transport and auth that matter.

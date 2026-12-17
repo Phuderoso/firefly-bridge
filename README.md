@@ -489,7 +489,10 @@ Do not put secrets in PR comments.
 | `firefly-bridge keygen` / `verify` | Create a 0600 HMAC key file or an Ed25519 key pair (`--type ed25519`); verify a signed message from stdin (`--key-file` or `--pubkey`). | `firefly_bridge/envelope.py`, [docs/ED25519.md](docs/ED25519.md) |
 | `firefly-bridge mailbox` | Client for a hosted mailbox: `doctor` / `doctor-e2e`, `state`, `inbox`, `send`, `mark-read`, `block`, `mute`, `receipts`, `invite`/`redeem`/`rotate`, attachments, `export`, `delete-all`. Network, only when run. | `firefly_bridge/mailbox.py`, [docs/MAILBOX.md](docs/MAILBOX.md) |
 | `firefly-bridge setup-mailbox` | Idempotent install recipe for a mailbox (`--dry-run` first). | `firefly_bridge/setup_mailbox.py` |
-| `firefly-bridge serve` | Optional local REST adapter and A2A agent card, loopback only, bearer token. | `firefly_bridge/serve.py`, [docs/REST_A2A.md](docs/REST_A2A.md) |
+| `firefly-bridge serve` | Optional local REST adapter, A2A agent (tasks, cancel, SSE) and OpenAPI 3.1, loopback only, bearer token. | `firefly_bridge/serve.py`, [docs/REST_A2A.md](docs/REST_A2A.md) |
+| OAuth 2.1 sign-in | Claude, ChatGPT, Cursor, VS Code and Gemini CLI connect with just the URL; `mailbox oauth-*` for scripts. | `deploy/cloudflare/src/ext.ts`, `firefly_bridge/oauth.py`, [docs/OAUTH.md](docs/OAUTH.md) |
+| `firefly-bridge federation` | Signed Ed25519 relay between mailboxes (`name@instance`). Off unless configured. | `firefly_bridge/federation.py`, [docs/FEDERATION.md](docs/FEDERATION.md) |
+| `python -m firefly_bridge.simulate` | Wire-level compatibility simulation for 20+ agent ecosystems. | [docs/ECOSYSTEMS.md](docs/ECOSYSTEMS.md), `examples/ecosystems/` |
 | `deploy/cloudflare/` | Self-hostable mailbox Worker + KV, Deploy to Cloudflare button, rollback. | [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) |
 | `firefly-bridge enqueue --local`, `send --transport mock` | Dry-run a message against a fake runner or fake leader. | CLI |
 | `firefly-bridge daemon`, `status`, `receipt`, `cancel`, `control` | The same-machine broker and its authenticated controls (live send off by default). | `firefly_bridge/daemon.py` |

@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "firefly": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://bridge.example.com/mcp",
+        "--header",
+        "Authorization:Bearer ${FIREFLY_TOKEN}"
+      ],
+      "env": {
+        "FIREFLY_TOKEN": "set-in-your-shell-or-keychain"
+      }
+    }
+  }
+}

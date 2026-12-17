@@ -7,6 +7,43 @@ All notable changes to firefly-bridge. Format based on
 
 <!-- Add planned or merged-but-unreleased items here, one bullet per item. -->
 
+## [0.8.0] - unreleased
+
+### Added
+
+- OAuth 2.1 on the mailbox Worker: RFC 9728 protected-resource and RFC 8414 server metadata
+  (also the /mcp path-insertion forms), RFC 7591 dynamic client registration, authorization
+  code with mandatory PKCE S256, state, resource and scope, a consent page approved with an
+  existing participant token or a single-use invite (no external IdP), refresh-token rotation
+  with reuse refusal, and RFC 7009 revocation. 401 now carries WWW-Authenticate
+  resource_metadata. OAuth access tokens are ordinary KV tokens, so bearer tokens, scopes and
+  every tool behave as before. OAUTH_DISABLED=1 turns it off. Client: firefly_bridge/oauth.py
+  and mailbox oauth-discover / oauth-register / oauth-pkce [--listen] / oauth-refresh /
+  oauth-revoke; tokens files are 0600 and accepted by --token-file.
+- Federation: signed server-to-server relay (Ed25519 over canonical JSON) for name@instance
+  addresses, peer allowlist, +-300 s window, hop limit, body hash, replay and idempotency keys,
+  multi-hop relay, discovery at /.well-known/firefly-federation.json. Off unless FEDERATION_ID,
+  FEDERATION_PEERS and FEDERATION_PRIVATE_KEY are set. firefly_bridge/federation.py and
+  firefly-bridge federation keygen / discover / peer-entry / verify.
+- A2A on the Worker and in firefly-bridge serve: agent card with streaming and
+  stateTransitionHistory, message/send and tasks/send returning Tasks
+  (submitted -> working -> completed/failed), tasks/get, tasks/cancel, message/stream and
+  tasks/sendSubscribe over SSE; non-blocking tasks in the local adapter can be canceled.
+- OpenAPI 3.1 at /openapi.json with /v1/messages, /v1/messages/{id}/ack and /v1/state on the
+  Worker and the local adapter (GPT Actions, Copilot Studio, function-calling agents).
+- firefly_bridge/tool_schemas.py: MCP tools to OpenAI (incl. strict), Responses, Anthropic and
+  Gemini formats, argument validation, and a parser for each ecosystem's tool-call shape.
+- docs/ECOSYSTEMS.md and examples/ecosystems/ (Claude, ChatGPT, OpenAI SDKs, Gemini CLI, ADK,
+  Kimi, DeepSeek, Qwen, Mistral, xAI/Grok, Cursor, VS Code, Windsurf, Cline, Goose, LangGraph,
+  CrewAI, AutoGen, Copilot Studio).
+- python -m firefly_bridge.simulate: wire-level simulation of those ecosystems against local
+  wrangler dev Workers (136 checks), and tests/test_ecosystems_sim.py.
+
+### Changed
+
+- message/send in the local adapter returns an A2A Task instead of a Message, and tasks/get
+  exists (unknown id -> -32001).
+
 ## [0.7.0] - unreleased
 
 ### Added

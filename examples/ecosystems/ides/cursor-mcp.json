@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "firefly": {
+      "url": "https://bridge.example.com/mcp"
+    }
+  }
+}

@@ -170,6 +170,7 @@ def main(argv: list[str] | None = None) -> int:
             "export", "delete-all", "correio", "send-image", "get-image",
             "receipts", "mute", "unmute", "invite", "redeem", "rotate",
             "attach-link", "attach-upload", "attach-get", "doctor-e2e",
+            "oauth-discover", "oauth-register", "oauth-pkce", "oauth-refresh", "oauth-revoke",
         ),
     )
     mb.add_argument("--url", default=None, help="Default: FIREFLY_BRIDGE_MAILBOX_URL")
@@ -198,6 +199,18 @@ def main(argv: list[str] | None = None) -> int:
     mb.add_argument("--size", type=int, default=None)
     mb.add_argument("--state-file", default=None, help="Resume file for doctor-e2e")
     mb.add_argument("--reset", action="store_true", help="doctor-e2e: start over")
+    mb.add_argument("--redirect-uri", default=None, help="OAuth redirect (default http://127.0.0.1:8976/callback)")
+    mb.add_argument("--client-id", default=None, help="OAuth client_id (from oauth-register)")
+    mb.add_argument("--client-name", default="firefly-bridge CLI")
+    mb.add_argument("--scope", default="ler escrever", help="OAuth scopes (space separated)")
+    mb.add_argument("--listen", action="store_true", help="oauth-pkce: catch the redirect on loopback and exchange")
+
+    fd = sub.add_parser("federation", help="Signed server-to-server federation helpers")
+    fd.add_argument("action", choices=("keygen", "discover", "peer-entry", "verify"))
+    fd.add_argument("--out", default=None, help="keygen: 0600 file for the private seed")
+    fd.add_argument("--url", default=None, help="Peer base URL (discover, peer-entry)")
+    fd.add_argument("--pubkey", default=None, help="verify: peer public key (b64url)")
+    fd.add_argument("--max-hops", type=int, default=4)
 
     sm = sub.add_parser("setup-mailbox", help="Idempotent mailbox install recipe (--dry-run first)")
     sm.add_argument("--url", required=True)
@@ -336,6 +349,8 @@ def _run(args) -> int:
         return 0 if result.valid else 1
     if args.cmd == "mailbox":
         return _mailbox(args)
+    if args.cmd == "federation":
+        return _federation(args)
     if args.cmd == "serve":
         return _serve(args)
     if args.cmd == "setup-mailbox":
@@ -668,6 +683,8 @@ def _mailbox(args) -> int:
 
     try:
         url = resolve_url(args.url)
+        if args.action.startswith("oauth-"):
+            return _oauth(args, url)
         no_token = args.action in ("correio", "redeem")
         client = MailboxClient(url, None if no_token else load_token(token_file=args.token_file))
         a = args.action
@@ -759,6 +776,99 @@ def _mailbox(args) -> int:
     if a in ("doctor", "doctor-e2e"):
         return 0 if out.get("ok") else 1
     return 1 if isinstance(out, dict) and out.get("is_error") else 0
+
+
+def _oauth(args, url: str) -> int:
+    import secrets as _secrets
+
+    from firefly_bridge import oauth
+    from firefly_bridge.mailbox import MailboxError
+
+    a = args.action
+    try:
+        disc = oauth.discover(url)
+        asm = disc["authorization_server"]
+        redirect = args.redirect_uri or oauth.DEFAULT_REDIRECT
+        if a == "oauth-discover":
+            out = disc
+        elif a == "oauth-register":
+            out = oauth.register(asm, [redirect], client_name=args.client_name)
+        elif a == "oauth-pkce":
+            if not (args.client_id and args.state_file):
+                raise MailboxError("--client-id and --state-file are required")
+            if args.code:
+                st = oauth.load_tokens(args.state_file)
+                if not args.token_out:
+                    raise MailboxError("--token-out is required")
+                tok = oauth.exchange_code(asm, client_id=args.client_id, code=args.code,
+                                          verifier=st["verifier"], redirect_uri=st["redirect_uri"],
+                                          resource=disc.get("resource"))
+                out = oauth.save_tokens(args.token_out, tok, client_id=args.client_id, mcp=url)
+            else:
+                verifier, challenge = oauth.pkce_pair()
+                state = _secrets.token_urlsafe(16)
+                oauth.save_tokens(args.state_file, {}, verifier=verifier, state=state, redirect_uri=redirect)
+                link = oauth.authorize_url(asm, client_id=args.client_id, redirect_uri=redirect,
+                                           challenge=challenge, state=state, scope=args.scope,
+                                           resource=disc.get("resource"))
+                out = {"authorize_url": link, "state_file": args.state_file,
+                       "next": "open the URL, approve, then rerun with --code CODE --token-out FILE (or use --listen)"}
+                if args.listen:
+                    if not args.token_out:
+                        raise MailboxError("--token-out is required with --listen")
+                    _emit(out)
+                    sys.stdout.flush()
+                    got = oauth.catch_redirect(redirect)
+                    if got.get("state") != state or "code" not in got:
+                        raise MailboxError("authorization failed: " + str(got.get("error", "state mismatch")))
+                    tok = oauth.exchange_code(asm, client_id=args.client_id, code=got["code"], verifier=verifier,
+                                              redirect_uri=redirect, resource=disc.get("resource"))
+                    out = oauth.save_tokens(args.token_out, tok, client_id=args.client_id, mcp=url)
+        elif a in ("oauth-refresh", "oauth-revoke"):
+            if not args.token_out:
+                raise MailboxError("--token-out (the 0600 tokens file) is required")
+            cur = oauth.load_tokens(args.token_out)
+            if a == "oauth-refresh":
+                tok = oauth.refresh(asm, client_id=cur["client_id"], refresh_token=cur["refresh_token"])
+                out = oauth.save_tokens(args.token_out, tok, client_id=cur["client_id"], mcp=cur.get("mcp", url))
+            else:
+                codes = [oauth.revoke(asm, cur[k]) for k in ("refresh_token", "access_token") if cur.get(k)]
+                out = {"ok": all(c == 200 for c in codes), "revoked": len(codes)}
+        else:  # pragma: no cover
+            raise MailboxError("unknown oauth action")
+    except MailboxError as exc:
+        _emit({"error": str(exc), "status": exc.status})
+        return 1
+    _emit(out)
+    return 0
+
+
+def _federation(args) -> int:
+    from firefly_bridge import federation
+
+    try:
+        if args.action == "keygen":
+            if not args.out:
+                _emit({"error": "--out is required (the private seed is never printed)"})
+                return 1
+            out = federation.keygen(args.out)
+        elif args.action in ("discover", "peer-entry"):
+            if not args.url:
+                raise ValueError("--url is required")
+            doc = federation.discover(args.url)
+            out = doc if args.action == "discover" else federation.peer_entry(doc)
+        else:
+            if not args.pubkey:
+                raise ValueError("--pubkey is required")
+            payload = json.loads(sys.stdin.read())
+            ok, why = federation.verify_payload(args.pubkey, payload, max_hops=args.max_hops)
+            _emit({"ok": ok, "reason": why})
+            return 0 if ok else 1
+    except (ValueError, OSError) as exc:
+        _emit({"error": str(exc)})
+        return 1
+    _emit(out)
+    return 0
 
 
 def _store_token(res: dict, path: str, *, key: str) -> dict:

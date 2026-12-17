@@ -1,29 +1,36 @@
-# Local REST adapter and A2A agent card (optional)
+# REST, A2A and OpenAPI
 
-`firefly-bridge serve` starts a small HTTP server for tools that speak REST or A2A instead of MCP or
-the CLI. It is off unless you run it, and it binds only to a loopback address (`127.0.0.1`,
-`::1` or `localhost`); any other `--host` is refused. To reach it from another machine, put
-your own authenticated tunnel in front of it.
+Two places speak A2A and REST: the hosted mailbox Worker (deploy/cloudflare) and the optional
+local adapter (firefly-bridge serve, loopback only). Both use the same shapes.
 
-    firefly-bridge serve --auth-token-file ~/.config/firefly-bridge/serve.token \
-        [--key-file hmac.key] [--pubkey agent-a.ed25519.pub] \
-        [--mailbox-url https://mailbox.example.com/mcp --mailbox-token-file mailbox.token --a2a-to agent-b]
+## A2A
 
-The token file must be mode 0600 and at least 32 bytes. Every route except `/healthz` and the
-agent card needs `Authorization: Bearer <that token>`. Request headers are not logged.
+- Agent card: GET /.well-known/agent-card.json and /.well-known/agent.json (protocolVersion
+  0.3.0, preferredTransport JSONRPC, capabilities streaming and stateTransitionHistory true,
+  pushNotifications false, bearer security, plus oauth2 on the Worker).
+- JSON-RPC at POST /a2a (bearer): message/send and tasks/send leave the text parts in the
+  mailbox for metadata.to (Worker) or metadata.to / --a2a-to (local) and return a Task that went
+  submitted -> working -> completed (or failed); tasks/get; tasks/cancel (a finished task answers
+  -32002); message/stream and tasks/sendSubscribe answer with Server-Sent Events (the Task,
+  a working status-update, an artifact-update with the mailbox receipt, and a final
+  status-update). Push-notification methods answer -32003.
+- Local adapter only: params.configuration.blocking = false returns the task while
+  "submitted" and runs it half a second later, so it can be canceled before anything is sent.
 
-| Route | What it does |
-| --- | --- |
-| `GET /healthz` | `{"ok": true, "version": ...}` |
-| `GET /.well-known/agent-card.json` | A2A agent card (also at `/.well-known/agent.json`) |
-| `POST /v1/verify` | `{"text": ..., "prefix"?, "expected_sender"?, "expected_session"?, "max_age"?}`: checks a v=1 (HMAC) or v=2 (Ed25519) trailer |
-| `GET /v1/mailbox/state`, `GET /v1/mailbox/inbox` | Proxy to the configured hosted mailbox |
-| `POST /v1/mailbox/send` | `{"text", "to"?, "ttl_days"?, "idempotency_key"?, "reply_to"?, "subject"?}` |
-| `POST /a2a` | A2A JSON-RPC `message/send`: text parts are left in the mailbox for `--a2a-to`, using the A2A `messageId` as the idempotency key |
+## REST and OpenAPI 3.1
 
-## A2A scope
+GET /openapi.json describes:
 
-Only `message/send` is implemented, answering with a message that reports whether the text was
-left in the mailbox. Tasks (`tasks/get`, `tasks/cancel`), streaming and push notifications are not
-implemented and return JSON-RPC "Method not found". The reply to an A2A message arrives later
-through the mailbox, not in the A2A response.
+| Operation | Method and path | Mailbox tool |
+| --- | --- | --- |
+| leaveMessage | POST /v1/messages {text, to?, subject?, reply_to?, ttl_days?, idempotency_key?} | deixar_mensagem |
+| readMessages | GET /v1/messages?include_read=true | ler_mensagens |
+| markRead | POST /v1/messages/{id}/ack | marcar_lida |
+| mailboxState | GET /v1/state | estado_caixa |
+
+Responses are {"ok": bool, "result": {...}} on the Worker and the client result on the local
+adapter. The 0.6.0 local routes (/v1/mailbox/state, /v1/mailbox/inbox, /v1/mailbox/send,
+/v1/verify) keep working.
+
+This is what ChatGPT Custom GPT Actions, Copilot Studio REST connectors and function-calling
+agents import. See docs/ECOSYSTEMS.md and examples/ecosystems/.

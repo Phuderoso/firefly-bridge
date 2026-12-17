@@ -316,10 +316,12 @@ def test_serve_routes(edkeys):
             body={"jsonrpc": "2.0", "id": 1, "method": "message/send",
                   "params": {"message": {"messageId": "a2a-1", "role": "user", "parts": [{"kind": "text", "text": "olá"}]}}},
         )
-        assert st == 200 and res["result"]["parts"][0]["data"]["left_in_mailbox"] is True
+        # 0.8.0: message/send returns an A2A Task with its lifecycle (was a Message in 0.6.0)
+        assert st == 200 and res["result"]["kind"] == "task" and res["result"]["status"]["state"] == "completed"
+        assert res["result"]["artifacts"][0]["parts"][0]["data"]["left_in_mailbox"] is True
         assert mb.sent[-1] == ("olá", "agent-b", {"idempotency_key": "a2a-1"})
         st, res = _req(base + "/a2a", method="POST", token=token, body={"jsonrpc": "2.0", "id": 2, "method": "tasks/get"})
-        assert res["error"]["code"] == -32601
+        assert res["error"]["code"] == -32001  # 0.8.0: tasks/get exists; no id -> Task not found
         assert _req(base + "/v1/mailbox/send", method="POST", token=token, body={"text": "x", "to": "agent-b"})[0] == 200
     finally:
         httpd.shutdown()

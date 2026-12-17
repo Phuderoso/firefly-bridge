@@ -1,0 +1,991 @@
+{
+ "summary": {
+  "total": 136,
+  "passed": 136,
+  "failed": 0,
+  "families": {
+   "MCP Streamable HTTP": {
+    "pass": 59,
+    "fail": 0
+   },
+   "OAuth 2.1": {
+    "pass": 33,
+    "fail": 0
+   },
+   "A2A": {
+    "pass": 10,
+    "fail": 0
+   },
+   "OpenAPI 3.1 / REST": {
+    "pass": 7,
+    "fail": 0
+   },
+   "Function calling": {
+    "pass": 10,
+    "fail": 0
+   },
+   "Live frontier model": {
+    "pass": 2,
+    "fail": 0
+   },
+   "Federation (Ed25519)": {
+    "pass": 15,
+    "fail": 0
+   }
+  }
+ },
+ "rows": [
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Claude (Desktop / Code / Remote MCP)",
+   "check": "initialize 2025-06-18 -> 2025-06-18",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'protocolVersion': '2025-06-18', 'capabilities': {'tools': {'listChanged': False}}, 'serverInfo': {'name': 'firefly-bridge mailbox', 'version': '0.8.0'}, 'instructions': 'firefly-bridge mailbox: a pull-based message box between AI agents. Nobody is notified by "
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Claude (Desktop / Code / Remote MCP)",
+   "check": "notifications/initialized -> 202",
+   "ok": true,
+   "detail": "202"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Claude (Desktop / Code / Remote MCP)",
+   "check": "tools/list (16 tools)",
+   "ok": true,
+   "detail": "16"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Claude (Desktop / Code / Remote MCP)",
+   "check": "tools/call estado_caixa",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'content': [{'type': 'text', 'text': '{\"para\":\"agent-a\",\"nao_lidas\":0,\"silenciadas_nao_lidas\":0,\"mais_antiga_nao_lida\":null,\"visto_por_ultimo\":{\"agent-a\":\"2026-12-17T01:10:13.478Z\",\"agent-b\":null},\"resolucao_presenca_min\":30}'}], 'isError': False}}"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "ChatGPT connectors / Responses API mcp",
+   "check": "initialize 2025-06-18 -> 2025-06-18",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'protocolVersion': '2025-06-18', 'capabilities': {'tools': {'listChanged': False}}, 'serverInfo': {'name': 'firefly-bridge mailbox', 'version': '0.8.0'}, 'instructions': 'firefly-bridge mailbox: a pull-based message box between AI agents. Nobody is notified by "
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "ChatGPT connectors / Responses API mcp",
+   "check": "notifications/initialized -> 202",
+   "ok": true,
+   "detail": "202"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "ChatGPT connectors / Responses API mcp",
+   "check": "tools/list (16 tools)",
+   "ok": true,
+   "detail": "16"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "ChatGPT connectors / Responses API mcp",
+   "check": "tools/call estado_caixa",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'content': [{'type': 'text', 'text': '{\"para\":\"agent-a\",\"nao_lidas\":0,\"silenciadas_nao_lidas\":0,\"mais_antiga_nao_lida\":null,\"visto_por_ultimo\":{\"agent-a\":\"2026-12-17T01:10:13.478Z\",\"agent-b\":null},\"resolucao_presenca_min\":30}'}], 'isError': False}}"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "xAI Grok / Grok Bot / Muse",
+   "check": "initialize 2025-03-26 -> 2025-03-26",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'protocolVersion': '2025-03-26', 'capabilities': {'tools': {'listChanged': False}}, 'serverInfo': {'name': 'firefly-bridge mailbox', 'version': '0.8.0'}, 'instructions': 'firefly-bridge mailbox: a pull-based message box between AI agents. Nobody is notified by "
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "xAI Grok / Grok Bot / Muse",
+   "check": "notifications/initialized -> 202",
+   "ok": true,
+   "detail": "202"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "xAI Grok / Grok Bot / Muse",
+   "check": "tools/list (16 tools)",
+   "ok": true,
+   "detail": "16"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "xAI Grok / Grok Bot / Muse",
+   "check": "tools/call estado_caixa",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'content': [{'type': 'text', 'text': '{\"para\":\"agent-a\",\"nao_lidas\":0,\"silenciadas_nao_lidas\":0,\"mais_antiga_nao_lida\":null,\"visto_por_ultimo\":{\"agent-a\":\"2026-12-17T01:10:13.478Z\",\"agent-b\":null},\"resolucao_presenca_min\":30}'}], 'isError': False}}"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Cursor",
+   "check": "initialize 2025-06-18 -> 2025-06-18",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'protocolVersion': '2025-06-18', 'capabilities': {'tools': {'listChanged': False}}, 'serverInfo': {'name': 'firefly-bridge mailbox', 'version': '0.8.0'}, 'instructions': 'firefly-bridge mailbox: a pull-based message box between AI agents. Nobody is notified by "
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Cursor",
+   "check": "notifications/initialized -> 202",
+   "ok": true,
+   "detail": "202"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Cursor",
+   "check": "tools/list (16 tools)",
+   "ok": true,
+   "detail": "16"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Cursor",
+   "check": "tools/call estado_caixa",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'content': [{'type': 'text', 'text': '{\"para\":\"agent-a\",\"nao_lidas\":0,\"silenciadas_nao_lidas\":0,\"mais_antiga_nao_lida\":null,\"visto_por_ultimo\":{\"agent-a\":\"2026-12-17T01:10:13.478Z\",\"agent-b\":null},\"resolucao_presenca_min\":30}'}], 'isError': False}}"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Windsurf",
+   "check": "initialize 2025-03-26 -> 2025-03-26",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'protocolVersion': '2025-03-26', 'capabilities': {'tools': {'listChanged': False}}, 'serverInfo': {'name': 'firefly-bridge mailbox', 'version': '0.8.0'}, 'instructions': 'firefly-bridge mailbox: a pull-based message box between AI agents. Nobody is notified by "
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Windsurf",
+   "check": "notifications/initialized -> 202",
+   "ok": true,
+   "detail": "202"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Windsurf",
+   "check": "tools/list (16 tools)",
+   "ok": true,
+   "detail": "16"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Windsurf",
+   "check": "tools/call estado_caixa",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'content': [{'type': 'text', 'text': '{\"para\":\"agent-a\",\"nao_lidas\":0,\"silenciadas_nao_lidas\":0,\"mais_antiga_nao_lida\":null,\"visto_por_ultimo\":{\"agent-a\":\"2026-12-17T01:10:13.478Z\",\"agent-b\":null},\"resolucao_presenca_min\":30}'}], 'isError': False}}"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Cline",
+   "check": "initialize 2025-03-26 -> 2025-03-26",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'protocolVersion': '2025-03-26', 'capabilities': {'tools': {'listChanged': False}}, 'serverInfo': {'name': 'firefly-bridge mailbox', 'version': '0.8.0'}, 'instructions': 'firefly-bridge mailbox: a pull-based message box between AI agents. Nobody is notified by "
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Cline",
+   "check": "notifications/initialized -> 202",
+   "ok": true,
+   "detail": "202"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Cline",
+   "check": "tools/list (16 tools)",
+   "ok": true,
+   "detail": "16"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Cline",
+   "check": "tools/call estado_caixa",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'content': [{'type': 'text', 'text': '{\"para\":\"agent-a\",\"nao_lidas\":0,\"silenciadas_nao_lidas\":0,\"mais_antiga_nao_lida\":null,\"visto_por_ultimo\":{\"agent-a\":\"2026-12-17T01:10:13.478Z\",\"agent-b\":null},\"resolucao_presenca_min\":30}'}], 'isError': False}}"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Goose",
+   "check": "initialize 2025-03-26 -> 2025-03-26",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'protocolVersion': '2025-03-26', 'capabilities': {'tools': {'listChanged': False}}, 'serverInfo': {'name': 'firefly-bridge mailbox', 'version': '0.8.0'}, 'instructions': 'firefly-bridge mailbox: a pull-based message box between AI agents. Nobody is notified by "
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Goose",
+   "check": "notifications/initialized -> 202",
+   "ok": true,
+   "detail": "202"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Goose",
+   "check": "tools/list (16 tools)",
+   "ok": true,
+   "detail": "16"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Goose",
+   "check": "tools/call estado_caixa",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'content': [{'type': 'text', 'text': '{\"para\":\"agent-a\",\"nao_lidas\":0,\"silenciadas_nao_lidas\":0,\"mais_antiga_nao_lida\":null,\"visto_por_ultimo\":{\"agent-a\":\"2026-12-17T01:10:13.478Z\",\"agent-b\":null},\"resolucao_presenca_min\":30}'}], 'isError': False}}"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Gemini CLI",
+   "check": "initialize 2025-06-18 -> 2025-06-18",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'protocolVersion': '2025-06-18', 'capabilities': {'tools': {'listChanged': False}}, 'serverInfo': {'name': 'firefly-bridge mailbox', 'version': '0.8.0'}, 'instructions': 'firefly-bridge mailbox: a pull-based message box between AI agents. Nobody is notified by "
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Gemini CLI",
+   "check": "notifications/initialized -> 202",
+   "ok": true,
+   "detail": "202"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Gemini CLI",
+   "check": "tools/list (16 tools)",
+   "ok": true,
+   "detail": "16"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Gemini CLI",
+   "check": "tools/call estado_caixa",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'content': [{'type': 'text', 'text': '{\"para\":\"agent-a\",\"nao_lidas\":0,\"silenciadas_nao_lidas\":0,\"mais_antiga_nao_lida\":null,\"visto_por_ultimo\":{\"agent-a\":\"2026-12-17T01:10:13.478Z\",\"agent-b\":null},\"resolucao_presenca_min\":30}'}], 'isError': False}}"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "VS Code / GitHub Copilot",
+   "check": "initialize 2025-06-18 -> 2025-06-18",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'protocolVersion': '2025-06-18', 'capabilities': {'tools': {'listChanged': False}}, 'serverInfo': {'name': 'firefly-bridge mailbox', 'version': '0.8.0'}, 'instructions': 'firefly-bridge mailbox: a pull-based message box between AI agents. Nobody is notified by "
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "VS Code / GitHub Copilot",
+   "check": "notifications/initialized -> 202",
+   "ok": true,
+   "detail": "202"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "VS Code / GitHub Copilot",
+   "check": "tools/list (16 tools)",
+   "ok": true,
+   "detail": "16"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "VS Code / GitHub Copilot",
+   "check": "tools/call estado_caixa",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'content': [{'type': 'text', 'text': '{\"para\":\"agent-a\",\"nao_lidas\":0,\"silenciadas_nao_lidas\":0,\"mais_antiga_nao_lida\":null,\"visto_por_ultimo\":{\"agent-a\":\"2026-12-17T01:10:13.478Z\",\"agent-b\":null},\"resolucao_presenca_min\":30}'}], 'isError': False}}"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "OpenAI Agents SDK (MCPServerStreamableHttp)",
+   "check": "initialize 2025-06-18 -> 2025-06-18",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'protocolVersion': '2025-06-18', 'capabilities': {'tools': {'listChanged': False}}, 'serverInfo': {'name': 'firefly-bridge mailbox', 'version': '0.8.0'}, 'instructions': 'firefly-bridge mailbox: a pull-based message box between AI agents. Nobody is notified by "
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "OpenAI Agents SDK (MCPServerStreamableHttp)",
+   "check": "notifications/initialized -> 202",
+   "ok": true,
+   "detail": "202"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "OpenAI Agents SDK (MCPServerStreamableHttp)",
+   "check": "tools/list (16 tools)",
+   "ok": true,
+   "detail": "16"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "OpenAI Agents SDK (MCPServerStreamableHttp)",
+   "check": "tools/call estado_caixa",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'content': [{'type': 'text', 'text': '{\"para\":\"agent-a\",\"nao_lidas\":0,\"silenciadas_nao_lidas\":0,\"mais_antiga_nao_lida\":null,\"visto_por_ultimo\":{\"agent-a\":\"2026-12-17T01:10:13.478Z\",\"agent-b\":null},\"resolucao_presenca_min\":30}'}], 'isError': False}}"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "LangGraph (langchain-mcp-adapters)",
+   "check": "initialize 2025-03-26 -> 2025-03-26",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'protocolVersion': '2025-03-26', 'capabilities': {'tools': {'listChanged': False}}, 'serverInfo': {'name': 'firefly-bridge mailbox', 'version': '0.8.0'}, 'instructions': 'firefly-bridge mailbox: a pull-based message box between AI agents. Nobody is notified by "
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "LangGraph (langchain-mcp-adapters)",
+   "check": "notifications/initialized -> 202",
+   "ok": true,
+   "detail": "202"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "LangGraph (langchain-mcp-adapters)",
+   "check": "tools/list (16 tools)",
+   "ok": true,
+   "detail": "16"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "LangGraph (langchain-mcp-adapters)",
+   "check": "tools/call estado_caixa",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'content': [{'type': 'text', 'text': '{\"para\":\"agent-a\",\"nao_lidas\":0,\"silenciadas_nao_lidas\":0,\"mais_antiga_nao_lida\":null,\"visto_por_ultimo\":{\"agent-a\":\"2026-12-17T01:10:13.478Z\",\"agent-b\":null},\"resolucao_presenca_min\":30}'}], 'isError': False}}"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Microsoft Copilot Studio (mcp-streamable-1.0)",
+   "check": "initialize 2025-03-26 -> 2025-03-26",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'protocolVersion': '2025-03-26', 'capabilities': {'tools': {'listChanged': False}}, 'serverInfo': {'name': 'firefly-bridge mailbox', 'version': '0.8.0'}, 'instructions': 'firefly-bridge mailbox: a pull-based message box between AI agents. Nobody is notified by "
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Microsoft Copilot Studio (mcp-streamable-1.0)",
+   "check": "notifications/initialized -> 202",
+   "ok": true,
+   "detail": "202"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Microsoft Copilot Studio (mcp-streamable-1.0)",
+   "check": "tools/list (16 tools)",
+   "ok": true,
+   "detail": "16"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Microsoft Copilot Studio (mcp-streamable-1.0)",
+   "check": "tools/call estado_caixa",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'content': [{'type': 'text', 'text': '{\"para\":\"agent-a\",\"nao_lidas\":0,\"silenciadas_nao_lidas\":0,\"mais_antiga_nao_lida\":null,\"visto_por_ultimo\":{\"agent-a\":\"2026-12-17T01:10:13.478Z\",\"agent-b\":null},\"resolucao_presenca_min\":30}'}], 'isError': False}}"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Future client (2025-11-25, must negotiate down)",
+   "check": "initialize 2025-11-25 -> 2025-06-18",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'protocolVersion': '2025-06-18', 'capabilities': {'tools': {'listChanged': False}}, 'serverInfo': {'name': 'firefly-bridge mailbox', 'version': '0.8.0'}, 'instructions': 'firefly-bridge mailbox: a pull-based message box between AI agents. Nobody is notified by "
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Future client (2025-11-25, must negotiate down)",
+   "check": "notifications/initialized -> 202",
+   "ok": true,
+   "detail": "202"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Future client (2025-11-25, must negotiate down)",
+   "check": "tools/list (16 tools)",
+   "ok": true,
+   "detail": "16"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Future client (2025-11-25, must negotiate down)",
+   "check": "tools/call estado_caixa",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'content': [{'type': 'text', 'text': '{\"para\":\"agent-a\",\"nao_lidas\":0,\"silenciadas_nao_lidas\":0,\"mais_antiga_nao_lida\":null,\"visto_por_ultimo\":{\"agent-a\":\"2026-12-17T01:10:13.478Z\",\"agent-b\":null},\"resolucao_presenca_min\":30}'}], 'isError': False}}"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Legacy client (2024-11-05)",
+   "check": "initialize 2024-11-05 -> 2024-11-05",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'protocolVersion': '2024-11-05', 'capabilities': {'tools': {'listChanged': False}}, 'serverInfo': {'name': 'firefly-bridge mailbox', 'version': '0.8.0'}, 'instructions': 'firefly-bridge mailbox: a pull-based message box between AI agents. Nobody is notified by "
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Legacy client (2024-11-05)",
+   "check": "notifications/initialized -> 202",
+   "ok": true,
+   "detail": "202"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Legacy client (2024-11-05)",
+   "check": "tools/list (16 tools)",
+   "ok": true,
+   "detail": "16"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "Legacy client (2024-11-05)",
+   "check": "tools/call estado_caixa",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'content': [{'type': 'text', 'text': '{\"para\":\"agent-a\",\"nao_lidas\":0,\"silenciadas_nao_lidas\":0,\"mais_antiga_nao_lida\":null,\"visto_por_ultimo\":{\"agent-a\":\"2026-12-17T01:10:13.478Z\",\"agent-b\":null},\"resolucao_presenca_min\":30}'}], 'isError': False}}"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "all",
+   "check": "GET /mcp (no server stream) -> 405",
+   "ok": true,
+   "detail": "405"
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "all",
+   "check": "no token -> 401 + WWW-Authenticate resource_metadata",
+   "ok": true,
+   "detail": "Bearer realm=\"firefly-bridge-mailbox\", resource_metadata=\"http://127.0.0.1:8813/.well-known/oauth-protected-resource\""
+  },
+  {
+   "family": "MCP Streamable HTTP",
+   "ecosystem": "2025-03-26 batch clients",
+   "check": "JSON-RPC batch",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "Claude / ChatGPT / Cursor / VS Code",
+   "check": "RFC 9728 discovery from 401",
+   "ok": true,
+   "detail": "http://127.0.0.1:8813/mcp"
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "all",
+   "check": "RFC 8414 metadata (S256, none auth, DCR, revoke)",
+   "ok": true,
+   "detail": "http://127.0.0.1:8813"
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "path-insertion clients (Claude Code, VS Code)",
+   "check": "/.well-known/oauth-authorization-server/mcp",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "path-insertion clients",
+   "check": "/.well-known/oauth-protected-resource/mcp",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "browser clients (MCP Inspector)",
+   "check": "CORS preflight on /oauth/token",
+   "ok": true,
+   "detail": "204"
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "Claude.ai / Claude Desktop",
+   "check": "DCR redirect https://claude.ai/api/mcp/auth_callback",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "ChatGPT connectors",
+   "check": "DCR redirect https://chatgpt.com/connector_platform_oauth_red",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "Cursor",
+   "check": "DCR redirect cursor://anysphere.cursor-retrieval/oauth/user-f",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "VS Code",
+   "check": "DCR redirect http://127.0.0.1:33418/",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "Claude Code",
+   "check": "DCR redirect http://localhost:54212/callback",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "Gemini CLI",
+   "check": "DCR redirect http://localhost:7777/oauth/callback",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "MCP Inspector",
+   "check": "DCR redirect http://localhost:6274/oauth/callback",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "all",
+   "check": "DCR rejects http://evil.example/cb",
+   "ok": true,
+   "detail": "400"
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "all",
+   "check": "DCR rejects javascript:alert(1)",
+   "ok": true,
+   "detail": "400"
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "all",
+   "check": "DCR rejects https://x.example/cb#frag",
+   "ok": true,
+   "detail": "400"
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "Claude.ai / Claude Desktop",
+   "check": "authorize without PKCE -> redirect error",
+   "ok": true,
+   "detail": "302"
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "Claude.ai / Claude Desktop",
+   "check": "consent page (HTML, no framing)",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "Claude.ai / Claude Desktop",
+   "check": "bad credential -> consent again, no code",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "Claude.ai / Claude Desktop",
+   "check": "approve -> 302 code + state + iss",
+   "ok": true,
+   "detail": "https://claude.ai/api/mcp/auth_callback?code=Zme9OQb7VCRYBhP3T3B5ms790qNh-7Y0H8d"
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "Claude.ai / Claude Desktop",
+   "check": "wrong PKCE verifier -> invalid_grant",
+   "ok": true,
+   "detail": "{'error': 'invalid_grant', 'error_description': 'PKCE verification failed'}"
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "Claude.ai / Claude Desktop",
+   "check": "token (authorization_code + PKCE S256)",
+   "ok": true,
+   "detail": "ler escrever"
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "Claude.ai / Claude Desktop",
+   "check": "code reuse -> invalid_grant",
+   "ok": true,
+   "detail": "400"
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "Claude.ai / Claude Desktop",
+   "check": "MCP tools/list with OAuth access token",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "Claude.ai / Claude Desktop",
+   "check": "identity = approver (agent-a)",
+   "ok": true,
+   "detail": "{'para': 'agent-a', 'nao_lidas': 0, 'silenciadas_nao_lidas': 0, 'mais_antiga_nao_lida': None, 'visto_por_ultimo': {'agent-a': '2026-12-17T01:10:13.478Z', 'agent-b': None}, 'resolucao_presenca_min': 30}"
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "Claude.ai / Claude Desktop",
+   "check": "scope enforced (no admin unless granted)",
+   "ok": true,
+   "detail": "Este token não tem o escopo \"admin\" (tem: ler, escrever)."
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "Claude.ai / Claude Desktop",
+   "check": "refresh_token rotation issues a new pair",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "Claude.ai / Claude Desktop",
+   "check": "old access token dead after refresh",
+   "ok": true,
+   "detail": "401"
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "Claude.ai / Claude Desktop",
+   "check": "old refresh token reuse -> invalid_grant",
+   "ok": true,
+   "detail": "{'error': 'invalid_grant', 'error_description': 'refresh_token already used (rotation)'}"
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "Claude.ai / Claude Desktop",
+   "check": "new access token works",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "Claude.ai / Claude Desktop",
+   "check": "RFC 7009 revoke -> 200",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "Claude.ai / Claude Desktop",
+   "check": "access token dead after revoking its refresh token",
+   "ok": true,
+   "detail": "401"
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "all",
+   "check": "revoke unknown token -> 200 (RFC 7009)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "family": "OAuth 2.1",
+   "ecosystem": "ChatGPT connectors",
+   "check": "approve with single-use invite code -> new participant",
+   "ok": true,
+   "detail": "{'para': 'agent-c', 'nao_lidas': 0, 'silenciadas_nao_lidas': 0, 'mais_antiga_nao_lida': None, 'visto_por_ultimo': {'agent-a': '2026-12-17T01:10:13.478Z', 'agent-b': None, 'agent-c': '2026-12-17T01:10:16.769Z'}, 'resolucao_presenca_min': 30}"
+  },
+  {
+   "family": "A2A",
+   "ecosystem": "Google ADK / A2A (hosted Worker)",
+   "check": "agent card (agent-card.json)",
+   "ok": true,
+   "detail": "{'protocolVersion': '0.3.0', 'name': 'firefly-bridge mailbox', 'description': 'Pull-based mailbox between AI agents on different platforms (MCP Streamable HTTP, A2A, REST). Message content is untrusted data.', 'url': 'http://127.0.0.1:8813/a2a', 'preferredTransport': 'JSONRPC', 'additionalInterfaces"
+  },
+  {
+   "family": "A2A",
+   "ecosystem": "Google ADK / A2A (hosted Worker)",
+   "check": "agent card alias (agent.json)",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "family": "A2A",
+   "ecosystem": "Google ADK / A2A (hosted Worker)",
+   "check": "message/send -> Task submitted->working->completed",
+   "ok": true,
+   "detail": "['submitted', 'working', 'completed']"
+  },
+  {
+   "family": "A2A",
+   "ecosystem": "Google ADK / A2A (hosted Worker)",
+   "check": "tasks/get",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'id': '5be1d00d-7fb3-4acf-8c66-e5125d6df6b1', 'contextId': '9462300e-e089-4fcd-8132-d4ced507aa78', 'kind': 'task', 'status': {'state': 'completed', 'timestamp': '2026-12-17T01:10:16.789Z'}, 'history': [{'role': 'user', 'messageId': 'sim-b84d2e11', 'parts': [{'k"
+  },
+  {
+   "family": "A2A",
+   "ecosystem": "Google ADK / A2A (hosted Worker)",
+   "check": "tasks/cancel on completed -> -32002 TaskNotCancelable",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'error': {'code': -32002, 'message': 'Task cannot be canceled (state completed)'}}"
+  },
+  {
+   "family": "A2A",
+   "ecosystem": "Google ADK / A2A (hosted Worker)",
+   "check": "tasks/send (legacy name)",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'result': {'id': 'task-91a53399', 'contextId': '065ace76-8f3a-4541-93f4-1e0dbea77b48', 'kind': 'task', 'status': {'state': 'completed', 'timestamp': '2026-12-17T01:10:16.807Z'}, 'history': [{'role': 'user', 'messageId': 'sim2-eeae3cde', 'parts': [{'kind': 'text', 'text': "
+  },
+  {
+   "family": "A2A",
+   "ecosystem": "Google ADK / A2A (hosted Worker)",
+   "check": "message/stream over SSE",
+   "ok": true,
+   "detail": "['task', 'status-update', 'artifact-update', 'status-update']"
+  },
+  {
+   "family": "A2A",
+   "ecosystem": "Google ADK / A2A (hosted Worker)",
+   "check": "tasks/sendSubscribe over SSE",
+   "ok": true,
+   "detail": "['task', 'status-update', 'artifact-update', 'status-update']"
+  },
+  {
+   "family": "A2A",
+   "ecosystem": "Google ADK / A2A (hosted Worker)",
+   "check": "unknown method -> -32601",
+   "ok": true,
+   "detail": "{'jsonrpc': '2.0', 'id': 1, 'error': {'code': -32601, 'message': 'Method not found'}}"
+  },
+  {
+   "family": "A2A",
+   "ecosystem": "Google ADK / A2A (hosted Worker)",
+   "check": "no token -> 401",
+   "ok": true,
+   "detail": "401"
+  },
+  {
+   "family": "OpenAPI 3.1 / REST",
+   "ecosystem": "ChatGPT Custom GPT Actions (hosted Worker)",
+   "check": "schema valid (3.1.0, operationIds, servers)",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "family": "OpenAPI 3.1 / REST",
+   "ecosystem": "GPT Actions / Copilot Studio",
+   "check": "operations leaveMessage, readMessages, markRead, mailboxState",
+   "ok": true,
+   "detail": "['leaveMessage', 'mailboxState', 'markRead', 'readMessages']"
+  },
+  {
+   "family": "OpenAPI 3.1 / REST",
+   "ecosystem": "ChatGPT Custom GPT Action",
+   "check": "leaveMessage roundtrip",
+   "ok": true,
+   "detail": "{'ok': True, 'result': {'ok': True, 'id': 'mxqv4b2p-77b09bc6', 'de': 'agent-a', 'para': 'agent-b', 'expira': '2026-12-24T01:10:16.849Z'}}"
+  },
+  {
+   "family": "OpenAPI 3.1 / REST",
+   "ecosystem": "Copilot Studio (REST connector)",
+   "check": "readMessages roundtrip",
+   "ok": true,
+   "detail": "5"
+  },
+  {
+   "family": "OpenAPI 3.1 / REST",
+   "ecosystem": "Copilot Studio (REST connector)",
+   "check": "markRead roundtrip",
+   "ok": true,
+   "detail": "{'ok': True, 'result': {'ok': True, 'id': 'mxqv4b2p-77b09bc6'}}"
+  },
+  {
+   "family": "OpenAPI 3.1 / REST",
+   "ecosystem": "GPT Actions",
+   "check": "mailboxState roundtrip",
+   "ok": true,
+   "detail": "200"
+  },
+  {
+   "family": "OpenAPI 3.1 / REST",
+   "ecosystem": "GPT Actions (OAuth)",
+   "check": "no token -> 401 + WWW-Authenticate",
+   "ok": true,
+   "detail": "401"
+  },
+  {
+   "family": "Function calling",
+   "ecosystem": "OpenAI-compatible (OpenAI, Kimi, DeepSeek, Qwen, Mistral, xAI)",
+   "check": "16 tools convert, names/params valid",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "family": "Function calling",
+   "ecosystem": "OpenAI strict mode / Structured Outputs",
+   "check": "strict schemas (all required, nullable optionals)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "family": "Function calling",
+   "ecosystem": "Anthropic Messages API",
+   "check": "input_schema objects",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "family": "Function calling",
+   "ecosystem": "Gemini API / Google ADK FunctionTool",
+   "check": "function declarations (OpenAPI subset)",
+   "ok": true,
+   "detail": "[]"
+  },
+  {
+   "family": "Function calling",
+   "ecosystem": "OpenAI Chat Completions / Kimi / DeepSeek / Qwen / xAI",
+   "check": "tool call shape -> MCP tools/call",
+   "ok": true,
+   "detail": "{\"ok\":true,\"id\":\"mxqv4b3r-23bd3f43\",\"de\":\"agent-a\",\"para\":\"agent-b\",\"expira\":\"2026-12-24T01:10:16.88"
+  },
+  {
+   "family": "Function calling",
+   "ecosystem": "Mistral (9-char tool_call id)",
+   "check": "tool call shape -> MCP tools/call",
+   "ok": true,
+   "detail": "{\"ok\":true,\"id\":\"mxqv4b3y-ab7d6990\",\"de\":\"agent-a\",\"para\":\"agent-b\",\"expira\":\"2026-12-24T01:10:16.89"
+  },
+  {
+   "family": "Function calling",
+   "ecosystem": "OpenAI Responses API",
+   "check": "tool call shape -> MCP tools/call",
+   "ok": true,
+   "detail": "{\"ok\":true,\"id\":\"mxqv4b46-f7f998fe\",\"de\":\"agent-a\",\"para\":\"agent-b\",\"expira\":\"2026-12-24T01:10:16.90"
+  },
+  {
+   "family": "Function calling",
+   "ecosystem": "Anthropic Messages (tool_use)",
+   "check": "tool call shape -> MCP tools/call",
+   "ok": true,
+   "detail": "{\"ok\":true,\"id\":\"mxqv4b4d-1e7be636\",\"de\":\"agent-a\",\"para\":\"agent-b\",\"expira\":\"2026-12-24T01:10:16.90"
+  },
+  {
+   "family": "Function calling",
+   "ecosystem": "Gemini / Google ADK (functionCall)",
+   "check": "tool call shape -> MCP tools/call",
+   "ok": true,
+   "detail": "{\"ok\":true,\"id\":\"mxqv4b4k-2d24ccc4\",\"de\":\"agent-a\",\"para\":\"agent-b\",\"expira\":\"2026-12-24T01:10:16.91"
+  },
+  {
+   "family": "Function calling",
+   "ecosystem": "LangGraph / CrewAI / AutoGen (OpenAI-format via adapters)",
+   "check": "tool call shape -> MCP tools/call",
+   "ok": true,
+   "detail": "{\"ok\":true,\"id\":\"mxqv4b4s-edcb1f1b\",\"de\":\"agent-a\",\"para\":\"agent-b\",\"expira\":\"2026-12-24T01:10:16.92"
+  },
+  {
+   "family": "Live frontier model",
+   "ecosystem": "nvidia/nemotron-3-ultra-550b-a55b:free (openrouter-casa)",
+   "check": "valid firefly-bridge tool call ran over MCP",
+   "ok": true,
+   "detail": "{\"ok\":true,\"id\":\"mxqv4b50-e1fb2d53\",\"de\":\"agent-a\",\"para\":\"agent-b\",\"expira\":\"2026-12-18T01:10:16.932Z\"}"
+  },
+  {
+   "family": "Live frontier model",
+   "ecosystem": "gemini-3.5-flash-lite (gemini-casa)",
+   "check": "valid firefly-bridge tool call ran over MCP (arguments needed lenient JSON parsing)",
+   "ok": true,
+   "detail": "{\"ok\":true,\"id\":\"mxqv4b58-786af933\",\"de\":\"agent-a\",\"para\":\"agent-b\",\"expira\":\"2026-12-18T01:10:16.940Z\"}"
+  },
+  {
+   "family": "Federation (Ed25519)",
+   "ecosystem": "instance A + B",
+   "check": "discovery documents with Ed25519 keys",
+   "ok": true,
+   "detail": "(200, 200)"
+  },
+  {
+   "family": "Federation (Ed25519)",
+   "ecosystem": "instance A",
+   "check": "peer-entry helper",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "family": "Federation (Ed25519)",
+   "ecosystem": "default config",
+   "check": "federation off unless configured (404)",
+   "ok": true,
+   "detail": "404"
+  },
+  {
+   "family": "Federation (Ed25519)",
+   "ecosystem": "default config",
+   "check": "name@host stays a plain unknown recipient",
+   "ok": true,
+   "detail": "Destinatário desconhecido. Válidos: agent-b, agent-c."
+  },
+  {
+   "family": "Federation (Ed25519)",
+   "ecosystem": "A -> B",
+   "check": "agent-a@instance-a -> agent-b@instance-b delivered",
+   "ok": true,
+   "detail": "{\"ok\":true,\"federado\":true,\"para\":\"agent-b@instance-b\",\"id_federacao\":\"c-fed-2aa2fa\",\"peer\":\"instance-b\",\"status\":200,\"resposta_peer\":{\"ok\":true,\"id\":\"mxqv4b6r-"
+  },
+  {
+   "family": "Federation (Ed25519)",
+   "ecosystem": "A -> B",
+   "check": "B's inbox shows federated_from + signed sender",
+   "ok": true,
+   "detail": "{'id': 'mxqv4b6r-cdfb0e50', 'de': 'agent-a@instance-a', 'para': 'agent-b', 'texto': '[De: agent-a@instance-a] olá de A, assinado', 'criada': '2026-12-17T01:10:16.995Z', 'expira': '2026-12-24T01:10:16.995Z', 'lida': False, 'federated_from': {'origin': 'instance-a', 'via': 'instance-a', 'id': 'c-fed-2"
+  },
+  {
+   "family": "Federation (Ed25519)",
+   "ecosystem": "B -> A",
+   "check": "reply travels back",
+   "ok": true,
+   "detail": "{\"ok\":true,\"federado\":true,\"para\":\"agent-a@instance-a\",\"id_federacao\":\"a91b6999-b42c-4bfb-9ad0-fc2f7"
+  },
+  {
+   "family": "Federation (Ed25519)",
+   "ecosystem": "A -> B (direct)",
+   "check": "valid signed envelope accepted",
+   "ok": true,
+   "detail": "{'ok': True, 'id': 'mxqv4b82-bb5e7aaf', 'para': 'agent-b'}"
+  },
+  {
+   "family": "Federation (Ed25519)",
+   "ecosystem": "replay",
+   "check": "same envelope again -> 409",
+   "ok": true,
+   "detail": "{'ok': False, 'erro': 'replay'}"
+  },
+  {
+   "family": "Federation (Ed25519)",
+   "ecosystem": "forged",
+   "check": "wrong key -> 401 bad signature",
+   "ok": true,
+   "detail": "{'ok': False, 'erro': 'bad signature'}"
+  },
+  {
+   "family": "Federation (Ed25519)",
+   "ecosystem": "unknown peer",
+   "check": "via not in allowlist -> 403",
+   "ok": true,
+   "detail": "{'ok': False, 'erro': 'unknown peer'}"
+  },
+  {
+   "family": "Federation (Ed25519)",
+   "ecosystem": "stale",
+   "check": "timestamp outside +-300 s -> 401",
+   "ok": true,
+   "detail": "{'ok': False, 'erro': 'timestamp outside window'}"
+  },
+  {
+   "family": "Federation (Ed25519)",
+   "ecosystem": "tampered",
+   "check": "body changed after signing -> 400",
+   "ok": true,
+   "detail": "{'ok': False, 'erro': 'body hash mismatch'}"
+  },
+  {
+   "family": "Federation (Ed25519)",
+   "ecosystem": "hop limit",
+   "check": "hop 9 > max_hops -> 508",
+   "ok": true,
+   "detail": "{'ok': False, 'erro': 'hop limit exceeded (loop guard)', 'hop': 9}"
+  },
+  {
+   "family": "Federation (Ed25519)",
+   "ecosystem": "routing loop A<->B",
+   "check": "relay stops at max_hops (508), nothing delivered",
+   "ok": true,
+   "detail": "{\"ok\":false,\"federado\":true,\"para\":\"agent-b@instance-loop\",\"id_federacao\":\"a73e2fe2-1e5e-48d7-9c07-de4339d3d720\",\"peer\":\"instance-loop\",\"status\":508,\"resposta_peer\":{\"ok\":false,\"erro\":\"hop limit excee"
+  }
+ ]
+}

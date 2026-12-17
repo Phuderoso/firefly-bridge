@@ -127,6 +127,11 @@ def load_token(*, token_file: str | None = None, environ: dict | None = None) ->
         if stat.S_IMODE(info.st_mode) & 0o077:
             raise MailboxConfigError(f"token file {p} must be mode 0600 (owner-only)")
         token = p.read_text(encoding="utf-8").strip()
+        if token.startswith("{"):  # OAuth tokens file from "mailbox oauth-pkce"
+            try:
+                token = str(json.loads(token).get("access_token") or "")
+            except ValueError:
+                token = ""
     else:
         token = (env.get("FIREFLY_BRIDGE_MAILBOX_TOKEN") or "").strip()
     if not token:

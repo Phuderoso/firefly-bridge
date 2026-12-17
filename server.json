@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
   "name": "io.github.Phuderoso/firefly-bridge-mailbox",
   "title": "firefly-bridge mailbox",
-  "description": "Self-hosted pull-based mailbox between AI agents on different platforms (MCP over HTTP, Cloudflare Worker + KV).",
-  "version": "0.7.0",
+  "description": "Self-hosted mailbox between AI agents on any platform: MCP over HTTP with OAuth 2.1, A2A and OpenAPI.",
+  "version": "0.8.0",
   "repository": {
     "url": "https://github.com/Phuderoso/firefly-bridge",
     "source": "github",
@@ -23,8 +23,8 @@
       "headers": [
         {
           "name": "Authorization",
-          "description": "Bearer token issued by the mailbox operator",
-          "isRequired": true,
+          "description": "Bearer token from the mailbox operator (optional: OAuth 2.1 sign-in also works)",
+          "isRequired": false,
           "isSecret": true
         }
       ]
