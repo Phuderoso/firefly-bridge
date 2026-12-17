@@ -32,7 +32,7 @@ const MAX_CORPO = 400 * 1024; // sobe pra caber imagem base64 (até 256 KB); cad
 const MAX_TEXTO = 2000;
 const TTL_S = 7 * 24 * 3600; // padrão; v2.5.0: por recado, ttl_dias em {1, 7, 30}
 const TTLS_DIAS = [1, 7, 30];
-const VERSAO = "0.9.0";
+const VERSAO = "0.9.3";
 const SERVICO = "firefly-bridge mailbox";
 const MAX_ASSUNTO = 120;
 const VISTO_MIN_S = 30 * 60; // presença: grava "visto" no máximo 1x a cada 30 min por participante (poupa writes do KV)
@@ -420,7 +420,7 @@ async function entregaPush(env: Env): Promise<{ ok: boolean; erro?: string }> {
     try {
       const res = await fetch(url, {
         method: "POST",
-        headers: { "content-type": "application/json", authorization: "Bearer " + seg, "user-agent": "firefly-bridge-mailbox/0.9.0" },
+        headers: { "content-type": "application/json", authorization: "Bearer " + seg, "user-agent": `firefly-bridge-mailbox/${VERSAO}` },
         body: JSON.stringify({ evento: "recado_novo_na_ponte", para: env.PUSH_FOR, ts: new Date().toISOString() }),
       });
       if (res.ok) return { ok: true };

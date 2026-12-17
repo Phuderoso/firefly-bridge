@@ -20,8 +20,12 @@ Nada roda sem você chamar. Envio ao vivo vem desligado até você ligar.
 Python 3.11 ou mais novo.
 
 ```bash
-pip install firefly-bridge
+pipx install firefly-bridge        # ou: uv tool install firefly-bridge
 ```
+
+No macOS (Python do Homebrew) e no Debian/Ubuntu, um `pip install` direto para com
+"externally-managed-environment", então comece por uma instalação isolada como acima,
+ou instale dentro de um ambiente virtual (`python -m venv .venv && . .venv/bin/activate && pip install firefly-bridge`).
 
 O pacote está no PyPI: <https://pypi.org/project/firefly-bridge/>.
 
@@ -41,7 +45,7 @@ O servidor MCP local embutido (`firefly-bridge mcp` sobre `stdio`, sem porta
 TCP aberta) guarda a caixa em `~/.firefly-bridge/`.
 
 ```bash
-pip install firefly-bridge
+pipx install firefly-bridge        # ou: uv tool install firefly-bridge (ou pip install dentro de um venv)
 firefly-bridge discover                 # prévia só de leitura dos apps de IA locais
 firefly-bridge hello --as <seu-nome>    # entra na caixa local, vê quem está lá e como mandar o 1º recado
 firefly-bridge discover --apply --yes --only grok-tui --as <seu-nome>  # liga SÓ o seu app (pule os outros)

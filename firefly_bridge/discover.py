@@ -11,8 +11,10 @@ written. A host whose configuration lives only in a database is reported as
 "detected (manual / runtime-level)".
 
 JSONC configs (Zed's settings.json, VS Code-style files) are read with // and /* */ comments and
-trailing commas stripped outside strings. --apply rewrites such a file as plain JSON (comments
-are not carried over; the timestamped backup keeps the original byte for byte).
+trailing commas stripped outside strings. Since 0.9.2, --apply edits such a file in place as
+text, so comments and formatting are kept (see below); only if that edit does not parse back
+to the expected data does it fall back to a plain-JSON rewrite. The timestamped backup always
+keeps the original byte for byte.
 
 TOML configs (Grok-TUI ~/.grok/config.toml, Codex CLI ~/.codex/config.toml) are parsed with the
 standard-library tomllib. --apply never re-serialises them: it appends one
@@ -269,6 +271,9 @@ def scan(home: str | Path | None = None) -> list[dict[str, Any]]:
                     data, jsonc = load_config_text(raw)
             except (OSError, ValueError):  # tomllib.TOMLDecodeError subclasses ValueError
                 row["status"] = "found (not valid " + ("TOML" if h["fmt"] == "toml" else "JSON") + "; left untouched)"
+                if p.is_symlink():  # an invalid symlink is still a symlink: flagged and never edited
+                    row["symlink"] = True
+                    row["apply_supported"] = False
                 break
             section = host_section(h, data)
             present, names = _server_names(data, section)
@@ -609,7 +614,12 @@ def apply(home: str | Path | None = None, *, yes: bool = False, mailbox_url: str
     for r in rows:
         if only and r["host"] != only:
             continue
-        if r["status"] != "found" or r.get("has_firefly_bridge") or not r.get("apply_supported", True):
+        if r.get("symlink"):  # never written; reported even if already wired or not valid
+            skipped.append({"host": r["host"], "config": r["config"], "reason": "symlink"})
+            continue
+        if r["status"] != "found" or r.get("has_firefly_bridge"):
+            continue
+        if not r.get("apply_supported", True):  # e.g. Continue list-style servers: manual, not skipped
             continue
         p = Path(r["config"])
         if is_database_path(p):
