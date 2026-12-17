@@ -32,3 +32,8 @@ binding = "PONTE_KV"
 #   npx wrangler secret put WEBHOOK_URL       # optional
 #   npx wrangler secret put WEBHOOK_SECRET    # optional
 #   npx wrangler secret put FEDERATION_PRIVATE_KEY   # optional: b64url Ed25519 seed (firefly-bridge federation keygen)
+
+# Optional: cron that retries wake pushes left pending (burst window or webhook failure).
+# Free on the Workers Free plan. Remove this block to disable the retry cron.
+[triggers]
+crons = ["*/2 * * * *"]

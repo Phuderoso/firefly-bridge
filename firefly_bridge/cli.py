@@ -220,6 +220,12 @@ def main(argv: list[str] | None = None) -> int:
     sm.add_argument("--with-ed25519", action="store_true")
     sm.add_argument("--dry-run", action="store_true")
 
+    dsc = sub.add_parser("discover", help="Read-only scan of known AI-host MCP configs; --apply --yes adds the firefly-bridge entry")
+    dsc.add_argument("--json", action="store_true", help="Print the read-only report as JSON")
+    dsc.add_argument("--apply", action="store_true", help="Apply the plan (needs --yes); backs up each JSON first")
+    dsc.add_argument("--yes", action="store_true", help="Explicit consent for --apply")
+    dsc.add_argument("--mailbox-url", default=None, help="Optional mailbox URL recorded in the registry (never a token)")
+    dsc.add_argument("--home", default=None, help=argparse.SUPPRESS)
     srv = sub.add_parser("serve", help="Optional local REST adapter + A2A card (loopback only)")
     srv.add_argument("--host", default="127.0.0.1")
     srv.add_argument("--port", type=int, default=8787)
@@ -353,6 +359,10 @@ def _run(args) -> int:
         return _federation(args)
     if args.cmd == "serve":
         return _serve(args)
+    if args.cmd == "discover":
+        from firefly_bridge.discover import cli as discover_cli
+
+        return discover_cli(args)
     if args.cmd == "setup-mailbox":
         from firefly_bridge.setup_mailbox import setup_mailbox
 
