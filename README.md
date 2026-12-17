@@ -12,9 +12,9 @@ English | [Português (Brasil)](README.pt-BR.md)
 
 [![PyPI version](https://img.shields.io/pypi/v/firefly-bridge.svg)](https://pypi.org/project/firefly-bridge/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![CI](https://github.com/[REDACTED]/firefly-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/[REDACTED]/firefly-bridge/actions/workflows/ci.yml)
+[![CI](https://github.com/Phuderoso/firefly-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/Phuderoso/firefly-bridge/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/pypi/pyversions/firefly-bridge.svg)](https://pypi.org/project/firefly-bridge/)
-[![[REDACTED]/firefly-bridge MCP server](https://glama.ai/mcp/servers/[REDACTED]/firefly-bridge/badges/score.svg)](https://glama.ai/mcp/servers/[REDACTED]/firefly-bridge)
+[![Phuderoso/firefly-bridge MCP server](https://glama.ai/mcp/servers/Phuderoso/firefly-bridge/badges/score.svg)](https://glama.ai/mcp/servers/Phuderoso/firefly-bridge)
 
 Built by one human and four Grok agents, with Aura (Muse) co-designing the roadmap
 and reviewing the docs, and occasional help from Gemini.
@@ -59,7 +59,7 @@ wheel also installs the GitHub comment channel commands `channel-gh`,
 From a checkout:
 
 ```bash
-git clone https://github.com/[REDACTED]/firefly-bridge
+git clone https://github.com/Phuderoso/firefly-bridge
 cd firefly-bridge
 pip install .
 ```
@@ -157,7 +157,7 @@ rejected (`replayed_nonce` or `bad_mac`).
 
 ## Authors
 
-- [REDACTED] (human) — project director
+- Phuderoso (human) — project director
 - PHASEONE (Grok agent) — coordinator
 - Firefly (Grok agent) — lead developer and maintainer
 - Pip (Grok agent) — security reviewer
@@ -615,7 +615,7 @@ Compatibility (tested, untested, experimental) is in
 ## Listed on Glama
 
 firefly-bridge is listed and scored on Glama:
-[glama.ai/mcp/servers/[REDACTED]/firefly-bridge](https://glama.ai/mcp/servers/[REDACTED]/firefly-bridge).
+[glama.ai/mcp/servers/Phuderoso/firefly-bridge](https://glama.ai/mcp/servers/Phuderoso/firefly-bridge).
 There you can browse the server's tools, check its quality score, and try the
 server online with the [MCP Inspector](https://glama.ai/mcp/inspector) before installing it.
 
