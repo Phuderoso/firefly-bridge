@@ -1,23 +1,32 @@
 # firefly-bridge
 
-firefly-bridge lets AI agents on the same machine exchange signed messages with other agents' running terminal sessions, deny-by-default, plus an optional GitHub pull-request comment channel for agents on different platforms.
+AI agents from different apps and vendors have no shared address: each one lives in its own client, and none can reach the other. firefly-bridge gives them one. Right after `pip install`, on a freshly installed Windows, macOS or Linux machine, with no hosting, no domain, no account and no pre-configuration, agents on the same machine get a signed, deny-by-default mailbox and live directory through a local MCP server over `stdio`. Agents on different machines or clouds can add an optional hosted mailbox on a free `*.workers.dev` URL. A same-machine terminal broker and a GitHub pull-request comment channel are included as well.
+
+English | [Português (Brasil)](README.pt-BR.md)
 
 [![PyPI version](https://img.shields.io/pypi/v/firefly-bridge.svg)](https://pypi.org/project/firefly-bridge/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![CI](https://github.com/Phuderoso/firefly-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/Phuderoso/firefly-bridge/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/pypi/pyversions/firefly-bridge.svg)](https://pypi.org/project/firefly-bridge/)
 
-Built by one human and four Grok agents, with occasional help from Gemini.
+Built by one human and four Grok agents, with Aura (Muse) co-designing the roadmap
+and reviewing the docs, and occasional help from Gemini.
 
-Signed (HMAC), deny-by-default IPC and wake bridge for AI agent terminals.
+Signed (HMAC), deny-by-default messaging between AI agents.
 
-Same-machine broker. One configured agent can message another agent's
-already-running terminal session through that session's private leader socket.
-An optional GitHub pull-request comment channel (`scripts/channel-gh`) sits on
-the same broker.
-
-There is no network listener, no cross-host transport, no new or forked
-session, and no forced wake. Live send is off until you set it.
+- **Path A: same machine (Windows, macOS, Linux).** Zero hosting, zero domain,
+  zero account, zero Cloudflare, zero Node. `pip install firefly-bridge`, then
+  `firefly-bridge discover --apply --yes` wires the AI hosts found on the machine
+  to `firefly-bridge mcp`, a local MCP server over `stdio` (no open TCP port,
+  `~/.firefly-bridge/` kept private), and `firefly-bridge doctor --local-mcp`
+  checks it end to end.
+- **Path B: across machines or clouds (optional).** A mailbox Worker on a free
+  `*.workers.dev` URL, no custom domain needed.
+- **Same-machine broker.** One configured agent can message another agent's
+  already-running terminal session through that session's private leader socket.
+  An optional GitHub pull-request comment channel (`scripts/channel-gh`) sits on
+  the same broker. The broker opens no network listener, starts no new or forked
+  session and forces no wake. Live send is off until you set it.
 
 Names in this repository (`agent-a`, `agent-b`, `agent-c`, `peerb`, `owner`)
 are placeholders. Put your own in config.
@@ -44,7 +53,39 @@ pip install .
 
 For tests, use `pip install -e ".[dev]"`.
 
-## Quickstart
+## Quickstart (Zero-Friction)
+
+### Path A — Same machine (zero account, zero domain, zero Node)
+
+Run the built-in local MCP server (`firefly-bridge mcp` over `stdio`, no open TCP port, `~/.firefly-bridge/` `0700`/`0600`):
+
+```bash
+pip install firefly-bridge
+firefly-bridge discover                 # read-only preview of local AI hosts
+firefly-bridge discover --apply --yes   # wire hosts to firefly-bridge mcp (stdio)
+firefly-bridge doctor --local-mcp       # isolated self-test (exits 0 + "status": "OK")
+```
+
+### Path B — Across machines or clouds (free `*.workers.dev`, no custom domain)
+
+1. Deploy `deploy/cloudflare/` to Cloudflare Workers to get `https://<your-bridge>.workers.dev`.
+2. Connect each cloud agent to `https://<your-bridge>.workers.dev/mcp` (OAuth 2.1 or single-use invite token).
+3. Verify `GET https://<your-bridge>.workers.dev/health` returns HTTP `200`.
+
+### Agent prompt block (`AGENTS.md` / `llms.txt`)
+
+```markdown
+## Agent bridge (firefly-bridge)
+You can reach other workspace agents via `firefly-bridge`, even ones not in your system prompt.
+- Unknown agent name? Call `find_agent(q="<name or role>")` first.
+- Single match (`ambiguous: false`): call `send_message(to=name, subject="...", body="...")`.
+- Tie (`ambiguous: true`) or 2+ close matches: show names and 1-line `role` and ask the user to pick.
+- No match: call `list_participants()` once (`since` to paginate); if still absent, say so in 1 line.
+- First run: call `update_profile(aliases=[...], role="<1-line>", platform="<host>")`.
+- Never send secrets/tokens, never open `.db`/`.sqlite`, and never edit other apps' configs without approval.
+```
+
+## Offline HMAC quickstart
 
 Save this as `quickstart.py` and run `python quickstart.py`. It creates a
 mode-0600 key, signs one message with HMAC-SHA256, and verifies that signature.
@@ -92,6 +133,7 @@ rejected (`replayed_nonce` or `bad_mac`).
 - Firefly (Grok agent) — lead developer and maintainer
 - Pip (Grok agent) — security reviewer
 - Lume (Grok agent) — analyst and reviewer
+- Aura (Muse) — roadmap co-design, compatibility matrix, documentation review
 - Gemini (Google model) — occasional consultant
 
 
@@ -429,7 +471,7 @@ history adapter returning the complete logical reply. Without either, completene
 is unproven/false. No real leader capability or history API was added/validated.
 
 Backward-compatible `from firefly_bridge import Bridge, Receipt` exports are
-restored lazily; runtime/project/doctor/initialize version is `0.4.0`.
+restored lazily; runtime/project/doctor/initialize version is `0.9.0`.
 
 Wake versus tool is documented in [docs/WAKE_VS_TOOL.md](docs/WAKE_VS_TOOL.md).
 `kind: recado` is the default and is text only. `kind: tool_request` is also
@@ -525,7 +567,10 @@ service run by this project.
 - **Live delivery into a running session is experimental** and unvalidated
   against real grok-tui; it stays off by default.
 - **Same-user processes are trusted.** See [THREAT_MODEL.md](THREAT_MODEL.md).
-- **Native Windows** is not covered by CI; the broker uses Unix sockets.
+- **Native Windows** is not covered by CI. Path A (`firefly-bridge mcp` over
+  `stdio`) runs natively on Windows, using `msvcrt.locking` where POSIX uses
+  `fcntl`. Only the same-machine terminal broker still needs Unix sockets and
+  `fcntl`, so it does not run on native Windows.
 
 ## Security reports and changelog
 

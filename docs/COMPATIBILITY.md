@@ -11,7 +11,7 @@ do not attach to a real grok-tui session.
 | --- | --- | --- |
 | Linux | Tested in CI (ubuntu-latest), Python 3.11, 3.12, 3.13 | |
 | macOS | Not in CI | Uses the same Unix sockets and `fcntl` locks as Linux. The repo has macOS-specific pieces (`mac-preflight`, the protected-tools rules for TCC dialogs), but no CI job runs on macOS. |
-| Windows (native) | Untested, not supported by CI | The broker imports `fcntl` and uses Unix sockets. Not claimed to work or to fail. |
+| Windows (native) | Not in CI | Path A (`firefly-bridge mcp` over `stdio`, plus `discover` and `doctor --local-mcp`) runs natively, using `msvcrt.locking` instead of `fcntl` for the mailbox lock. Only the same-machine terminal broker imports `fcntl` and uses Unix sockets, so the broker does not run on native Windows. |
 | WSL | Untested | Linux inside WSL is expected to behave like Linux; not verified. |
 
 ## Python

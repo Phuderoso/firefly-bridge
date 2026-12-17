@@ -15,8 +15,8 @@ const F = tokens["agent-a"], A = tokens["agent-b"];
 
 let r = await rpc(F, "tools/list");
 const nomes = r.j.result.tools.map((t) => t.name);
-check("ferramentas antigas continuam", ["deixar_mensagem", "ler_mensagens", "marcar_lida", "deixar_imagem", "ler_imagem"].every((n) => nomes.includes(n)), nomes.join(","));
-check("ferramentas novas", ["estado_caixa", "bloquear", "exportar", "apagar_tudo"].every((n) => nomes.includes(n)));
+check("ferramentas antigas continuam (nomes EN canônicos)", ["send_message", "read_messages", "mark_read", "send_image", "read_image"].every((n) => nomes.includes(n)), nomes.join(","));
+check("ferramentas novas", ["mailbox_status", "block", "export", "delete_all"].every((n) => nomes.includes(n)));
 r = await rpc(F, "initialize", { protocolVersion: "2025-06-18" });
 check("version 0.6+", /^0\.([6-9]|\d\d)\./.test(r.j.result.serverInfo.version), r.j.result.serverInfo.version);
 

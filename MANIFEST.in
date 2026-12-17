@@ -1,4 +1,4 @@
-include CHANGELOG.md THREAT_MODEL.md CONTRIBUTING.md SECURITY.md ROADMAP.md README.md LICENSE NOTICE AUTHORS setup.py
+include CHANGELOG.md THREAT_MODEL.md CONTRIBUTING.md SECURITY.md ROADMAP.md README.md README.pt-BR.md LICENSE NOTICE AUTHORS setup.py
 include docs/*.md docs/community/aura/*.md llms.txt AGENTS.md server.json
 recursive-include deploy/cloudflare *.ts *.toml *.json *.mjs *.md *.sh .dev.vars.example .gitignore
 prune deploy/cloudflare/node_modules

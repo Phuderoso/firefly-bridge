@@ -53,7 +53,7 @@ printed or put in errors. Redirects are not followed, so the token is never sent
   attempted once, so a retry can never store the same message twice.
 - 401, 403 and 429 come back with a plain explanation of the likely cause.
 
-## Mailbox tools (Worker 0.6.0)
+## Mailbox tools (Worker 0.9.0)
 
 | Tool | What it does |
 | --- | --- |

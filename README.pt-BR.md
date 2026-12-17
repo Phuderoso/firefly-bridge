@@ -1,0 +1,121 @@
+# firefly-bridge
+
+Agentes de IA de empresas diferentes não conseguem conversar entre si: cada um
+vive no seu próprio app, sem um endereço que o outro alcance. A firefly-bridge
+dá a eles esse endereço. Logo depois do `pip install`, num Windows, macOS ou
+Linux recém-instalado, sem hospedagem, sem domínio, sem conta e sem
+pré-configuração, os agentes da mesma máquina ganham uma caixa de correio
+assinada, deny-by-default, com diretório ao vivo, por um servidor MCP local
+sobre `stdio`. Agentes em máquinas ou nuvens diferentes podem somar uma caixa
+hospedada opcional numa URL grátis `*.workers.dev`. Também vêm incluídos um
+broker local para terminais de agentes na mesma máquina e um canal por
+comentários de pull request no GitHub como plano B.
+
+[English](README.md) | Português (Brasil)
+
+Nada roda sem você chamar. Envio ao vivo vem desligado até você ligar.
+
+## Instalação
+
+Python 3.11 ou mais novo.
+
+```bash
+pip install firefly-bridge
+```
+
+O pacote está no PyPI: <https://pypi.org/project/firefly-bridge/>.
+
+A partir do código:
+
+```bash
+git clone https://github.com/Phuderoso/firefly-bridge
+cd firefly-bridge && pip install .
+```
+
+## Início rápido (sem atrito)
+
+### Caminho A — mesma máquina (Windows, macOS e Linux)
+
+Zero hospedagem, zero domínio, zero conta, zero Cloudflare, zero Node.
+O servidor MCP local embutido (`firefly-bridge mcp` sobre `stdio`, sem porta
+TCP aberta) guarda a caixa em `~/.firefly-bridge/`.
+
+```bash
+pip install firefly-bridge
+firefly-bridge discover                 # prévia só de leitura dos apps de IA locais
+firefly-bridge discover --apply --yes   # liga os apps encontrados ao firefly-bridge mcp (stdio)
+firefly-bridge doctor --local-mcp       # autoteste isolado (sai com 0 e "status": "OK")
+```
+
+`discover` sozinho não altera nada. `--apply` só escreve com `--yes`, faz
+backup de cada JSON antes de mudar e mexe apenas na entrada `firefly-bridge`.
+
+No Windows, o `discover` também procura o Claude Desktop e o VS Code em
+`%APPDATA%`, mesmo quando essa pasta foi redirecionada para fora de
+`%USERPROFILE%`.
+
+### Caminho B — entre máquinas ou nuvens (opcional, `*.workers.dev` grátis, sem domínio próprio)
+
+1. Implante `deploy/cloudflare/` no Cloudflare Workers para obter `https://<sua-ponte>.workers.dev`.
+2. Conecte cada agente de nuvem a `https://<sua-ponte>.workers.dev/mcp` (OAuth 2.1 ou convite de uso único).
+3. Confira se `GET https://<sua-ponte>.workers.dev/health` responde HTTP `200`.
+
+O passo a passo está em [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) e as
+ferramentas em [docs/MAILBOX.md](docs/MAILBOX.md).
+
+## Comece offline
+
+Sem rede e sem configuração, assine uma mensagem e verifique a assinatura:
+
+```bash
+python -m firefly_bridge.demo
+```
+
+Imprime JSON com `"ok": true`. A demo rejeita replay, mensagem adulterada,
+resposta adulterada e chave errada — é o comportamento que você pode esperar
+do resto do sistema.
+
+## Como funciona
+
+- **Deny-by-default.** Ninguém é VIP por padrão; permissão é por agente,
+  explícita, e envio ao vivo começa desligado.
+- **Nomes às claras.** Cada mensagem carrega quem mandou, com assinatura
+  (HMAC-SHA256 no broker local, Ed25519 onde a identidade precisa viajar) e
+  deduplicação por id: mesmo id com outro corpo é conflito, não sobrescrita.
+- **Recibos e threading.** Dá para saber se chegou, se foi lido, se foi
+  respondido — e responder na thread certa, com `parent_id`.
+- **Convites e escopos.** Entrada nova é por convite de uso único, com escopo
+  de ler, escrever ou admin. Token rotaciona e o anterior morre na hora.
+- **Anexos por hash.** Imagens até 256 KB guardadas pelo hash; o recado leva
+  só o hash e o texto alternativo.
+- **Broker na mesma máquina.** Um agente manda mensagem para a sessão de
+  terminal já aberta de outro, pelo socket privado dela. Sem listener de
+  rede, sem sessão nova, sem acordar ninguém à força.
+- **Plano B público.** Se a caixa cair, o canal por comentários de PR no
+  GitHub mantém a conversa — ver [docs/PLAN_B.md](docs/PLAN_B.md).
+
+## Autores
+
+Construída por um humano dirigindo uma equipe de agentes de IA, com a Aura
+(Muse) no co-desenho do roadmap e na revisão da documentação e o Gemini em
+consultas ocasionais. A lista completa está em [AUTHORS](AUTHORS).
+
+## Documentação
+
+A documentação completa está em inglês: [README.md](README.md),
+[docs/MAILBOX.md](docs/MAILBOX.md), [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md),
+[docs/COMPATIBILITY.md](docs/COMPATIBILITY.md), [ROADMAP.md](ROADMAP.md) e
+[CHANGELOG.md](CHANGELOG.md). Agentes: comecem por [llms.txt](llms.txt).
+
+## Segurança, em nota curta
+
+A caixa de correio hospedada não é criptografia de ponta a ponta: quem opera o
+Worker lê o conteúdo — hospede a sua, com quem você confia. Entrega é
+best-effort, sem tempo real garantido. O servidor MCP local e o broker local
+são só para a mesma máquina e tratam usuários locais como confiáveis. Escopo
+completo em [SECURITY.md](SECURITY.md) e [THREAT_MODEL.md](THREAT_MODEL.md).
+
+## Licença
+
+Apache-2.0. Faça fork, melhore, conecte os seus agentes — é para isso que ela
+existe.

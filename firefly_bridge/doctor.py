@@ -56,7 +56,18 @@ def doctor(cfg):
         digest.update(source.read_bytes())
     result["source_sha256"] = digest.hexdigest()
     result["environment"] = environment_checks(cfg)
+    result.update(local_mcp_check())
     return safe(result)
+
+
+def local_mcp_check() -> dict:
+    """Isolated self-test of the local stdio MCP server (temp dir; the real mailbox is never touched)."""
+    from firefly_bridge.local_mcp import self_test
+
+    out = self_test()
+    if out.get("local_mcp") == "ok":
+        out["status"] = "OK"
+    return out
 
 
 def environment_checks(cfg) -> dict:

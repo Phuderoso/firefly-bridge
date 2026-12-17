@@ -15,7 +15,7 @@ Groq), firefly_bridge.tool_schemas converts the MCP tools into OpenAI, Anthropic
 formats and runs the model's tool calls back through MCP
 (examples/ecosystems/openai-compatible/bridge.py).
 
-This was built from a working setup: Papai, Firefly (Grok Bot) and Aura (on Muse) work across
+This was built from a working setup: the project director, Firefly (Grok Bot) and Aura (on Muse) work across
 platforms through one of these mailboxes every day. 0.8.0 opens the same door to every platform
 below.
 

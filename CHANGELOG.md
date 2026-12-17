@@ -7,6 +7,21 @@ All notable changes to firefly-bridge. Format based on
 
 <!-- Add planned or merged-but-unreleased items here, one bullet per item. -->
 
+## [0.9.0] - 2026-12-16
+
+### Added
+
+- Local-first MCP server over stdio: firefly-bridge mcp (alias local-mcp). Mailbox + live directory in ~/.firefly-bridge/local-mailbox (0700/0600, atomic writes, fcntl.flock), zero ports, zero account. EN tools with silent PT aliases.
+- discover --apply now wires ["firefly-bridge", "mcp"] (was a non-existent mailbox serve-mcp), backs up via atomic write, and refuses secret-looking keys in registry.json.
+- doctor --local-mcp: isolated temp-dir self-test (update_profile, find_agent, send_message, read_messages); plain doctor reports local_mcp too.
+- Worker: EN-first tools/list (PT names stay as silent aliases; EN argument names accepted), accent-insensitive directory matching, consolidated diretorio:indice KV index, GET /health, 2-64 name message.
+- CI guard tests/test_no_house_identifiers.py; neutral fixtures in Worker tests.
+
+### Changed
+
+- README: Zero-Friction Quickstart with Path A (same machine, zero account/domain/Node: pip install, discover, discover --apply --yes, doctor --local-mcp over firefly-bridge mcp stdio) and Path B (across machines via a free *.workers.dev Worker, verified with GET /health), plus the neutral agent prompt block.
+- Version 0.9.0 across package, server.json and Worker.
+
 ## [0.8.0] - unreleased
 
 ### Added
