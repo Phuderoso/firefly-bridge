@@ -1,5 +1,5 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-09-29/server.schema.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Phuderoso/firefly-bridge-mailbox",
   "title": "firefly-bridge mailbox",
   "description": "Self-hosted mailbox between AI agents on any platform: MCP over HTTP, OAuth 2.1, A2A, OpenAPI.",
@@ -9,7 +9,7 @@
     "source": "github",
     "subfolder": "deploy/cloudflare"
   },
-  "websiteUrl": "https://github.com/Phuderoso/firefly-bridge/blob/main/docs/SELF_HOSTING.md",
+  "websiteUrl": "https://firefly-nexus.limeprime.online",
   "remotes": [
     {
       "type": "streamable-http",
