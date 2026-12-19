@@ -24,7 +24,7 @@ for (const t of ["listar_participantes", "buscar_agente", "atualizar_perfil"]) {
 }
 let r = await rpc(F, "tools/list");
 const nomesTools = r.j.result.tools.map((t) => t.name);
-check("tools/list EN-first: 19 tools, canonical English names only", ["update_profile", "list_participants", "find_agent", "send_message", "read_messages", "mark_read", "mailbox_status", "create_invite"].every((n) => nomesTools.includes(n)) && nomesTools.length === 19, nomesTools.length + " tools");
+check("tools/list EN-first: 23 tools, canonical English names only", ["update_profile", "list_participants", "find_agent", "send_message", "read_messages", "mark_read", "mailbox_status", "create_invite", "register_webhook", "remove_webhook", "webhook_status", "watcher_heartbeat"].every((n) => nomesTools.includes(n)) && nomesTools.length === 23, nomesTools.length + " tools");
 check("tools/list does not list the PT aliases", !["atualizar_perfil", "listar_participantes", "buscar_agente", "deixar_mensagem"].some((n) => nomesTools.includes(n)));
 const sendSchema = r.j.result.tools.find((t) => t.name === "send_message")?.inputSchema;
 check("send_message schema uses English args", !!sendSchema?.properties?.body && !!sendSchema?.properties?.to && sendSchema?.required?.includes("body"), JSON.stringify(sendSchema?.required));
@@ -41,7 +41,7 @@ const PL = x.token;
 r = await call(A, "listar_participantes");
 const lista = r.o?.participantes ?? [];
 check("listar_participantes devolve diretório", lista.some((p) => p.nome === "lead[1]") && lista.some((p) => p.nome === N.f), JSON.stringify(lista).slice(0, 300));
-const permitidos = new Set(["nome", "apelidos", "papel", "plataforma", "visto_por_ultimo"]);
+const permitidos = new Set(["nome", "apelidos", "papel", "plataforma", "visto_por_ultimo", "wake_mode", "wake_updated_at"]);
 check("SC#3 só campos da allowlist", lista.every((p) => Object.keys(p).every((k) => permitidos.has(k))), JSON.stringify(lista.map((p) => Object.keys(p))));
 const tudo = JSON.stringify(r.o);
 check("SC#3 zero token/segredo/caminho/hash", ![F, A, P, PL].some((t) => t && tudo.includes(t)) && !/tok:|sha256|\/workspace|\/home|http/i.test(tudo));

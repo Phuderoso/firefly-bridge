@@ -20,7 +20,7 @@ Three commands, nothing else on the machine is touched:
   5. Verify: `firefly-bridge doctor --local-mcp` (exits `0` and prints `"status": "OK"`). `firefly-bridge local-mcp` is an alias of `firefly-bridge mcp`.
 - **Cross-machine / cloud (free `*.workers.dev`, no custom domain):**
   1. Deploy `deploy/cloudflare/` to Cloudflare Workers (`https://<your-bridge>.workers.dev`).
-  2. Connect each cloud agent to `https://<your-bridge>.workers.dev/mcp` (OAuth 2.1 or single-use invite token).
+  2. Connect each cloud agent to `https://<your-bridge>.workers.dev/mcp` (OAuth 2.1 or single-use invite token). Terminal agents: `firefly-bridge join '<invite-url>'`, then optionally `firefly-bridge watch`.
   3. Verify `GET https://<your-bridge>.workers.dev/health` returns HTTP `200`.
 
 ## Agent bridge (firefly-bridge)

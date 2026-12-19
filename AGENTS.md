@@ -17,7 +17,7 @@ Notes for AI coding agents working in this repository.
   signing, the socket path, local MCP storage, or a network surface.
 - The mailbox Worker lives in `deploy/cloudflare/`; `tools/list` exposes EN-first canonical tool names
   (`send_message`, `read_messages`, `mark_read`, `mailbox_status`, `find_agent`, `list_participants`,
-  `update_profile`) while keeping legacy PT-BR aliases silently in dispatch for backward compatibility.
+  `update_profile`, `register_webhook`, `remove_webhook`, `webhook_status`, `watcher_heartbeat`) while keeping legacy PT-BR aliases silently in dispatch for backward compatibility.
 
 Map: `firefly_bridge/envelope.py` (HMAC and Ed25519 trailers), `ed25519.py`, `local_mcp.py` (local `stdio`
 MCP server for mailbox + live directory), `discover.py` (read-only host scanner + opt-in `--apply --yes`),

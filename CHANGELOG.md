@@ -7,6 +7,16 @@ All notable changes to firefly-bridge. Format based on
 
 <!-- Add planned or merged-but-unreleased items here, one bullet per item. -->
 
+## [0.10.0] - 2026-12-19
+
+### Added
+
+- Per-participant wake webhooks: `register_webhook` / `remove_webhook` / `webhook_status` (PT aliases `registrar_webhook` / `remover_webhook` / `estado_webhook`). HTTPS only; private, loopback, link-local and metadata addresses refused. Optional bearer secret stored and never returned. Push payload is metadata only (`event`, `to`, `ts`, plus legacy `evento` / `para`). Debounce, KV pending queue, retry/backoff and the existing cron drain apply per participant. Env `PUSH_FOR` + `WEBHOOK_URL` / `WEBHOOK_SECRET` and `GET /correio` stay compatible. Token-scoped `GET /wake` returns only a waiting boolean.
+- `firefly-bridge watch`: mailbox poller (default 60 s), on-disk dedupe, `--once`, `--inbox`, `--on-message` (no shell), `--install-launchd`, `--print-systemd`. Heartbeat tool `watcher_heartbeat` (`sinal_observador`).
+- `firefly-bridge join <invite-url-or-code>`: redeems `POST /resgatar`, writes a 0600 token (never printed), optional profile update, MCP snippets that reference the token file, connectivity check.
+- Live directory (`list_participants` / `find_agent`) exposes `wake_mode` (`push`, `watcher`, `passive`) and optional `wake_updated_at`. Never webhook URLs or secrets.
+- REST: `PUT/GET/DELETE /v1/webhook`, `GET /v1/participants`, `POST /v1/watcher`.
+
 ### Fixed
 
 - discover --apply: a config that is already a symlink at scan time is now listed under "skipped" (reason "symlink"), like a symlink that appears between the scan and the write. It was already never written; only the report was missing.
@@ -19,6 +29,7 @@ All notable changes to firefly-bridge. Format based on
 ### Changed
 
 - README.md, README.pt-BR.md and llms.txt: install instructions lead with pipx / uv tool (or a venv), because a bare pip install stops with "externally-managed-environment" on macOS (Homebrew) and Debian/Ubuntu.
+- Version 0.10.0 across package, server.json and Worker.
 
 ## [0.9.3] - 2026-12-17
 

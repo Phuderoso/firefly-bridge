@@ -43,7 +43,7 @@ const A2A_TASK_TTL = 24 * 3600;
 
 const enc = new TextEncoder();
 const NOSTORE = { "cache-control": "no-store", pragma: "no-cache" };
-const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "authorization, content-type, mcp-protocol-version", "access-control-max-age": "600" };
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, PUT, DELETE, OPTIONS", "access-control-allow-headers": "authorization, content-type, mcp-protocol-version", "access-control-max-age": "600" };
 const j = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...NOSTORE, ...CORS, ...extra } });
 
@@ -317,6 +317,13 @@ export function openapi(o: string, host: Host, env: EnvExt) {
       },
       "/v1/messages/{id}/ack": { post: { operationId: "markRead", "x-openai-isConsequential": false, summary: "Mark a message read", parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }], responses: resp("Marked") } },
       "/v1/state": { get: { operationId: "mailboxState", summary: "Mailbox state: unread count and light presence, no content", responses: resp("State") } },
+      "/v1/webhook": {
+        get: { operationId: "webhookStatus", summary: "Wake webhook status (no URL, no secret)", responses: resp("Webhook status") },
+        put: { operationId: "registerWebhook", "x-openai-isConsequential": true, summary: "Register or replace my wake webhook (https, SSRF-checked)", requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["url"], properties: { url: { type: "string" }, secret: { type: "string" } } } } } }, responses: resp("Registered") },
+        delete: { operationId: "removeWebhook", summary: "Remove my wake webhook", responses: resp("Removed") },
+      },
+      "/v1/participants": { get: { operationId: "listParticipants", summary: "Live directory with wake_mode (push, watcher, passive); never webhook URLs", responses: resp("Participants") } },
+      "/v1/watcher": { post: { operationId: "watcherHeartbeat", summary: "Mark that a local watcher is polling this mailbox", responses: resp("Heartbeat") } },
     },
     components: {
       securitySchemes: sec,
@@ -339,6 +346,14 @@ async function rest(req: Request, env: EnvExt, url: URL, host: Host): Promise<Re
   const p = url.pathname;
   const out = (r: ToolOut) => j({ ok: !r.erro, result: r.json ?? { text: r.texto } }, r.erro ? 400 : 200);
   if (p === "/v1/state" && req.method === "GET") return out(await host.chamaTool(ident, "estado_caixa", {}));
+  if (p === "/v1/webhook" && req.method === "GET") return out(await host.chamaTool(ident, "estado_webhook", {}));
+  if (p === "/v1/webhook" && req.method === "PUT") {
+    let b: any; try { b = JSON.parse((await req.text()).slice(0, 4000)); } catch { return j({ ok: false, error: "body must be JSON" }, 400); }
+    return out(await host.chamaTool(ident, "registrar_webhook", { url: b?.url, segredo: b?.secret ?? b?.segredo }));
+  }
+  if (p === "/v1/webhook" && req.method === "DELETE") return out(await host.chamaTool(ident, "remover_webhook", {}));
+  if (p === "/v1/participants" && req.method === "GET") return out(await host.chamaTool(ident, "listar_participantes", { desde: Number(url.searchParams.get("since") || 0) || 0 }));
+  if (p === "/v1/watcher" && req.method === "POST") return out(await host.chamaTool(ident, "sinal_observador", {}));
   if (p === "/v1/messages" && req.method === "GET") return out(await host.chamaTool(ident, "ler_mensagens", { incluir_lidas: url.searchParams.get("include_read") === "true" }));
   if (p === "/v1/messages" && req.method === "POST") {
     let b: any; try { b = JSON.parse((await req.text()).slice(0, 16000)); } catch { return j({ ok: false, error: "body must be JSON" }, 400); }

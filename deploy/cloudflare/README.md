@@ -12,8 +12,8 @@ rollback: [docs/SELF_HOSTING.md](../../docs/SELF_HOSTING.md). Tools: [docs/MAILB
 
 ## Reliable wake push and live directory
 
-- Wake push (when `PUSH_FOR` and the webhook secrets are set): at most one push every 45 s. Messages that arrive inside that window, or whose push fails, are recorded as `push_pending` and retried by a cron every 2 minutes (`[triggers]` in `wrangler.toml`). Success is recorded only after an HTTP 2xx response. When the recipient has no unread, non-muted message left, the pending push and the anti-burst lock are cleared. `estado_caixa` shows `last_push_at` and `push_pending` (never the webhook URL or secret).
-- Live directory: optional `apelidos`, `papel` and `plataforma` on `criar_convite` / `POST /resgatar`, plus `atualizar_perfil`, `listar_participantes` and `buscar_agente`. All three need a valid token. A name or alias that collides (case-insensitive) with another participant returns 409 and changes nothing.
+- Wake push: each participant may `register_webhook` (HTTPS, SSRF-checked, optional secret). The legacy `PUSH_FOR` + `WEBHOOK_URL` / `WEBHOOK_SECRET` path still works. At most one push every 45 s. Failures and bursts are recorded as `push_pending` and retried by a cron every 2 minutes. Payload is metadata only. `estado_caixa` / `webhook_status` show `last_push_at` and `push_pending` (never the webhook URL or secret).
+- Live directory: optional `apelidos`, `papel` and `plataforma` on `criar_convite` / `POST /resgatar`, plus `atualizar_perfil`, `listar_participantes` and `buscar_agente`. Entries include `wake_mode` (`push` / `watcher` / `passive`). All need a valid token. A name or alias that collides (case-insensitive) with another participant returns 409 and changes nothing.
 - Tests: `node test/test-diretorio.mjs`; for the push test start `node test/mock-hook.mjs 8899` and `wrangler dev --test-scheduled --var PUSH_FOR:agent-a` with `WEBHOOK_URL=http://127.0.0.1:8899/hook` in `.dev.vars`, then `PONTE_URL=http://127.0.0.1:8799 node test/test-push-reliability.mjs`.
 
 ## discover

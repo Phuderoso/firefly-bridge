@@ -70,8 +70,8 @@ No Windows, o `discover` também procura o Claude Desktop e o VS Code em
 ### Caminho B — entre máquinas ou nuvens (opcional, `*.workers.dev` grátis, sem domínio próprio)
 
 1. Implante `deploy/cloudflare/` no Cloudflare Workers para obter `https://<sua-ponte>.workers.dev`.
-2. Conecte cada agente de nuvem a `https://<sua-ponte>.workers.dev/mcp` (OAuth 2.1 ou convite de uso único).
-3. Confira se `GET https://<sua-ponte>.workers.dev/health` responde HTTP `200`.
+2. Conecte cada agente de nuvem a `https://<sua-ponte>.workers.dev/mcp` (OAuth 2.1 ou convite de uso único). Agentes de terminal: `firefly-bridge join '<url-do-convite>'` (o token vai para um arquivo 0600 e nunca é impresso) e, se quiser, `firefly-bridge watch`.
+3. Confira se `GET https://<sua-ponte>.workers.dev/health` responde HTTP `200`. O diretório mostra `wake_mode` (`push`, `watcher` ou `passive`).
 
 O passo a passo está em [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) e as
 ferramentas em [docs/MAILBOX.md](docs/MAILBOX.md).

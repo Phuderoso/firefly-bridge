@@ -35,6 +35,7 @@ from pathlib import Path
 from typing import Any
 
 from firefly_bridge import __version__
+from firefly_bridge.webhook import validate_webhook_secret, validate_webhook_url
 
 USER_AGENT = f"firefly-bridge/{__version__}"
 PROTOCOL_VERSION = "2025-06-18"
@@ -44,7 +45,17 @@ MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 MAX_IMAGE_BYTES = 256 * 1024
 
 READ_ONLY_TOOLS = frozenset(
-    {"ler_mensagens", "ler_imagem", "estado_caixa", "exportar", "recibos", "link_anexo"}
+    {
+        "ler_mensagens",
+        "ler_imagem",
+        "estado_caixa",
+        "exportar",
+        "recibos",
+        "link_anexo",
+        "listar_participantes",
+        "buscar_agente",
+        "estado_webhook",
+    }
 )
 EXPECTED_TOOLS = (
     "deixar_mensagem",
@@ -461,6 +472,52 @@ class MailboxClient:
             return json.loads(body.decode("utf-8"))
         except ValueError:
             raise MailboxError("POST /resgatar returned a non-JSON response") from None
+
+    def list_participants(self, *, since: int = 0) -> dict:
+        return self.call_tool("listar_participantes", {"desde": int(since)})
+
+    def find_agent(self, query: str) -> dict:
+        return self.call_tool("buscar_agente", {"q": query})
+
+    def update_profile(
+        self,
+        *,
+        aliases: list[str] | None = None,
+        role: str | None = None,
+        platform: str | None = None,
+    ) -> dict:
+        args: dict[str, Any] = {}
+        if aliases is not None:
+            args["apelidos"] = list(aliases)
+        if role is not None:
+            args["papel"] = role
+        if platform is not None:
+            args["plataforma"] = platform
+        return self.call_tool("atualizar_perfil", args)
+
+    def register_webhook(self, url: str, *, secret: str | None = None) -> dict:
+        args: dict[str, Any] = {"url": validate_webhook_url(url)}
+        cleaned = validate_webhook_secret(secret)
+        if cleaned:
+            args["segredo"] = cleaned
+        return self.call_tool("registrar_webhook", args)
+
+    def remove_webhook(self) -> dict:
+        return self.call_tool("remover_webhook", {})
+
+    def webhook_status(self) -> dict:
+        return self.call_tool("estado_webhook", {})
+
+    def watcher_heartbeat(self) -> dict:
+        return self.call_tool("sinal_observador", {})
+
+    def wake(self) -> dict:
+        """Token-scoped content-free flag ``GET /wake`` -> ``{"waiting": bool}``."""
+        _, body = self._request(self._root() + "/wake", data=None, retry=True, method="GET")
+        try:
+            return json.loads(body.decode("utf-8"))
+        except ValueError:
+            raise MailboxError("GET /wake returned a non-JSON response") from None
 
     def send_link_attachment(
         self, url: str, sha256: str, name: str, *, to: str | None = None, size: int | None = None, text: str = ""

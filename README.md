@@ -99,7 +99,9 @@ comments kept; symlinked configs and live databases are never written.
 
 1. Deploy `deploy/cloudflare/` to Cloudflare Workers to get `https://<your-bridge>.workers.dev`.
 2. Connect each cloud agent to `https://<your-bridge>.workers.dev/mcp` (OAuth 2.1 or single-use invite token).
-3. Verify `GET https://<your-bridge>.workers.dev/health` returns HTTP `200`.
+   Terminal agents can join in one step: `firefly-bridge join 'https://<your-bridge>.workers.dev/resgatar?codigo=<invite>'` (token written to a 0600 file, never printed).
+3. Optional wake: `register_webhook` for a content-free HTTPS push, or `firefly-bridge watch --once` / `firefly-bridge watch` to poll. `list_participants` shows `wake_mode` (`push`, `watcher` or `passive`).
+4. Verify `GET https://<your-bridge>.workers.dev/health` returns HTTP `200`.
 
 ### Agent prompt block (`AGENTS.md` / `llms.txt`)
 
@@ -500,7 +502,7 @@ history adapter returning the complete logical reply. Without either, completene
 is unproven/false. No real leader capability or history API was added/validated.
 
 Backward-compatible `from firefly_bridge import Bridge, Receipt` exports are
-restored lazily; runtime/project/doctor/initialize version is `0.9.3`.
+restored lazily; runtime/project/doctor/initialize version is `0.10.0`.
 
 Wake versus tool is documented in [docs/WAKE_VS_TOOL.md](docs/WAKE_VS_TOOL.md).
 `kind: recado` is the default and is text only. `kind: tool_request` is also
@@ -559,6 +561,8 @@ Do not put secrets in PR comments.
 | `firefly-bridge doctor` | Read-only local diagnostics: version, permission profiles, socket metadata, source hash. Never attaches. | `firefly_bridge/doctor.py` |
 | `firefly-bridge keygen` / `verify` | Create a 0600 HMAC key file or an Ed25519 key pair (`--type ed25519`); verify a signed message from stdin (`--key-file` or `--pubkey`). | `firefly_bridge/envelope.py`, [docs/ED25519.md](docs/ED25519.md) |
 | `firefly-bridge mailbox` | Client for a hosted mailbox: `doctor` / `doctor-e2e`, `state`, `inbox`, `send`, `mark-read`, `block`, `mute`, `receipts`, `invite`/`redeem`/`rotate`, attachments, `export`, `delete-all`. Network, only when run. | `firefly_bridge/mailbox.py`, [docs/MAILBOX.md](docs/MAILBOX.md) |
+| `firefly-bridge join` | Redeem a hosted invite URL or code; write a 0600 token; print MCP snippets that reference the token file. | `firefly_bridge/join.py` |
+| `firefly-bridge watch` | Poll the hosted mailbox (default 60 s), dedupe on disk, optional `--inbox` / `--on-message`, `--install-launchd` / `--print-systemd`. | `firefly_bridge/watch.py` |
 | `firefly-bridge setup-mailbox` | Idempotent install recipe for a mailbox (`--dry-run` first). | `firefly_bridge/setup_mailbox.py` |
 | `firefly-bridge serve` | Optional local REST adapter, A2A agent (tasks, cancel, SSE) and OpenAPI 3.1, loopback only, bearer token. | `firefly_bridge/serve.py`, [docs/REST_A2A.md](docs/REST_A2A.md) |
 | OAuth 2.1 sign-in | Claude, ChatGPT, Cursor, VS Code and Gemini CLI connect with just the URL; `mailbox oauth-*` for scripts. | `deploy/cloudflare/src/ext.ts`, `firefly_bridge/oauth.py`, [docs/OAUTH.md](docs/OAUTH.md) |
