@@ -26,9 +26,12 @@ From a terminal:
 
 Optional settings in `wrangler.toml` (`[vars]`): `TTL_DIAS_PADRAO` (1, 7 or 30), `COTA_MSG_DIA`
 (per-sender daily quota), `ADMINS` (comma-separated names allowed to create invites),
-`PUSH_FOR` with the secrets `WEBHOOK_URL` / `WEBHOOK_SECRET` (a content-free wake webhook for
-one participant, debounced to one every 10 minutes), and `MAILBOX_FLAG_FOR` (a public
-`GET /correio` that returns only `{"espera": true|false}`).
+`PUSH_FOR` with the secrets `WEBHOOK_URL` / `WEBHOOK_SECRET` (legacy content-free wake webhook for
+one participant; debounce is 45 s with cron retry), and `MAILBOX_FLAG_FOR` (a public
+`GET /correio` that returns only `{"espera": true|false}`). Any participant can also call
+`register_webhook` with an `https://` URL (optional bearer secret). The Worker refuses private,
+loopback, link-local and metadata targets. `GET /wake` needs that participant's bearer and
+returns only `{"waiting": true|false}`.
 
 ## Invites and scopes
 

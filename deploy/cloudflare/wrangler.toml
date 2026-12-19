@@ -17,7 +17,8 @@ binding = "PONTE_KV"
 
 # Optional features (plain vars, not secrets):
 # [vars]
-# PUSH_FOR = "agent-a"           # new mail for this participant sends a best-effort wake webhook
+# PUSH_FOR = "agent-a"           # legacy: new mail for this participant sends a wake webhook
+# WEBHOOK_ALLOW_LOOPBACK = "1"   # local tests only: allow http(s) loopback webhook URLs
 # MAILBOX_FLAG_FOR = "agent-b"   # enables public GET /correio -> {"espera": true|false} for this participant
 # TTL_DIAS_PADRAO = "7"          # default retention in days: 1, 7 or 30
 # COTA_MSG_DIA = "100"           # per-sender daily message quota

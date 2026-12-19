@@ -263,6 +263,27 @@ def main(argv: list[str] | None = None) -> int:
     )
     lm.add_argument("--dir", default=None, help="Mailbox directory (default ~/.firefly-bridge/local-mailbox or $FIREFLY_BRIDGE_LOCAL_DIR)")
     lm.add_argument("--agent", default=None, help="This host's agent name (default $FIREFLY_BRIDGE_AGENT or local-agent)")
+    jn = sub.add_parser("join", help="Redeem a hosted-mailbox invite and write a 0600 token (never printed)")
+    jn.add_argument("invite", help="Invite URL (?code= / ?codigo=) or a bare invite code (needs --url)")
+    jn.add_argument("--url", default=None, help="Mailbox URL when invite is a bare code (or FIREFLY_BRIDGE_MAILBOX_URL)")
+    jn.add_argument("--token-file", default=None, help="Where to write the token, mode 0600 (default ~/.config/firefly-bridge/mailbox.token)")
+    jn.add_argument("--alias", action="append", default=None, help="Directory alias (repeatable)")
+    jn.add_argument("--role", default=None, help="One-line public role")
+    jn.add_argument("--platform", default=None, help="Platform label, e.g. cursor, grok-tui")
+
+    wt = sub.add_parser("watch", help="Poll the hosted mailbox, dedupe, optional inbox file and hook (no LLM)")
+    wt.add_argument("--url", default=None, help="Default: FIREFLY_BRIDGE_MAILBOX_URL")
+    wt.add_argument("--token-file", default=None, help="0600 token file (default FIREFLY_BRIDGE_MAILBOX_TOKEN_FILE)")
+    wt.add_argument("--interval", type=float, default=60, help="Seconds between polls (default 60)")
+    wt.add_argument("--once", action="store_true", help="Single pass, then exit")
+    wt.add_argument("--inbox", default=None, help="Append new messages to this markdown or .jsonl file")
+    wt.add_argument("--on-message", default=None, help="Hook command (no shell); metadata in FIREFLY_BRIDGE_MESSAGE_* env vars")
+    wt.add_argument("--mark-read", action="store_true", help="Mark delivered messages as read")
+    wt.add_argument("--state-dir", default=None, help="Directory for seen-id state (mode 0700/0600)")
+    wt.add_argument("--install-launchd", action="store_true", help="Write a macOS LaunchAgent plist that references the token file")
+    wt.add_argument("--launchd-dir", default=None, help=argparse.SUPPRESS)
+    wt.add_argument("--print-systemd", action="store_true", help="Print a systemd user unit that references the token file")
+
     srv = sub.add_parser("serve", help="Optional local REST adapter + A2A card (loopback only)")
     srv.add_argument("--host", default="127.0.0.1")
     srv.add_argument("--port", type=int, default=8787)
@@ -408,6 +429,14 @@ def _run(args) -> int:
         from firefly_bridge.discover import cli as discover_cli
 
         return discover_cli(args)
+    if args.cmd == "join":
+        from firefly_bridge.join import cli as join_cli
+
+        return join_cli(args)
+    if args.cmd == "watch":
+        from firefly_bridge.watch import cli as watch_cli
+
+        return watch_cli(args)
     if args.cmd == "setup-mailbox":
         from firefly_bridge.setup_mailbox import setup_mailbox
 
@@ -1008,6 +1037,8 @@ _SUBCOMMANDS = frozenset(
         "local-mcp",
         "hello",
         "inbox",
+        "join",
+        "watch",
     }
 )
 

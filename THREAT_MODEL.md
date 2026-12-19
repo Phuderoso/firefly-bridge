@@ -242,7 +242,7 @@ Different DBs cannot be simultaneously active for a target, but a later DB switc
 does not transfer receipts, quotas or consumed IDs. Preserve the authoritative DB;
 fencing is not a global durable ledger or authorization to recover by replacement.
 
-## Network features (0.9.0)
+## Network features (0.10.0)
 
 - **Ed25519 (v=2 trailers).** Receivers hold only public keys, so a receiver cannot forge a
   sender. Anyone who can read the sender's private key file can sign as that sender; same-user
@@ -253,6 +253,13 @@ fencing is not a global durable ledger or authorization to recover by replacemen
 - **Mailbox Worker.** Identity comes from the token hash, never from a body field. Tokens can be
   revoked through a KV key without redeploying. Per-sender daily quotas for messages and images.
   The public `/correio` flag reveals only whether one participant has unread mail.
+  Per-participant wake webhooks accept only `https://` URLs and refuse private, loopback,
+  link-local and metadata addresses (SSRF). The optional bearer secret is stored in KV and
+  never returned in directory, status or logs. Push bodies carry only metadata
+  (`event`, `to`, `ts`). `GET /wake` is token-scoped and content-free. Directory
+  `wake_mode` never includes the webhook URL. `firefly-bridge join` writes the redeemed
+  token to a 0600 file and never prints it. `firefly-bridge watch` reads that file,
+  stores seen ids with mode 0600, and runs `--on-message` without a shell.
 - **Local REST/A2A adapter.** Refuses any non-loopback bind. Every route except `/healthz` and the
   agent card needs a bearer token from a 0600 file, compared in constant time. Request bodies are
   capped at 64 KiB and headers are not logged. Another local user who can reach the loopback port
