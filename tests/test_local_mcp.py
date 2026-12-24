@@ -12,9 +12,9 @@ import threading
 from pathlib import Path
 
 import pytest
+from firefly_bridge.local_mcp import LocalMCP
 
 from firefly_bridge import discover, local_mcp
-from firefly_bridge.local_mcp import LocalMCP
 
 
 def call(srv: LocalMCP, name: str, args: dict | None = None) -> tuple[dict, bool]:
@@ -40,14 +40,14 @@ def test_stdio_initialize_list_call_and_notifications(tmp_path):
     ]
     env = {**os.environ, "FIREFLY_BRIDGE_LOCAL_DIR": str(tmp_path / "mb"), "FIREFLY_BRIDGE_AGENT": "coordinator"}
     payload = "\n".join(json.dumps(m) for m in msgs) + "\nnot json\n"
-    p = subprocess.run([sys.executable, "-m", "firefly_bridge", "mcp"], input=payload,
+    p = subprocess.run([sys.executable, "-m", "firefly_nexus", "mcp"], input=payload,
                        capture_output=True, text=True, env=env, timeout=20)
     assert p.returncode == 0, p.stderr
     out = [json.loads(x) for x in p.stdout.splitlines() if x.strip()]
     by_id = {o.get("id"): o for o in out}
     assert len(out) == 6  # the notification gets no reply; the parse error does
     assert by_id[1]["result"]["protocolVersion"] == "2025-06-18"
-    assert by_id[1]["result"]["serverInfo"]["name"] == "firefly-bridge local"
+    assert by_id[1]["result"]["serverInfo"]["name"] == "nexus"
     assert by_id[2]["result"] == {}
     names = [t["name"] for t in by_id[3]["result"]["tools"]]
     assert names == ["find_agent", "list_participants", "update_profile", "send_message", "read_messages", "mark_read", "mailbox_status", "verify_envelope", "doctor"]
@@ -204,12 +204,12 @@ def test_discover_wires_firefly_bridge_mcp_with_atomic_backup(tmp_path, monkeypa
     cfg.parent.mkdir(parents=True)
     cfg.write_text(json.dumps({"mcpServers": {"other": {"command": "x"}}}))
     os.chmod(cfg, 0o640)
-    assert discover.DEFAULT_COMMAND == ["firefly-bridge", "mcp"]
+    assert discover.DEFAULT_COMMAND == ["firefly-nexus", "mcp"]
     calls: list[str] = []
     real = discover._atomic_write
     monkeypatch.setattr(discover, "_atomic_write", lambda p, t, m: (calls.append(Path(p).name), real(p, t, m))[1])
     res = discover.apply(home, yes=True)
-    entry = json.loads(cfg.read_text())["mcpServers"]["firefly-bridge"]
+    entry = json.loads(cfg.read_text())["mcpServers"]["nexus"]
     cmd = discover.resolve_command()
     assert Path(cmd[0]).is_absolute() and entry["command"] == cmd[0] and entry["args"] == cmd[1:]
     assert entry["env"] == {"FIREFLY_BRIDGE_AGENT": "cursor"}
@@ -295,13 +295,13 @@ def test_windows_simulation_without_fcntl_or_fchmod(tmp_path, monkeypatch):
         discover.apply(home, yes=False)
     res = discover.apply(home, yes=True)
     assert {c["host"] for c in res["changed"]} == {"cursor", "claude-desktop", "vscode", "gemini-cli"}
-    assert "firefly-bridge" in json.loads((home / ".cursor/mcp.json").read_text())["mcpServers"]
-    assert "firefly-bridge" in json.loads(
+    assert "nexus" in json.loads((home / ".cursor/mcp.json").read_text())["mcpServers"]
+    assert "nexus" in json.loads(
         (home / "AppData/Roaming/Claude/claude_desktop_config.json").read_text())["mcpServers"]
-    vs = json.loads((home / "AppData/Roaming/Code/User/mcp.json").read_text())["servers"]["firefly-bridge"]
+    vs = json.loads((home / "AppData/Roaming/Code/User/mcp.json").read_text())["servers"]["nexus"]
     cmd = discover.resolve_command()
     assert vs["type"] == "stdio" and vs["command"] == cmd[0] and vs["args"] == cmd[1:]
-    assert "firefly-bridge" in json.loads((home / ".gemini/settings.json").read_text())["mcpServers"]
+    assert "nexus" in json.loads((home / ".gemini/settings.json").read_text())["mcpServers"]
 
     # doctor --local-mcp self-test
     assert local_mcp.self_test() == {"local_mcp": "ok"}

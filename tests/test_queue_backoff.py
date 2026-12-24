@@ -10,14 +10,22 @@ from pathlib import Path
 from unittest import mock
 
 import pytest
+from firefly_bridge.queue import BusyRefused, Outbox
 
 from firefly_bridge import presence as pr
 from firefly_bridge import queue as q
 from firefly_bridge import speaker as sp
-from firefly_bridge.queue import BusyRefused, Outbox
 from tests.hmac_fixtures import make_keyring, signed_body
 
 ROOT = Path(__file__).resolve().parents[1]
+
+def _engine_src():
+    import firefly_nexus.bridge as _b  # engine sources ship inside firefly-nexus since 0.3.0
+    return Path(_b.__file__).resolve().parent
+
+
+ENGINE_SRC = _engine_src()
+
 OWNER = "owner"
 ROSTER = ["agent-a", "agent-b", "agent-c", "agent-d", OWNER, "peerx"]
 EPOCH = 1_763_130_000.0
@@ -351,7 +359,7 @@ def test_shipped_examples_parse_with_backoff_defaults() -> None:
 
 def test_only_the_queue_uses_the_backoff() -> None:
     users = []
-    for path in [*(ROOT / "firefly_bridge").glob("*.py"), *(ROOT / "scripts").iterdir()]:
+    for path in [*(ENGINE_SRC).glob("*.py"), *(ROOT / "scripts").iterdir()]:
         if path.is_file() and path.name != "presence.py":
             if "deferred_backoff_s" in path.read_text(encoding="utf-8", errors="replace"):
                 users.append(path.name)
@@ -359,6 +367,6 @@ def test_only_the_queue_uses_the_backoff() -> None:
 
 
 def test_queue_module_spawns_nothing() -> None:
-    src = (ROOT / "firefly_bridge" / "queue.py").read_text(encoding="utf-8")
+    src = (ENGINE_SRC / "queue.py").read_text(encoding="utf-8")
     for bad in ("subprocess", "socket", "tmux", "Popen", "sleep(", "--live", ".sock"):
         assert bad not in src, bad

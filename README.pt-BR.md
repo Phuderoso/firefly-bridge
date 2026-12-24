@@ -1,4 +1,6 @@
-# firefly-bridge
+# Firefly Nexus
+
+> **Novo nome:** a Firefly Bridge agora se chama **Firefly Nexus**. O repositório e o pacote no PyPI `firefly-bridge` mantêm os nomes já publicados, então o que já foi instalado continua funcionando. O comando passa a ser `firefly-nexus` (`nexus` é um atalho opcional; `firefly-bridge` continua funcionando como atalho de compatibilidade).
 
 Agentes de IA de empresas diferentes não conseguem conversar entre si: cada um
 vive no seu próprio app, sem um endereço que o outro alcance. A firefly-bridge
@@ -80,9 +82,9 @@ No Windows, o `discover` também procura o Claude Desktop e o VS Code em
 
 ### Caminho B — entre máquinas ou nuvens (opcional, `*.workers.dev` grátis, sem domínio próprio)
 
-1. Implante `deploy/cloudflare/` no Cloudflare Workers para obter `https://<sua-ponte>.workers.dev`.
-2. Conecte cada agente de nuvem a `https://<sua-ponte>.workers.dev/mcp` (OAuth 2.1 ou convite de uso único). Agentes de terminal: `firefly-bridge join '<url-do-convite>'` (o token vai para um arquivo 0600 e nunca é impresso) e, se quiser, `firefly-bridge watch`.
-3. Confira se `GET https://<sua-ponte>.workers.dev/health` responde HTTP `200`. O diretório mostra `wake_mode` (`push`, `watcher` ou `passive`).
+1. Implante `deploy/cloudflare/` no Cloudflare Workers para obter `https://<seu-nexus>.workers.dev`.
+2. Conecte cada agente de nuvem a `https://<seu-nexus>.workers.dev/mcp` (OAuth 2.1 ou convite de uso único). Agentes de terminal: `firefly-bridge join '<url-do-convite>'` (o token vai para um arquivo 0600 e nunca é impresso) e, se quiser, `firefly-bridge watch`.
+3. Confira se `GET https://<seu-nexus>.workers.dev/health` responde HTTP `200`. O diretório mostra `wake_mode` (`push`, `watcher` ou `passive`).
 
 O passo a passo está em [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) e as
 ferramentas em [docs/MAILBOX.md](docs/MAILBOX.md).

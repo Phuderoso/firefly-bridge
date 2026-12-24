@@ -1,4 +1,5 @@
-from firefly_bridge.cli import main
+"""``python -m firefly_bridge`` runs the compatibility command (same as ``firefly-bridge``)."""
 
-if __name__ == "__main__":
-    raise SystemExit(main())
+from firefly_bridge._compat import main
+
+raise SystemExit(main())

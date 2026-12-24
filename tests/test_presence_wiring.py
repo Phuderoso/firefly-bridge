@@ -19,6 +19,14 @@ from firefly_bridge import speaker as sp
 from tests.hmac_fixtures import keyring_config_lines, make_keyring, signed_body, signed_kwargs
 
 ROOT = Path(__file__).resolve().parents[1]
+
+def _engine_src():
+    import firefly_nexus.bridge as _b  # engine sources ship inside firefly-nexus since 0.3.0
+    return Path(_b.__file__).resolve().parent
+
+
+ENGINE_SRC = _engine_src()
+
 KNOCK = ROOT / "scripts" / "channel-knock"
 _loader = importlib.machinery.SourceFileLoader("channel_knock_presence", str(KNOCK))
 _spec = importlib.util.spec_from_loader("channel_knock_presence", _loader)
@@ -97,7 +105,7 @@ def test_stub_heartbeat_goes_stale_after_max_age(tmp_path: Path) -> None:
 
 
 def test_stub_has_no_loop_process_or_tui() -> None:
-    body = (ROOT / "firefly_bridge" / "presence_heartbeat.py").read_text(encoding="utf-8").split('"""', 2)[2]
+    body = (ENGINE_SRC / "presence_heartbeat.py").read_text(encoding="utf-8").split('"""', 2)[2]
     for bad in ("while ", "subprocess", "socket", "tmux", "launchctl", "sleep(", "Popen", "os.kill", "thread"):
         assert bad not in body, bad
 

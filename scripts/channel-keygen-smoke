@@ -29,8 +29,12 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
 KEYGEN = HERE / "channel-keygen"
 TG = HERE / "channel-gh"
-sys.path.insert(0, str(REPO))
-from firefly_bridge import speaker as sp  # noqa: E402
+sys.path.insert(0, str(REPO / "src"))
+sys.path.insert(1, str(REPO))
+try:
+    from firefly_nexus.bridge import speaker as sp  # noqa: E402
+except ImportError:
+    from firefly_bridge import speaker as sp  # noqa: E402
 
 FAKE_GH = r'''#!/usr/bin/env python3
 import json, os, sys

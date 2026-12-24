@@ -132,7 +132,7 @@ def test_apply_backs_up_preserves_secrets_and_registry_0600(home, guard_db, caps
     data = json.loads(cursor.read_text())
     assert data["mcpServers"]["other"]["env"]["API_KEY"] == SECRET
     assert data["mcpServers"]["other"]["headers"]["Authorization"] == "Bearer " + SECRET
-    assert "firefly-bridge" in data["mcpServers"]
+    assert "nexus" in data["mcpServers"]
     backups = list((home / ".cursor").glob("mcp.json.bak-*"))
     assert len(backups) == 1 and backups[0].read_text() == original
     assert SECRET not in out + err

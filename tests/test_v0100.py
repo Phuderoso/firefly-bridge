@@ -10,20 +10,20 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
-
-from firefly_bridge import __version__
 from firefly_bridge.cli import main
 from firefly_bridge.join import JoinError, join_bridge, parse_invite
 from firefly_bridge.mailbox import MailboxClient
 from firefly_bridge.watch import load_seen, poll_once, run_hook, save_seen, systemd_unit, watch_loop
 from firefly_bridge.webhook import WebhookUrlError, validate_webhook_url
 
+from firefly_bridge import __version__
+
 TOKEN = "T" * 43
 INVITE = "C" * 43
 
 
 def test_version_0100():
-    assert __version__ == "0.11.0"
+    assert __version__ == "0.3.0"
 
 
 @pytest.mark.parametrize(
@@ -133,7 +133,7 @@ def fake():
                 return self._out(400, {"erro": "código inválido ou já usado"})
             method = body.get("method")
             if method == "initialize":
-                return self._out(200, {"jsonrpc": "2.0", "id": body["id"], "result": {"serverInfo": {"version": "0.11.0"}}})
+                return self._out(200, {"jsonrpc": "2.0", "id": body["id"], "result": {"serverInfo": {"version": "0.3.0"}}})
             if method == "tools/list":
                 return self._out(200, {"jsonrpc": "2.0", "id": body["id"], "result": {"tools": []}})
             res, err = f.tool(body["params"]["name"], body["params"].get("arguments") or {})

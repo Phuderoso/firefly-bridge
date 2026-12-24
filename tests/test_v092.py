@@ -146,25 +146,25 @@ def test_apply_writes_exact_shapes_and_backups(home):
     grok_text = (home / ".grok/config.toml").read_text()
     assert grok_text.startswith(GROK_TOML)  # existing bytes and comments untouched
     g = tomllib.loads(grok_text)
-    assert g["mcp_servers"]["firefly-bridge"] == {"command": EXE, "args": ["mcp"], "env": {"FIREFLY_BRIDGE_AGENT": "grok-tui"}}
+    assert g["mcp_servers"]["nexus"] == {"command": EXE, "args": ["mcp"], "env": {"FIREFLY_BRIDGE_AGENT": "grok-tui"}}
     assert g["mcp_servers"]["organism-memory"]["env"]["MEMORY_FILE_PATH"] == "/tmp/m.json"
     assert g["ui"]["theme"] == "dark" and g["privacy"]["telemetry"] is False
 
     codex_text = (home / ".codex/config.toml").read_text()
     assert codex_text.startswith(CODEX_TOML)
     c = tomllib.loads(codex_text)
-    assert c["mcp_servers"]["firefly-bridge"] == {"command": EXE, "args": ["mcp"], "env": {"FIREFLY_BRIDGE_AGENT": "codex"}}
+    assert c["mcp_servers"]["nexus"] == {"command": EXE, "args": ["mcp"], "env": {"FIREFLY_BRIDGE_AGENT": "codex"}}
     assert c["mcp_servers"]["docs"]["env"]["API_KEY"] == SECRET and c["profiles"]["fast"]["model"] == "gpt-5-mini"
 
     gm = json.loads((home / ".gemini/settings.json").read_text())
-    assert gm["mcpServers"]["firefly-bridge"] == {"command": EXE, "args": ["mcp"], "env": {"FIREFLY_BRIDGE_AGENT": "gemini-cli"}}
+    assert gm["mcpServers"]["nexus"] == {"command": EXE, "args": ["mcp"], "env": {"FIREFLY_BRIDGE_AGENT": "gemini-cli"}}
     assert gm["mcpServers"]["other"]["env"]["API_KEY"] == SECRET and gm["mcp"] == {"allowed": ["other"]}
 
     oc_text = (home / ".config/opencode/opencode.jsonc").read_text()
     assert "// default model" in oc_text and "// keep" in oc_text  # comments kept
     oc, jsonc = discover.load_config_text(oc_text)
     assert jsonc is True
-    assert oc["mcp"]["firefly-bridge"] == {"type": "local", "command": [EXE, "mcp"], "enabled": True,
+    assert oc["mcp"]["nexus"] == {"type": "local", "command": [EXE, "mcp"], "enabled": True,
                                            "environment": {"FIREFLY_BRIDGE_AGENT": "opencode"}}
     assert oc["provider"]["openrouter"]["options"]["apiKey"] == "{env:OPENROUTER_API_KEY}"
     assert (home / ".grok" / "worktrees.db").read_bytes().startswith(b"SQLite format 3")
@@ -190,7 +190,7 @@ def test_toml_text_appended_exactly_once(home):
     discover.apply(home, yes=True)
     discover.apply(home, yes=True)
     t = (home / ".codex/config.toml").read_text()
-    assert t.count("[mcp_servers.firefly-bridge]") == 1 and t.count("[mcp_servers.firefly-bridge.env]") == 1
+    assert t.count("[mcp_servers.nexus]") == 1 and t.count("[mcp_servers.nexus.env]") == 1
 
 
 def test_toml_without_trailing_newline_and_empty_file(tmp_path, monkeypatch):
@@ -202,7 +202,7 @@ def test_toml_without_trailing_newline_and_empty_file(tmp_path, monkeypatch):
     (h / ".grok/config.toml").write_text("")
     discover.apply(h, yes=True)
     assert tomllib.loads((h / ".codex/config.toml").read_text())["model"] == "x"
-    assert tomllib.loads((h / ".grok/config.toml").read_text())["mcp_servers"]["firefly-bridge"]["command"] == EXE
+    assert tomllib.loads((h / ".grok/config.toml").read_text())["mcp_servers"]["nexus"]["command"] == EXE
 
 
 def test_toml_crlf_kept(tmp_path, monkeypatch):
@@ -213,8 +213,8 @@ def test_toml_crlf_kept(tmp_path, monkeypatch):
     p.write_bytes(b'model = "x"\r\n[mcp_servers.a]\r\ncommand = "a"\r\n')
     discover.apply(h, yes=True)
     raw = p.read_bytes()
-    assert raw.startswith(b'model = "x"\r\n[mcp_servers.a]\r\ncommand = "a"\r\n') and b"\r\n[mcp_servers.firefly-bridge]\r\n" in raw
-    assert set(tomllib.loads(raw.decode())["mcp_servers"]) == {"a", "firefly-bridge"}
+    assert raw.startswith(b'model = "x"\r\n[mcp_servers.a]\r\ncommand = "a"\r\n') and b"\r\n[mcp_servers.nexus]\r\n" in raw
+    assert set(tomllib.loads(raw.decode())["mcp_servers"]) == {"a", "nexus"}
 
 
 def test_toml_path_with_quotes_and_backslashes(tmp_path, monkeypatch):
@@ -224,13 +224,13 @@ def test_toml_path_with_quotes_and_backslashes(tmp_path, monkeypatch):
     (h / ".codex").mkdir(parents=True)
     (h / ".codex/config.toml").write_text("")
     discover.apply(h, yes=True)
-    assert tomllib.loads((h / ".codex/config.toml").read_text())["mcp_servers"]["firefly-bridge"]["command"] == weird
+    assert tomllib.loads((h / ".codex/config.toml").read_text())["mcp_servers"]["nexus"]["command"] == weird
 
 
 def test_toml_mailbox_env(home):
     discover.apply(home, yes=True, mailbox_url="https://bridge.example.workers.dev")
     c = tomllib.loads((home / ".codex/config.toml").read_text())
-    assert c["mcp_servers"]["firefly-bridge"]["env"] == {"FIREFLY_BRIDGE_MAILBOX_URL": "https://bridge.example.workers.dev",
+    assert c["mcp_servers"]["nexus"]["env"] == {"FIREFLY_BRIDGE_MAILBOX_URL": "https://bridge.example.workers.dev",
                                                        "FIREFLY_BRIDGE_AGENT": "codex"}
 
 
@@ -349,7 +349,7 @@ def test_opencode_plain_json_and_existing_v1_servers(tmp_path, monkeypatch):
     assert r["servers"] == ["x"] and "schema" not in r
     discover.apply(h, yes=True)
     d = json.loads(p.read_text())
-    assert d["mcp"]["firefly-bridge"]["enabled"] is True and d["mcp"]["x"]["command"] == ["x"]
+    assert d["mcp"]["nexus"]["enabled"] is True and d["mcp"]["x"]["command"] == ["x"]
 
 
 def test_opencode_v2_layout_kept(tmp_path, monkeypatch):
@@ -362,7 +362,7 @@ def test_opencode_v2_layout_kept(tmp_path, monkeypatch):
     assert r["schema"] == "v2" and r["servers"] == ["y"]
     discover.apply(h, yes=True)
     d, _ = discover.load_config_text(p.read_text())
-    assert d["mcp"]["servers"]["firefly-bridge"] == {"type": "local", "command": [EXE, "mcp"],
+    assert d["mcp"]["servers"]["nexus"] == {"type": "local", "command": [EXE, "mcp"],
                                                      "environment": {"FIREFLY_BRIDGE_AGENT": "opencode"}}
     assert "firefly-bridge" not in d["mcp"] and "// v2" in p.read_text()
     assert rows_by_host(h)["opencode"]["has_firefly_bridge"] is True
@@ -434,7 +434,7 @@ def test_jsonc_insert_refuses_non_object_parent():
 
 def test_version_is_092():
     from firefly_bridge import __version__
-    assert __version__ == "0.11.0"
+    assert __version__ == "0.3.0"
 
 # FIR-150 review follow-up: symlinks already wired or not valid are reported as skipped too.
 
@@ -449,7 +449,7 @@ def _link(tmp_path, h, rel, text):
 
 
 def _wired(text):
-    return text.rstrip("\n") + '\n\n[mcp_servers.firefly-bridge]\ncommand = "firefly-bridge"\nargs = ["mcp"]\n'
+    return text.rstrip("\n") + '\n\n[mcp_servers.nexus]\ncommand = "firefly-bridge"\nargs = ["mcp"]\n'
 
 
 def test_symlinked_config_already_wired_is_reported_skipped(tmp_path, monkeypatch):

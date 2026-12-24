@@ -22,6 +22,14 @@ import pytest
 from firefly_bridge import speaker as sp
 
 ROOT = Path(__file__).resolve().parents[1]
+
+def _engine_src():
+    import firefly_nexus.bridge as _b  # engine sources ship inside firefly-nexus since 0.3.0
+    return Path(_b.__file__).resolve().parent
+
+
+ENGINE_SRC = _engine_src()
+
 SCRIPT = ROOT / "scripts" / "channel-gh"
 EXAMPLE = ROOT / "examples" / "config.example.toml"
 _loader = importlib.machinery.SourceFileLoader("channel_gh_hmac_t", str(SCRIPT))
@@ -186,7 +194,7 @@ def test_owner_comes_from_config_not_code(tmp_path: Path) -> None:
     # ...but the strict default (R3) closes it anyway: no verified signature, no wake
     d = sp.wake_gate(OWNER, own_aliases=PEERB, roster=["agent-c", OWNER], owners=sp.load_owner(cfg))
     assert (d.action, d.reason) == (sp.GATED_NON_VIP, "signature_required")
-    for rel in ("firefly_bridge/speaker.py", "scripts/channel-gh"):
+    for rel in (str(ENGINE_SRC / "speaker.py"), "scripts/channel-gh"):
         text = (ROOT / rel).read_text(encoding="utf-8")
         assert "VIP_SENDERS" not in text
 

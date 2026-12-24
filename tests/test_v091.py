@@ -11,10 +11,12 @@ import tomllib
 from pathlib import Path
 
 import pytest
+from firefly_bridge.local_mcp import LocalMCP
 
 from firefly_bridge import __version__, discover, local_mcp
-from firefly_bridge.cli import main
-from firefly_bridge.local_mcp import LocalMCP
+from firefly_bridge._compat import (
+    main,  # the `firefly-bridge` command (compatibility shortcut since 0.12.0)
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 EXISTING = ["find_agent", "list_participants", "update_profile", "send_message", "read_messages", "mark_read", "mailbox_status"]
@@ -35,18 +37,16 @@ def pair(tmp_path):
 
 
 def test_version_everywhere():
-    assert __version__ == "0.11.0"
+    assert __version__ == "0.3.0"
     proj = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
-    assert proj["version"] == "0.11.0"
-    assert json.loads((ROOT / "server.json").read_text())["version"] == "0.11.0"
+    assert proj["version"] == "0.12.0"
+    assert json.loads((ROOT / "server.json").read_text())["version"] == "0.12.0"
 
 
 @pytest.mark.parametrize("flag", ["--version", "-V"])
 def test_cli_version_flag(flag, capsys):
-    with pytest.raises(SystemExit) as e:
-        main([flag])
-    assert e.value.code == 0
-    assert capsys.readouterr().out.strip() == "firefly-bridge 0.11.0"
+    assert main([flag]) == 0
+    assert capsys.readouterr().out.strip() == "firefly-bridge 0.12.0"
 
 
 def test_cli_prog_is_hyphenated(capsys):
@@ -57,16 +57,16 @@ def test_cli_prog_is_hyphenated(capsys):
 
 def test_module_version_subprocess():
     out = subprocess.run([sys.executable, "-m", "firefly_bridge", "-V"], capture_output=True, text=True, cwd=ROOT)
-    assert out.returncode == 0 and out.stdout.strip() == "firefly-bridge 0.11.0"
+    assert out.returncode == 0 and out.stdout.strip() == "firefly-bridge 0.12.0"
 
 
 def test_nexus_entry_point_and_homepage():
     proj = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
-    assert proj["entry-points"]["firefly_nexus.services"] == {"bridge": "firefly_bridge.cli:main"}
+    assert proj["entry-points"]["firefly_nexus.services"] == {"bridge": "firefly_nexus.bridge.cli:main"}
     assert proj["urls"]["Homepage"] == "https://firefly-nexus.limeprime.online"
     readme = (ROOT / "README.md").read_text()
-    assert "https://firefly-nexus.limeprime.online" in readme and "pip install firefly-nexus" in readme
-    assert proj["dependencies"] == []
+    assert "https://firefly-nexus.limeprime.online" in readme and "pipx install firefly-nexus" in readme
+    assert proj["dependencies"] == ["firefly-nexus>=0.3.0"]
 
 
 def test_local_key_created_private(pair):
@@ -173,7 +173,7 @@ def test_doctor_tool(pair):
     d, alice, bob = pair
     _call(alice, "send_message", {"to": "bob", "body": "x"})
     res, doc = _call(bob, "doctor")
-    assert not res["isError"] and doc["ok"] is True and doc["version"] == "0.11.0"
+    assert not res["isError"] and doc["ok"] is True and doc["version"] == "0.3.0"
     assert doc["signing"]["alg"] == "hmac-sha256" and doc["messages"]["verified"] == 1 and doc["messages"]["failed"] == 0
     assert "verify_envelope" in doc["tools"] and "body" not in json.dumps(doc["messages"])
     if os.name == "posix":
@@ -203,7 +203,7 @@ def test_resolve_command_prefers_interpreter_sibling(tmp_path, monkeypatch):
 def test_resolve_command_fallback_module(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "executable", str(tmp_path / "python"))
     monkeypatch.setattr(discover.shutil, "which", lambda name: None)
-    assert discover.resolve_command() == [str(tmp_path / "python"), "-m", "firefly_bridge", "mcp"]
+    assert discover.resolve_command() == [str(tmp_path / "python"), "-m", "firefly_nexus", "mcp"]
 
 
 def test_apply_writes_absolute_path(tmp_path, monkeypatch):
@@ -213,7 +213,7 @@ def test_apply_writes_absolute_path(tmp_path, monkeypatch):
     cfg.write_text("{}")
     monkeypatch.setattr(discover, "resolve_command", lambda: ["/opt/venv/bin/firefly-bridge", "mcp"])
     discover.apply(home, yes=True)
-    entry = json.loads(cfg.read_text())["mcpServers"]["firefly-bridge"]
+    entry = json.loads(cfg.read_text())["mcpServers"]["nexus"]
     assert entry["command"] == "/opt/venv/bin/firefly-bridge" and entry["args"] == ["mcp"]
 
 
@@ -257,6 +257,6 @@ def test_zed_jsonc_discovered_and_applied(tmp_path, monkeypatch):
     assert text.startswith(ZED_JSONC.split("{", 1)[0])
     data, _ = discover.load_config_text(text)
     assert data["theme"] == "One Dark" and "other" in data["context_servers"]
-    assert data["context_servers"]["firefly-bridge"]["command"] == "/abs/firefly-bridge"
+    assert data["context_servers"]["nexus"]["command"] == "/abs/firefly-bridge"
     again = {r["host"]: r for r in discover.scan(home)}["zed"]
     assert again["has_firefly_bridge"] is True

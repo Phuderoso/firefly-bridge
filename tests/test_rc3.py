@@ -8,16 +8,24 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
-from test_rc2 import begin
-from test_rc2 import make_broker as make_broker
-from test_v030 import permission, ready
-
-from firefly_bridge import __version__
 from firefly_bridge.audit import local_time
 from firefly_bridge.broker_store import BrokerStore
 from firefly_bridge.config import BridgeConfig, ConfigError, load_config
 from firefly_bridge.doctor import doctor
 from firefly_bridge.permissions import PermissionPolicy
+from test_rc2 import begin
+from test_rc2 import make_broker as make_broker
+from test_v030 import permission, ready
+
+from firefly_bridge import __version__
+
+
+def _engine_src():
+    import firefly_nexus.bridge as _b  # engine sources ship inside firefly-nexus since 0.3.0
+    return Path(_b.__file__).resolve().parent
+
+
+ENGINE_SRC = _engine_src()
 
 TIMERS = [name for name in BridgeConfig.__dataclass_fields__ if name.endswith("_s")]
 
@@ -38,9 +46,9 @@ def test_all_timers_reject_nonfinite_direct_env_and_toml(field, value, tmp_path)
 def test_runtime_metadata_doctor_and_package_versions_agree(tmp_path):
     root = Path(__file__).parents[1]
     package_version = tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
-    assert __version__ == package_version == "0.11.0"
+    assert __version__ == "0.3.0" and package_version == "0.12.0"
     assert doctor(BridgeConfig(state_dir=str(tmp_path)))["version"] == __version__
-    source = (root / "firefly_bridge" / "daemon.py").read_text()
+    source = (ENGINE_SRC / "daemon.py").read_text()
     assert '"version": __version__' in source
 
 

@@ -22,6 +22,14 @@ from firefly_bridge import presence_heartbeat as hb
 from firefly_bridge import speaker as sp
 
 ROOT = Path(__file__).resolve().parents[1]
+
+def _engine_src():
+    import firefly_nexus.bridge as _b  # engine sources ship inside firefly-nexus since 0.3.0
+    return Path(_b.__file__).resolve().parent
+
+
+ENGINE_SRC = _engine_src()
+
 NOW = 1_763_130_000.0
 NAME = "peerb"
 
@@ -191,7 +199,7 @@ def test_cli_uses_injected_clock(tmp_path: Path) -> None:
 
 
 def test_writer_has_no_loop_process_or_tui() -> None:
-    body = (ROOT / "firefly_bridge" / "presence_heartbeat.py").read_text(encoding="utf-8").split('"""', 2)[2]
+    body = (ENGINE_SRC / "presence_heartbeat.py").read_text(encoding="utf-8").split('"""', 2)[2]
     for bad in ("while ", "subprocess", "socket", "tmux", "launchctl", "sleep(", "Popen", "os.kill", "thread"):
         assert bad not in body, bad
 

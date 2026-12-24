@@ -11,8 +11,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 import pytest
-
-from firefly_bridge import __version__
 from firefly_bridge.cli import main
 from firefly_bridge.mailbox import (
     EXPECTED_TOOLS,
@@ -21,9 +19,11 @@ from firefly_bridge.mailbox import (
     MailboxError,
 )
 
+from firefly_bridge import __version__
+
 
 def test_version_070():
-    assert __version__ == "0.11.0"
+    assert __version__ == "0.3.0"
 
 
 class Fake:

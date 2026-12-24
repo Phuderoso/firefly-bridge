@@ -29,6 +29,14 @@ from firefly_bridge.wake_envelope import (
 
 ROOT = Path(__file__).resolve().parents[1]
 
+def _engine_src():
+    import firefly_nexus.bridge as _b  # engine sources ship inside firefly-nexus since 0.3.0
+    return Path(_b.__file__).resolve().parent
+
+
+ENGINE_SRC = _engine_src()
+
+
 
 def _perm_request(*, option_reject="no", option_allow="yes", kind="execute", path=None):
     options = []
@@ -511,7 +519,7 @@ class DaemonWakeOriginDenyTests(unittest.TestCase):
 
 class DeploymentFileRegressionTests(unittest.TestCase):
     def test_no_allow_all_on_peerb_profile_in_source(self) -> None:
-        tel = (ROOT / "firefly_bridge" / "channel.py").read_text(encoding="utf-8")
+        tel = (ENGINE_SRC / "channel.py").read_text(encoding="utf-8")
         self.assertIn('permission_mode: str = "pending"', tel)
         self.assertNotIn('permission_mode: str = "allow_all_own_turns"', tel)
         # Deployment example is the only compiled trio of allow_all lines.

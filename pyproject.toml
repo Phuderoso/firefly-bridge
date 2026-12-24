@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "firefly-bridge"
-version = "0.11.0"
-description = "Signed (HMAC), deny-by-default IPC and wake bridge for AI agent terminals."
+version = "0.12.0"
+description = "Compatibility package for Firefly Nexus (formerly published as firefly-bridge). Installs firefly-nexus."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
@@ -16,7 +16,7 @@ authors = [
   {name = "Pip (Grok agent, security reviewer)"},
   {name = "Lume (Grok agent, analyst and reviewer)"},
 ]
-keywords = ["acp", "agent", "grok", "bridge"]
+keywords = ["acp", "agent", "grok", "nexus", "firefly-nexus"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
@@ -27,7 +27,7 @@ classifiers = [
   "Programming Language :: Python :: 3.13",
   "Topic :: System :: Networking",
 ]
-dependencies = []
+dependencies = ["firefly-nexus>=0.3.0"]
 
 [project.urls]
 Homepage = "https://firefly-nexus.limeprime.online"
@@ -36,24 +36,21 @@ Issues = "https://github.com/Phuderoso/firefly-bridge/issues"
 Changelog = "https://github.com/Phuderoso/firefly-bridge/blob/main/CHANGELOG.md"
 
 [project.entry-points."firefly_nexus.services"]
-bridge = "firefly_bridge.cli:main"
+bridge = "firefly_nexus.bridge.cli:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
 
 [project.scripts]
-firefly-bridge = "firefly_bridge.cli:main"
-channel = "firefly_bridge.cli:main_channel"
-channel-gh = "firefly_bridge.channel_scripts:channel_gh"
-channel-keygen = "firefly_bridge.channel_scripts:channel_keygen"
-channel-knock = "firefly_bridge.channel_scripts:channel_knock"
-channel-call = "firefly_bridge.channel_scripts:channel_call"
+firefly-bridge = "firefly_bridge._compat:main"
+channel = "firefly_bridge._compat:main_channel"
+channel-gh = "firefly_bridge._compat:channel_gh"
+channel-keygen = "firefly_bridge._compat:channel_keygen"
+channel-knock = "firefly_bridge._compat:channel_knock"
+channel-call = "firefly_bridge._compat:channel_call"
 
 [tool.setuptools.packages.find]
 include = ["firefly_bridge*"]
-
-[tool.setuptools.package-data]
-firefly_bridge = ["_channel_scripts/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

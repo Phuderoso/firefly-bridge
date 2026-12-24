@@ -7,11 +7,19 @@ import json
 from pathlib import Path
 
 import pytest
-
-from firefly_bridge import speaker as sp
 from firefly_bridge.wake_envelope import parse_wake_envelope
 
+from firefly_bridge import speaker as sp
+
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _engine_src():
+    import firefly_nexus.bridge as _b  # engine sources ship inside firefly-nexus since 0.3.0
+    return Path(_b.__file__).resolve().parent
+
+
+ENGINE_SRC = _engine_src()
 SCRIPT = ROOT / "scripts" / "channel-gh"
 EXAMPLE = ROOT / "examples" / "config.example.toml"
 _loader = importlib.machinery.SourceFileLoader("channel_gh_speaker_t", str(SCRIPT))
@@ -191,8 +199,12 @@ def test_example_config_carries_the_roster() -> None:
 
 
 def test_no_compiled_roster_in_sources() -> None:
-    for rel in ("firefly_bridge/speaker.py", "scripts/channel-call", "scripts/channel-gh"):
+    for rel in ("scripts/channel-call", "scripts/channel-gh"):
         text = (ROOT / rel).read_text(encoding="utf-8")
+        assert 'VIP="agent-a agent-b agent-c user"' not in text
+        assert "VIP_SENDERS" not in text
+    for rel in ("speaker.py",):
+        text = (ENGINE_SRC / rel).read_text(encoding="utf-8")
         assert 'VIP="agent-a agent-b agent-c user"' not in text
         assert "VIP_SENDERS" not in text
         assert "RELAY_BY = " in text or rel != "firefly_bridge/speaker.py"

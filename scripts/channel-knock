@@ -43,10 +43,21 @@ def intended_sequence(socket_path: str, session_id: str, text: str) -> str:
 def _presence_module():
     """Lazy: only --presence loads firefly_bridge.presence (installed, else this checkout)."""
     try:
+        from firefly_nexus.bridge import presence  # type: ignore[import-not-found]
+
+        return presence
+    except ImportError:
+        pass
+    try:
         from firefly_bridge import presence  # type: ignore[import-not-found]
     except ImportError:
-        sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-        from firefly_bridge import presence  # type: ignore[import-not-found]
+        root = Path(__file__).resolve().parent.parent
+        sys.path.insert(0, str(root / "src"))
+        sys.path.insert(1, str(root))
+        try:
+            from firefly_nexus.bridge import presence  # type: ignore[import-not-found]
+        except ImportError:
+            from firefly_bridge import presence  # type: ignore[import-not-found]
     return presence
 
 

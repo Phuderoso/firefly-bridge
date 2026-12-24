@@ -31,7 +31,7 @@ def test_only_writes_just_that_host(tmp_path):
     res = discover.apply(home, yes=True, command=[EXE, "mcp"], only="grok-tui")
     assert [c["host"] for c in res["changed"]] == ["grok-tui"]
     doc = tomllib.loads((home / ".grok" / "config.toml").read_text(encoding="utf-8"))
-    entry = doc["mcp_servers"]["firefly-bridge"]
+    entry = doc["mcp_servers"]["nexus"]
     assert entry["command"] == EXE and entry["env"]["FIREFLY_BRIDGE_AGENT"] == "grok-tui"
     assert (home / ".cursor" / "mcp.json").read_bytes() == cursor_before
     assert (home / ".gemini" / "settings.json").read_bytes() == gemini_before
@@ -44,7 +44,7 @@ def test_only_with_agent_name(tmp_path):
     home = _home(tmp_path)
     discover.apply(home, yes=True, command=[EXE, "mcp"], only="grok-tui", agent="Nova")
     doc = tomllib.loads((home / ".grok" / "config.toml").read_text(encoding="utf-8"))
-    assert doc["mcp_servers"]["firefly-bridge"]["env"]["FIREFLY_BRIDGE_AGENT"] == "Nova"
+    assert doc["mcp_servers"]["nexus"]["env"]["FIREFLY_BRIDGE_AGENT"] == "Nova"
 
 
 def test_as_needs_only_and_valid_name(tmp_path):
@@ -119,8 +119,8 @@ def test_cli_discover_only_apply(tmp_path, capsys):
     assert rc == 0
     out = capsys.readouterr().out
     assert '"only": "grok-tui"' in out and "hello --as" in out
-    assert "firefly-bridge" in (home / ".grok" / "config.toml").read_text()
-    assert "firefly-bridge" not in (home / ".cursor" / "mcp.json").read_text()
+    assert "nexus" in (home / ".grok" / "config.toml").read_text()
+    assert "nexus" not in (home / ".cursor" / "mcp.json").read_text()
 
 
 def test_hello_registers_lists_and_sends(tmp_path):

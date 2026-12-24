@@ -7,6 +7,31 @@ All notable changes to firefly-bridge. Format based on
 
 <!-- Add planned or merged-but-unreleased items here, one bullet per item. -->
 
+## [0.12.0] - Unreleased
+
+## Firefly Bridge is now Firefly Nexus
+
+The public name of this project is now **Firefly Nexus**. Nothing you installed breaks:
+
+- The GitHub repository stays `firefly-bridge`.
+- The `firefly-bridge` package stays on PyPI as a compatibility package that installs `firefly-nexus`.
+- The command line is `firefly-nexus` (`nexus` is an optional shortcut). The `firefly-bridge` command keeps working.
+- The `firefly-bridge` command warns about the change (one line on stderr).
+- The installer moved to [Firefly Nexus Connect](https://firefly-nexus-connect.apps.grok.bot). The old address, https://firefly-bridge-connect.apps.grok.bot, redirects there.
+
+Official page: https://firefly-nexus.limeprime.online
+
+### Changed
+
+- firefly-bridge 0.12.0 is a compatibility package: it depends on `firefly-nexus>=0.3.0`, which now ships the engine as `firefly_nexus.bridge`.
+- `import firefly_bridge` and `import firefly_bridge.<module>` keep working and resolve to the same module objects as `firefly_nexus.bridge`; importing `firefly_bridge` emits a `DeprecationWarning`.
+- `firefly-bridge` (and `python -m firefly_bridge`, `channel`, `channel-gh`, `channel-keygen`, `channel-knock`, `channel-call`) keep working. `firefly-bridge` prints one notice line on stderr and runs the engine with the same arguments and exit codes. `FIREFLY_BRIDGE_NO_NOTICE=1` silences the notice.
+- `firefly-bridge --version` prints `firefly-bridge 0.12.0`; `firefly_bridge.__version__` is the engine version, as before.
+- Data paths and settings are unchanged: `~/.firefly-bridge/`, `~/.config/firefly-bridge/`, `FIREFLY_BRIDGE_*`.
+- `discover --apply` writes the MCP connector entry as `nexus`, pointing at the absolute path of the `firefly-nexus` executable. A host config that already has a `firefly-bridge` entry is left as it is.
+- The local MCP server reports its name as `nexus`.
+- MCP Registry: same server name `io.github.Phuderoso/firefly-bridge-mailbox`, title `Firefly Nexus mailbox`.
+
 ## [0.11.0] - 2026-12-24
 
 ### Added

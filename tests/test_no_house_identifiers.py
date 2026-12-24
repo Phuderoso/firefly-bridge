@@ -14,7 +14,7 @@ from pathlib import Path
 
 # Strip legitimate public repo URLs / MCP Registry namespace before scanning a line.
 PUBLIC_REPO_URL_RX = re.compile(
-    r"(https?://firefly-nexus\.limeprime\.online[^\s)\"']*|"
+    r"(https?://firefly-?nexus\.limeprime\.online[^\s)\"']*|"
     r"https?://github\.com/[A-Za-z0-9_.-]+/firefly-(bridge|nexus)[^\s)\"']*|"
     r"io\.github\.[A-Za-z0-9_.-]+/firefly-bridge-mailbox)",
     re.IGNORECASE,

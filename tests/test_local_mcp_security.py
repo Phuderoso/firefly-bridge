@@ -23,7 +23,7 @@ def _rpc_session(home: Path, messages: list[dict], *, agent: str = "coordinator"
     env = {**os.environ, "HOME": str(home), "FIREFLY_BRIDGE_AGENT": agent}
     payload = "\n".join(json.dumps(m) for m in messages) + "\n"
     proc = subprocess.run(
-        [sys.executable, "-m", "firefly_bridge", "mcp"],
+        [sys.executable, "-m", "firefly_nexus", "mcp"],
         input=payload,
         text=True,
         capture_output=True,

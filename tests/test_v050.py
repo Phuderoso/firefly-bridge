@@ -64,7 +64,7 @@ def test_channel_script_paths_resolve_in_checkout():
 def test_readme_install_and_docs():
     readme = (ROOT / "README.md").read_text()
     assert "Once the package is published" not in readme
-    assert "pip install firefly-bridge" in readme
+    assert "pipx install firefly-nexus" in readme  # 0.12.0: new installs use firefly-nexus
     assert "img.shields.io/pypi/v/firefly-bridge" in readme
     assert "## Limits" in readme
     for doc in ("SECURITY.md", "CHANGELOG.md", "docs/PLAN_B.md"):

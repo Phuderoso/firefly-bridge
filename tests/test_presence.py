@@ -16,6 +16,14 @@ from firefly_bridge import speaker as sp
 from tests.hmac_fixtures import make_keyring, signed_kwargs
 
 ROOT = Path(__file__).resolve().parents[1]
+
+def _engine_src():
+    import firefly_nexus.bridge as _b  # engine sources ship inside firefly-nexus since 0.3.0
+    return Path(_b.__file__).resolve().parent
+
+
+ENGINE_SRC = _engine_src()
+
 OWNER = "owner"
 ROSTER = ["agent-a", "agent-b", "agent-c", "agent-d", OWNER, "peerx"]
 OWN = ["peerb"]
@@ -266,7 +274,7 @@ class StateFileAndConfig(unittest.TestCase):
 
 class DryRunOnly(unittest.TestCase):
     def test_module_never_spawns_or_connects(self):
-        src = (ROOT / "firefly_bridge" / "presence.py").read_text(encoding="utf-8")
+        src = (ENGINE_SRC / "presence.py").read_text(encoding="utf-8")
         for bad in ("subprocess", "socket", "tmux", "launchctl", "os.kill", "Popen", "--live", ".sock"):
             self.assertFalse(bad in src.split('"""', 2)[2], bad)
 

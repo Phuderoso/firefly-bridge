@@ -17,11 +17,16 @@ ROOT = Path(__file__).resolve().parents[1]
 EXAMPLE = ROOT / "examples" / "config.example.toml"
 
 
+def _engine_src():
+    import firefly_nexus.bridge as _b  # engine sources ship inside firefly-nexus since 0.3.0
+    return Path(_b.__file__).resolve().parent
+
+
 def _layout(tmp_path: Path) -> Path:
     (tmp_path / "scripts").mkdir()
     (tmp_path / "firefly_bridge").mkdir()
     shutil.copy2(ROOT / "scripts" / "channel-gh", tmp_path / "scripts" / "channel-gh")
-    shutil.copy2(ROOT / "firefly_bridge" / "speaker.py", tmp_path / "firefly_bridge" / "speaker.py")
+    shutil.copy2(_engine_src() / "speaker.py", tmp_path / "firefly_bridge" / "speaker.py")
     return tmp_path / "scripts" / "channel-gh"
 
 

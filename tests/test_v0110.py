@@ -9,19 +9,19 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
-
-from firefly_bridge import __version__
 from firefly_bridge.cli import main
 from firefly_bridge.contacts import export_contacts, snippet_text
 from firefly_bridge.directory import closest_handles, normalize_handle, resolve_recipient
 from firefly_bridge.hello import hello
 from firefly_bridge.local_mcp import LocalMCP
 
+from firefly_bridge import __version__
+
 TOKEN = "T" * 43
 
 
 def test_version_0110():
-    assert __version__ == "0.11.0"
+    assert __version__ == "0.3.0"
 
 
 def test_normalize_handle_rules():
@@ -239,7 +239,7 @@ def fake_hosted():
             body = json.loads(self.rfile.read(n) or b"{}")
             method = body.get("method")
             if method == "initialize":
-                return self._out(200, {"jsonrpc": "2.0", "id": body["id"], "result": {"serverInfo": {"version": "0.11.0"}}})
+                return self._out(200, {"jsonrpc": "2.0", "id": body["id"], "result": {"serverInfo": {"version": "0.3.0"}}})
             if method == "tools/list":
                 return self._out(200, {"jsonrpc": "2.0", "id": body["id"], "result": {"tools": []}})
             res, err = fake.tool(body["params"]["name"], body["params"].get("arguments") or {})
