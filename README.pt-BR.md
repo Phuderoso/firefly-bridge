@@ -13,7 +13,7 @@ comentários de pull request no GitHub como plano B.
 
 [English](README.md) | Português (Brasil)
 
-> **Instalador universal: [Firefly Bridge Connect](https://firefly-bridge-connect.apps.grok.bot).**
+> **Instalador universal: [Firefly Nexus Connect](https://firefly-nexus-connect.apps.grok.bot).**
 > O app de integração multi-sistema da firefly-bridge (Windows 7+, macOS 2011+, Linux 2011+).
 > Ele encontra os apps de IA do seu computador e os conecta à firefly-bridge depois de um backup
 > com data e hora (`--restore` desfaz), detecta o usuário ativo e cria `~/FIREFLY_BRIDGE.md`,
