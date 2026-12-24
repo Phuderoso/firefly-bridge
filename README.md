@@ -10,6 +10,15 @@ English | [Português (Brasil)](README.pt-BR.md)
 > or just this service with `pipx install firefly-bridge` (or `uv tool install firefly-bridge`). Official page:
 > https://firefly-nexus.limeprime.online
 
+> **Universal installer: [Firefly Bridge Connect](https://firefly-bridge-connect.apps.grok.bot).**
+> The cross-OS onboarding app for firefly-bridge (Windows 7+, macOS 2011+, Linux 2011+). It scans
+> the AI apps on your computer and wires them to firefly-bridge after a timestamped backup
+> (`--restore` undoes it), detects the active user and creates `~/FIREFLY_BRIDGE.md`, supports
+> `--autostart` / `--remove-autostart`, and gives cloud agents (Gemini, ChatGPT, Claude Web, Grok)
+> ready-made MCP cards. Current release: **firefly-bridge 0.11.0**, with the public
+> `firefly-bridge send`, `firefly-bridge who` and `firefly-bridge inbox` CLI and an alias-aware
+> contact directory.
+
 [![PyPI version](https://img.shields.io/pypi/v/firefly-bridge.svg)](https://pypi.org/project/firefly-bridge/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![CI](https://github.com/Phuderoso/firefly-bridge/actions/workflows/ci.yml/badge.svg)](https://github.com/Phuderoso/firefly-bridge/actions/workflows/ci.yml)
