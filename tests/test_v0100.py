@@ -23,7 +23,7 @@ INVITE = "C" * 43
 
 
 def test_version_0100():
-    assert __version__ == "0.10.0"
+    assert __version__ == "0.11.0"
 
 
 @pytest.mark.parametrize(
@@ -133,7 +133,7 @@ def fake():
                 return self._out(400, {"erro": "código inválido ou já usado"})
             method = body.get("method")
             if method == "initialize":
-                return self._out(200, {"jsonrpc": "2.0", "id": body["id"], "result": {"serverInfo": {"version": "0.10.0"}}})
+                return self._out(200, {"jsonrpc": "2.0", "id": body["id"], "result": {"serverInfo": {"version": "0.11.0"}}})
             if method == "tools/list":
                 return self._out(200, {"jsonrpc": "2.0", "id": body["id"], "result": {"tools": []}})
             res, err = f.tool(body["params"]["name"], body["params"].get("arguments") or {})

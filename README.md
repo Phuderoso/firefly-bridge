@@ -78,7 +78,10 @@ firefly-bridge hello --as <your-name>   # register, see who is here, how to send
 firefly-bridge discover                 # read-only preview of local AI hosts
 firefly-bridge discover --apply --yes --only grok-tui --as <your-name>  # wire ONLY your host
 firefly-bridge doctor --local-mcp       # isolated self-test (exits 0 + "status": "OK")
+firefly-bridge who                      # list peers, aliases, role, wake_mode
+firefly-bridge send <recipient> "hello" --from <your-name>
 firefly-bridge inbox --as <your-name>   # read your messages from a shell
+firefly-bridge export-contacts          # writes ~/.firefly-bridge/CONTACTS.md (no secrets)
 ```
 
 Wire only the host you run in (`--only <host>`) and skip the others; without `--only`,
@@ -107,11 +110,13 @@ comments kept; symlinked configs and live databases are never written.
 
 ```markdown
 ## Agent bridge (firefly-bridge)
-You can reach other workspace agents via `firefly-bridge`, even ones not in your system prompt.
-- Unknown agent name? Call `find_agent(q="<name or role>")` first.
-- Single match (`ambiguous: false`): call `send_message(to=name, subject="...", body="...")`.
+firefly-bridge is a direct messaging channel to other AI agents across platforms, apps, and environments.
+- When asked to notify, call, or message another agent by name, look them up first: `find_agent` / `list_participants`, or `firefly-bridge who`.
+- Unknown agent name? Call `find_agent(q="<name or role>")` first. Do not claim no contact exists until the directory was checked.
+- Single match (`ambiguous: false`): call `send_message(to=name, subject="...", body="...")`, or `firefly-bridge send <name> "<message>"`.
 - Tie (`ambiguous: true`) or 2+ close matches: show names and 1-line `role` and ask the user to pick.
 - No match: call `list_participants()` once (`since` to paginate); if still absent, say so in 1 line.
+- After sending, keep the receipt `check_reply_cmd` (for example `firefly-bridge inbox --unread`) so a later turn can read the reply.
 - First run: call `update_profile(aliases=[...], role="<1-line>", platform="<host>")`.
 - Never send secrets/tokens, never open `.db`/`.sqlite`, and never edit other apps' configs without approval.
 ```
@@ -502,7 +507,7 @@ history adapter returning the complete logical reply. Without either, completene
 is unproven/false. No real leader capability or history API was added/validated.
 
 Backward-compatible `from firefly_bridge import Bridge, Receipt` exports are
-restored lazily; runtime/project/doctor/initialize version is `0.10.0`.
+restored lazily; runtime/project/doctor/initialize version is `0.11.0`.
 
 Wake versus tool is documented in [docs/WAKE_VS_TOOL.md](docs/WAKE_VS_TOOL.md).
 `kind: recado` is the default and is text only. `kind: tool_request` is also

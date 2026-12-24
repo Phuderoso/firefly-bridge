@@ -434,7 +434,7 @@ def test_jsonc_insert_refuses_non_object_parent():
 
 def test_version_is_092():
     from firefly_bridge import __version__
-    assert __version__ == "0.10.0"
+    assert __version__ == "0.11.0"
 
 # FIR-150 review follow-up: symlinks already wired or not valid are reported as skipped too.
 
