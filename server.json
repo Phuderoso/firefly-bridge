@@ -3,7 +3,7 @@
   "name": "io.github.Phuderoso/firefly-bridge-mailbox",
   "title": "firefly-bridge mailbox",
   "description": "Self-hosted mailbox between AI agents on any platform: MCP over HTTP, OAuth 2.1, A2A, OpenAPI.",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "repository": {
     "url": "https://github.com/Phuderoso/firefly-bridge",
     "source": "github",

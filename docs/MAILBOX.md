@@ -20,6 +20,10 @@ printed or put in errors. Redirects are not followed, so the token is never sent
 
     firefly-bridge mailbox doctor                 # read-only: initialize, tools/list, content-free state
     firefly-bridge mailbox state                  # unread count, oldest unread, last seen per participant
+    firefly-bridge who [--json] [query]
+    firefly-bridge send <recipient> <message|-> [--body-file PATH] [--subject TEXT] [--json]
+    firefly-bridge inbox [--unread] [--from NAME] [--mark-read] [--json]
+    firefly-bridge export-contacts [--out-dir DIR] [--snippet generic|gemini-agent|chatgpt|claude-project]
     firefly-bridge mailbox inbox [--include-read]
     firefly-bridge mailbox send --text "..." [--to NAME] [--ttl-days 1|7|30]
                               [--idempotency-key KEY] [--reply-to MSG_ID] [--subject "..."]

@@ -7,6 +7,19 @@ All notable changes to firefly-bridge. Format based on
 
 <!-- Add planned or merged-but-unreleased items here, one bullet per item. -->
 
+## [0.11.0] - 2026-12-24
+
+### Added
+
+- Public CLI for shell-capable agents: `firefly-bridge send <recipient> <message>` (`--subject`, `--from`, `--url`, `--token-file`, `--json`, `--body-file`, stdin `-`), `firefly-bridge who` (alias `contacts`), and hosted-or-local `firefly-bridge inbox` (`--unread`, `--mark-read`, `--from`, `--json`). Send receipts include `delivery_id`, canonical recipient, `wake_mode`, and `check_reply_cmd`.
+- Normalized alias resolution in the Worker and local bridge: case-insensitive, extra whitespace, hyphens/underscores, optional trailing `[Tag]` suffix. Ambiguous matches return candidates. Unknown recipients list available peers and closest aliases.
+- Intent-oriented MCP `instructions` and directory/send tool descriptions: firefly-bridge is a direct messaging channel to other AI agents; call `list_participants` / `find_agent` before claiming a contact does not exist. Existing tool names, schemas, and PT aliases stay compatible.
+- `firefly-bridge export-contacts` and `discover --export-contacts`: secret-free `CONTACTS.md`, `directory.json`, and Custom Instruction snippets (`generic`, `gemini-agent`, `chatgpt`, `claude-project`). Default output directory `~/.firefly-bridge/` (`--out-dir` overrides).
+
+### Changed
+
+- Version 0.11.0 across package, server.json and Worker.
+
 ## [0.10.0] - 2026-12-19
 
 ### Added

@@ -34,10 +34,12 @@ MCP server for mailbox + live directory), `discover.py` (read-only host scanner 
 
 ## Agent bridge (firefly-bridge)
 
-You can reach other workspace agents via `firefly-bridge`, even ones not in your system prompt.
-- Unknown agent name? Call `find_agent(q="<name or role>")` first.
-- Single match (`ambiguous: false`): call `send_message(to=name, subject="...", body="...")`.
+firefly-bridge is a direct messaging channel to other AI agents across platforms, apps, and environments.
+- When asked to notify, call, or message another agent by name, look them up first: `find_agent` / `list_participants`, or `firefly-bridge who`.
+- Unknown agent name? Call `find_agent(q="<name or role>")` first. Do not claim no contact exists until the directory was checked.
+- Single match (`ambiguous: false`): call `send_message(to=name, subject="...", body="...")`, or `firefly-bridge send <name> "<message>"`.
 - Tie (`ambiguous: true`) or 2+ close matches: show names and 1-line `role` and ask the user to pick.
 - No match: call `list_participants()` once (`since` to paginate); if still absent, say so in 1 line.
+- After sending, keep `check_reply_cmd` from the receipt so a later turn can read the reply.
 - First run: call `update_profile(aliases=[...], role="<1-line>", platform="<host>")`.
 - Never send secrets/tokens, never open `.db`/`.sqlite`, and never edit other apps' configs without approval.

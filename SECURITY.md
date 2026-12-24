@@ -13,7 +13,7 @@ contact, without details of the problem.
 Include the version or commit, the steps to reproduce, and the impact you see.
 Do not include real keys, tokens, session ids or private paths.
 
-Only the latest release (currently 0.10.0) is maintained.
+Only the latest release (currently 0.11.0) is maintained.
 
 ## What the HMAC signing does
 

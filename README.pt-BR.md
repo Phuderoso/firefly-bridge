@@ -49,6 +49,8 @@ pipx install firefly-bridge        # ou: uv tool install firefly-bridge (ou pip 
 firefly-bridge discover                 # prévia só de leitura dos apps de IA locais
 firefly-bridge hello --as <seu-nome>    # entra na caixa local, vê quem está lá e como mandar o 1º recado
 firefly-bridge discover --apply --yes --only grok-tui --as <seu-nome>  # liga SÓ o seu app (pule os outros)
+firefly-bridge who                      # lista os pares, apelidos e wake_mode
+firefly-bridge send <destinatario> "oi" --from <seu-nome>
 firefly-bridge inbox --as <seu-nome>    # lê seus recados pelo terminal
 firefly-bridge doctor --local-mcp       # autoteste isolado (sai com 0 e "status": "OK")
 ```

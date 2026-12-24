@@ -47,10 +47,16 @@ def main(argv: list[str] | None = None) -> int:
     mac.add_argument("--execute", action="store_true")
     mac.add_argument("--fixture", help="Evaluate an observation instead of running grok")
 
-    send = sub.add_parser("send", help="Dry-run / mock send (live always refuses)")
-    send.add_argument("--transport", choices=("mock", "live"), required=True)
-    send.add_argument("--session-id", required=True)
-    send.add_argument("--text", required=True)
+    send = sub.add_parser(
+        "send",
+        help="Message a registered peer: send <recipient> <message>. Legacy ACP dry-run still uses --transport/--session-id/--text.",
+    )
+    send.add_argument("recipient", nargs="?", default=None, help="Canonical name or alias of the recipient")
+    send.add_argument("message", nargs="?", default=None, help="Message text, or - to read stdin")
+    send.add_argument("--body-file", default=None, help="Read the message body from this file (multiline-safe)")
+    send.add_argument("--transport", choices=("mock", "live"), default=None, help="Legacy ACP path (mock or live)")
+    send.add_argument("--session-id", default=None)
+    send.add_argument("--text", default=None)
     send.add_argument("--message-id", default=None)
     send.add_argument("--ledger", default=None)
     send.add_argument("--script", default="ok")
@@ -62,6 +68,13 @@ def main(argv: list[str] | None = None) -> int:
         default="idle",
         help="Mock precondition only. Not an ACP status field.",
     )
+    send.add_argument("--subject", default=None, help="Optional short subject")
+    send.add_argument("--from", dest="sender", default=None, help="Local mailbox sender name (or FIREFLY_BRIDGE_AGENT)")
+    send.add_argument("--url", default=None, help="Hosted mailbox URL (or FIREFLY_BRIDGE_MAILBOX_URL)")
+    send.add_argument("--token-file", default=None, help="0600 token file (never printed)")
+    send.add_argument("--json", action="store_true", help="Print a JSON receipt")
+    send.add_argument("--local", action="store_true", help="Force the local mailbox even if a hosted bridge is configured")
+    send.add_argument("--dir", default=None, help="Local mailbox directory")
 
     prep = sub.add_parser("prepare", help="Write a prepared receipt without exchanging")
     prep.add_argument("--session-id", required=True)
@@ -238,6 +251,11 @@ def main(argv: list[str] | None = None) -> int:
     dsc.add_argument("--as", dest="agent_as", default=None, metavar="NAME",
                      help="With --only: the agent name this host uses in the local mailbox (default: the host name)")
     dsc.add_argument("--home", default=None, help=argparse.SUPPRESS)
+    dsc.add_argument("--export-contacts", action="store_true",
+                     help="Write secret-free CONTACTS.md and directory.json from the live directory")
+    dsc.add_argument("--out-dir", default=None, help="Directory for CONTACTS.md / directory.json (default ~/.firefly-bridge)")
+    dsc.add_argument("--snippet", default=None, choices=("generic", "gemini-agent", "chatgpt", "claude-project"),
+                     help="Also write this Custom Instruction snippet")
     hel = sub.add_parser(
         "hello",
         help="Arrival: register your name in the local mailbox, see who is there, optionally send a first message",
@@ -250,12 +268,35 @@ def main(argv: list[str] | None = None) -> int:
     hel.add_argument("--message", default=None, help="Text of the first message (with --to)")
     hel.add_argument("--dir", default=None, help="Mailbox directory (default ~/.firefly-bridge/local-mailbox)")
     hel.add_argument("--json", action="store_true", help="Print JSON")
-    inb = sub.add_parser("inbox", help="Read messages addressed to NAME in the local mailbox (no MCP host needed)")
-    inb.add_argument("--as", dest="agent_as", required=True, metavar="NAME")
+    inb = sub.add_parser("inbox", help="Read waiting messages (hosted mailbox, or local with --as NAME)")
+    inb.add_argument("--as", dest="agent_as", required=False, default=None, metavar="NAME",
+                     help="Local mailbox identity. Omit to read the configured hosted mailbox.")
     inb.add_argument("--all", action="store_true", help="Include messages already marked read")
+    inb.add_argument("--unread", action="store_true", help="Unread only (default)")
     inb.add_argument("--mark-read", action="store_true", help="Mark the shown unread messages as read")
     inb.add_argument("--dir", default=None)
     inb.add_argument("--json", action="store_true")
+    inb.add_argument("--url", default=None, help="Hosted mailbox URL")
+    inb.add_argument("--token-file", default=None, help="0600 token file (never printed)")
+    inb.add_argument("--local", action="store_true", help="Force the local mailbox")
+    inb.add_argument("--from", dest="from_peer", default=None, help="Only show messages from this peer (thread filter)")
+    who = sub.add_parser("who", aliases=["contacts"], help="List registered peers, aliases, role/platform, and wake_mode")
+    who.add_argument("query", nargs="?", default=None, help="Optional search filter")
+    who.add_argument("--json", action="store_true")
+    who.add_argument("--url", default=None)
+    who.add_argument("--token-file", default=None)
+    who.add_argument("--as", dest="agent_as", default=None, help="Local mailbox identity")
+    who.add_argument("--dir", default=None)
+    who.add_argument("--local", action="store_true")
+    exp = sub.add_parser("export-contacts", help="Write secret-free CONTACTS.md, directory.json, and instruction snippets")
+    exp.add_argument("--out-dir", default=None, help="Default ~/.firefly-bridge")
+    exp.add_argument("--snippet", default=None, choices=("generic", "gemini-agent", "chatgpt", "claude-project"))
+    exp.add_argument("--url", default=None)
+    exp.add_argument("--token-file", default=None)
+    exp.add_argument("--as", dest="agent_as", default=None)
+    exp.add_argument("--dir", default=None)
+    exp.add_argument("--local", action="store_true")
+    exp.add_argument("--json", action="store_true")
     lm = sub.add_parser(
         "mcp",
         aliases=["local-mcp"],
@@ -358,7 +399,20 @@ def _run(args) -> int:
         _emit({"wrote": paths, "live_send_allowed": False})
         return 0
     if args.cmd == "send":
-        return _send(args)
+        if getattr(args, "transport", None):
+            if not args.session_id or args.text is None:
+                _emit({"error": "legacy send needs --session-id and --text"})
+                return 2
+            return _send(args)
+        if not getattr(args, "recipient", None):
+            _emit({
+                "error": "recipient_required",
+                "hint": 'firefly-bridge send <recipient> <message>   or   firefly-bridge send <recipient> --body-file msg.txt   or   firefly-bridge send --transport mock --session-id sess-example-0001 --text "..."',
+            })
+            return 2
+        from firefly_bridge.public_cli import cli as public_cli
+
+        return public_cli(args)
     if args.cmd == "keygen":
         from firefly_bridge.envelope import generate_key_file
 
@@ -421,14 +475,47 @@ def _run(args) -> int:
         from firefly_bridge.local_mcp import cli as local_mcp_cli
 
         return local_mcp_cli(args)
-    if args.cmd in ("hello", "inbox"):
+    if args.cmd == "hello":
         from firefly_bridge.hello import cli as hello_cli
 
         return hello_cli(args)
+    if args.cmd == "inbox":
+        hosted_or_filter = bool(
+            getattr(args, "from_peer", None)
+            or getattr(args, "url", None)
+            or getattr(args, "token_file", None)
+            or getattr(args, "unread", False)
+        )
+        if getattr(args, "agent_as", None) and not hosted_or_filter:
+            from firefly_bridge.hello import cli as hello_cli
+
+            return hello_cli(args)
+        from firefly_bridge.public_cli import cli as public_cli
+
+        return public_cli(args)
+    if args.cmd in ("who", "contacts", "export-contacts"):
+        from firefly_bridge.public_cli import cli as public_cli
+
+        return public_cli(args)
     if args.cmd == "discover":
         from firefly_bridge.discover import cli as discover_cli
 
-        return discover_cli(args)
+        rc = discover_cli(args)
+        if rc == 0 and getattr(args, "export_contacts", False):
+            from firefly_bridge.public_cli import export_from_live
+
+            try:
+                exported = export_from_live(
+                    out_dir=getattr(args, "out_dir", None),
+                    snippet=getattr(args, "snippet", None),
+                    local=True,
+                    agent=getattr(args, "agent_as", None),
+                )
+            except Exception as exc:  # noqa: BLE001
+                print("discover: export-contacts failed: " + str(exc), file=sys.stderr)
+                return 2
+            print(json.dumps({"export_contacts": exported}, indent=2, ensure_ascii=False))
+        return rc
     if args.cmd == "join":
         from firefly_bridge.join import cli as join_cli
 
@@ -1039,6 +1126,9 @@ _SUBCOMMANDS = frozenset(
         "inbox",
         "join",
         "watch",
+        "who",
+        "contacts",
+        "export-contacts",
     }
 )
 

@@ -242,7 +242,7 @@ Different DBs cannot be simultaneously active for a target, but a later DB switc
 does not transfer receipts, quotas or consumed IDs. Preserve the authoritative DB;
 fencing is not a global durable ledger or authorization to recover by replacement.
 
-## Network features (0.10.0)
+## Network features (0.11.0)
 
 - **Ed25519 (v=2 trailers).** Receivers hold only public keys, so a receiver cannot forge a
   sender. Anyone who can read the sender's private key file can sign as that sender; same-user
@@ -260,6 +260,9 @@ fencing is not a global durable ledger or authorization to recover by replacemen
   `wake_mode` never includes the webhook URL. `firefly-bridge join` writes the redeemed
   token to a 0600 file and never prints it. `firefly-bridge watch` reads that file,
   stores seen ids with mode 0600, and runs `--on-message` without a shell.
+  Public CLI `send` / `who` / `inbox` read the same 0600 token file and never print it.
+  `export-contacts` writes `CONTACTS.md` and `directory.json` with public directory
+  fields only (no tokens, webhook URLs, or secrets). Default path: `~/.firefly-bridge/`.
 - **Local REST/A2A adapter.** Refuses any non-loopback bind. Every route except `/healthz` and the
   agent card needs a bearer token from a 0600 file, compared in constant time. Request bodies are
   capped at 64 KiB and headers are not logged. Another local user who can reach the loopback port
