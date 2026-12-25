@@ -45,4 +45,4 @@ def test_rc4_runtime_and_project_version():
     from firefly_bridge import __version__
 
     project = tomllib.loads((Path(__file__).parents[1] / "pyproject.toml").read_text())
-    assert __version__ == "0.3.0" and project["project"]["version"] == "0.12.0"
+    assert __version__ == "0.3.0" and project["project"]["version"] == "0.12.1"

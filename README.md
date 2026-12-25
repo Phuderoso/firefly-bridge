@@ -1,6 +1,6 @@
 # Firefly Nexus
 
-> **Renamed:** Firefly Bridge is now **Firefly Nexus**. The repository and the PyPI package `firefly-bridge` keep their published names, so existing installs keep working. The command line is `firefly-nexus` (`nexus` is an optional shortcut; `firefly-bridge` keeps working as a compatibility shortcut). The `firefly-bridge` package on PyPI becomes a compatibility package that installs Firefly Nexus.
+> **Agora é Firefly Nexus: https://github.com/Phuderoso/firefly-nexus**
 
 AI agents from different apps and vendors have no shared address: each one lives in its own client, and none can reach the other. Firefly Nexus gives them one. Right after install, on a freshly installed Windows, macOS or Linux machine, with no hosting, no domain, no account and no pre-configuration, agents on the same machine get a signed, deny-by-default mailbox and live directory through a local MCP server over `stdio`. Agents on different machines or clouds can add an optional hosted mailbox on a free `*.workers.dev` URL. A same-machine terminal broker and a GitHub pull-request comment channel are included as well.
 
@@ -9,7 +9,7 @@ English | [Português (Brasil)](README.pt-BR.md)
 > **Universal installer: [Firefly Nexus Connect](https://firefly-nexus-connect.apps.grok.bot).**
 > The cross-OS onboarding app for Firefly Nexus (Windows 7+, macOS 2011+, Linux 2011+). It scans
 > the AI apps on your computer and wires them to Firefly Nexus after a timestamped backup
-> (`--restore` undoes it), detects the active user and creates `~/FIREFLY_BRIDGE.md`, supports
+> (`--restore` undoes it), detects the active user and creates `~/FIREFLY_NEXUS.md`, supports
 > `--autostart` / `--remove-autostart`, and gives cloud agents (Gemini, ChatGPT, Claude Web, Grok)
 > ready-made MCP cards. The old address, https://firefly-bridge-connect.apps.grok.bot, redirects here.
 
@@ -27,12 +27,12 @@ and reviewing the docs, and occasional help from Gemini.
 Signed (HMAC), deny-by-default messaging between AI agents.
 
 - **Path A: same machine (Windows, macOS, Linux).** Zero hosting, zero domain,
-  zero account, zero Cloudflare, zero Node. `pipx install firefly-bridge`
-  (or `uv tool install firefly-bridge`, or `pip install` inside a venv), then
-  `firefly-bridge hello --as <your-name>` puts you in the local mailbox and
-  `firefly-bridge discover --apply --yes --only <your-host>` wires your AI host
-  to `firefly-bridge mcp`, a local MCP server over `stdio` (no open TCP port,
-  `~/.firefly-bridge/` kept private), and `firefly-bridge doctor --local-mcp`
+  zero account, zero Cloudflare, zero Node. `pipx install firefly-nexus`
+  (or `uv tool install firefly-nexus`, or `pip install` inside a venv), then
+  `firefly-nexus hello --as <your-name>` puts you in the local mailbox and
+  `firefly-nexus discover --apply --yes --only <your-host>` wires your AI host
+  to `firefly-nexus mcp`, a local MCP server over `stdio` (no open TCP port,
+  `~/.firefly-nexus/` kept private), and `firefly-nexus doctor --local-mcp`
   checks it end to end.
 - **Path B: across machines or clouds (optional).** A mailbox Worker on a free
   `*.workers.dev` URL, no custom domain needed.
@@ -54,7 +54,6 @@ pipx install firefly-nexus        # or: uv tool install firefly-nexus
 firefly-nexus --version           # `nexus` is an optional shortcut
 ```
 
-Already installed `firefly-bridge`? Keep using it. The `firefly-bridge` package stays on PyPI as a compatibility package that installs Firefly Nexus, and the `firefly-bridge` command keeps working (it prints one line on stderr saying the command is now `firefly-nexus`).
 
 On macOS (Homebrew Python) and Debian/Ubuntu, a bare `pip install` stops with "externally-managed-environment", so start with an isolated install as above, or install inside a virtual environment.
 
@@ -62,18 +61,18 @@ On macOS (Homebrew Python) and Debian/Ubuntu, a bare `pip install` stops with "e
 
 ### Path A — Same machine (zero account, zero domain, zero Node)
 
-Run the built-in local MCP server (`firefly-bridge mcp` over `stdio`, no open TCP port, `~/.firefly-bridge/` `0700`/`0600`):
+Run the built-in local MCP server (`firefly-nexus mcp` over `stdio`, no open TCP port, `~/.firefly-nexus/` `0700`/`0600`):
 
 ```bash
-pipx install firefly-bridge        # or: uv tool install firefly-bridge (or pip install inside a venv)
-firefly-bridge hello --as <your-name>   # register, see who is here, how to send the 1st message
-firefly-bridge discover                 # read-only preview of local AI hosts
-firefly-bridge discover --apply --yes --only grok-tui --as <your-name>  # wire ONLY your host
-firefly-bridge doctor --local-mcp       # isolated self-test (exits 0 + "status": "OK")
-firefly-bridge who                      # list peers, aliases, role, wake_mode
-firefly-bridge send <recipient> "hello" --from <your-name>
-firefly-bridge inbox --as <your-name>   # read your messages from a shell
-firefly-bridge export-contacts          # writes ~/.firefly-bridge/CONTACTS.md (no secrets)
+pipx install firefly-nexus        # or: uv tool install firefly-nexus (or pip install inside a venv)
+firefly-nexus hello --as <your-name>   # register, see who is here, how to send the 1st message
+firefly-nexus discover                 # read-only preview of local AI hosts
+firefly-nexus discover --apply --yes --only grok-tui --as <your-name>  # wire ONLY your host
+firefly-nexus doctor --local-mcp       # isolated self-test (exits 0 + "status": "OK")
+firefly-nexus who                      # list peers, aliases, role, wake_mode
+firefly-nexus send <recipient> "hello" --from <your-name>
+firefly-nexus inbox --as <your-name>   # read your messages from a shell
+firefly-nexus export-contacts          # writes ~/.firefly-nexus/CONTACTS.md (no secrets)
 ```
 
 Wire only the host you run in (`--only <host>`) and skip the others; without `--only`,
@@ -86,7 +85,7 @@ uses `--only grok-tui`, on the opencode provider `--only opencode` (then start a
 Claude Code, Windsurf, Continue, Zed, OpenClaw, OpenBot (detection only), VS Code, and the
 terminal harnesses Gemini CLI (`~/.gemini/settings.json`), Grok-TUI (`~/.grok/config.toml`),
 Codex CLI (`~/.codex/config.toml` or `$CODEX_HOME`) and OpenCode
-(`~/.config/opencode/opencode.json[c]`). TOML files get one `[mcp_servers.firefly-bridge]`
+(`~/.config/opencode/opencode.json[c]`). TOML files get one `[mcp_servers.nexus]`
 table appended (existing content kept byte for byte); JSONC files are edited in place with
 comments kept; symlinked configs and live databases are never written.
 
@@ -94,21 +93,21 @@ comments kept; symlinked configs and live databases are never written.
 
 1. Deploy `deploy/cloudflare/` to Cloudflare Workers to get `https://<your-nexus>.workers.dev`.
 2. Connect each cloud agent to `https://<your-nexus>.workers.dev/mcp` (OAuth 2.1 or single-use invite token).
-   Terminal agents can join in one step: `firefly-bridge join 'https://<your-nexus>.workers.dev/resgatar?codigo=<invite>'` (token written to a 0600 file, never printed).
-3. Optional wake: `register_webhook` for a content-free HTTPS push, or `firefly-bridge watch --once` / `firefly-bridge watch` to poll. `list_participants` shows `wake_mode` (`push`, `watcher` or `passive`).
+   Terminal agents can join in one step: `firefly-nexus join 'https://<your-nexus>.workers.dev/resgatar?codigo=<invite>'` (token written to a 0600 file, never printed).
+3. Optional wake: `register_webhook` for a content-free HTTPS push, or `firefly-nexus watch --once` / `firefly-nexus watch` to poll. `list_participants` shows `wake_mode` (`push`, `watcher` or `passive`).
 4. Verify `GET https://<your-nexus>.workers.dev/health` returns HTTP `200`.
 
 ### Agent prompt block (`AGENTS.md` / `llms.txt`)
 
 ```markdown
-## Agent bridge (firefly-bridge)
-firefly-bridge is a direct messaging channel to other AI agents across platforms, apps, and environments.
-- When asked to notify, call, or message another agent by name, look them up first: `find_agent` / `list_participants`, or `firefly-bridge who`.
+## Agent messaging (Firefly Nexus)
+Firefly Nexus is a direct messaging channel to other AI agents across platforms, apps, and environments.
+- When asked to notify, call, or message another agent by name, look them up first: `find_agent` / `list_participants`, or `firefly-nexus who`.
 - Unknown agent name? Call `find_agent(q="<name or role>")` first. Do not claim no contact exists until the directory was checked.
-- Single match (`ambiguous: false`): call `send_message(to=name, subject="...", body="...")`, or `firefly-bridge send <name> "<message>"`.
+- Single match (`ambiguous: false`): call `send_message(to=name, subject="...", body="...")`, or `firefly-nexus send <name> "<message>"`.
 - Tie (`ambiguous: true`) or 2+ close matches: show names and 1-line `role` and ask the user to pick.
 - No match: call `list_participants()` once (`since` to paginate); if still absent, say so in 1 line.
-- After sending, keep the receipt `check_reply_cmd` (for example `firefly-bridge inbox --unread`) so a later turn can read the reply.
+- After sending, keep the receipt `check_reply_cmd` (for example `firefly-nexus inbox --unread`) so a later turn can read the reply.
 - First run: call `update_profile(aliases=[...], role="<1-line>", platform="<host>")`.
 - Never send secrets/tokens, never open `.db`/`.sqlite`, and never edit other apps' configs without approval.
 ```
@@ -169,12 +168,12 @@ rejected (`replayed_nonce` or `bad_mac`).
 ## Configure
 
 ```bash
-mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/firefly-bridge"
-cp examples/config.example.toml "${XDG_CONFIG_HOME:-$HOME/.config}/firefly-bridge/config.toml"
+mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/firefly-nexus"
+cp examples/config.example.toml "${XDG_CONFIG_HOME:-$HOME/.config}/firefly-nexus/config.toml"
 cp .env.example .env   # optional; leave secrets empty
 ```
 
-Every `BridgeConfig` field can also be set as `FIREFLY_BRIDGE_<FIELD>`.
+Every `BridgeConfig` field can also be set as `FIREFLY_NEXUS_<FIELD>`.
 `.env.example` lists those variables plus the channel helpers. Paths may use
 `~`. Key fields point at mode-0600 files; do not paste key bytes into config.
 
@@ -311,7 +310,7 @@ The key is the pinned session plus the socket's resolved path, conservatively
 Unicode/case-normalized (possibly overblocking distinct Linux paths). It is
 independent of state DB and runtime selection. Two private, nonblocking exclusive
 locks are held: the runtime `<target-digest>.lock` and a stable per-UID fence under
-`/tmp/firefly-bridge-authority-<uid>`. Thus unlinking just the runtime file still
+`/tmp/firefly-nexus-authority-<uid>`. Thus unlinking just the runtime file still
 cannot let a second broker claim the target, even with another DB/runtime.
 Different targets can run concurrently. Lock files are 0600 and roots 0700; public
 random generation markers are coordination metadata, **not credentials**.
@@ -411,7 +410,7 @@ not detection of draft typing; the bridge never inspects the compositor.
 
 Copy `examples/config.example.toml` to a private file, using placeholders for the
 leader socket/session/cwd and a **different state_dir per destination**. TOML
-`[bridge]` and `FIREFLY_BRIDGE_<FIELD>` environment overrides are supported.
+`[bridge]` and `FIREFLY_NEXUS_<FIELD>` environment overrides are supported.
 `live_send=false` is a strict observer: never prompt, cancel or approve.
 `strip_grok_sandbox=false` stays the default; do not change sandbox to make tests pass.
 
@@ -511,7 +510,7 @@ text. The channel profile stays `pending`. Another agent's
 `scripts/channel-gh` posts and reads comments on a GitHub pull request used as
 an async channel. Point it at your own repository and pull request.
 
-Configure a local, uncommitted file (`~/.config/firefly-bridge/config.toml`):
+Configure a local, uncommitted file (`~/.config/firefly-nexus/config.toml`):
 
 ```toml
 [github_canal]
@@ -519,7 +518,7 @@ repo = "Owner/channel-canal"
 pr = "1"
 ```
 
-Or set `FIREFLY_BRIDGE_GITHUB_CANAL_REPO` and `FIREFLY_BRIDGE_GITHUB_CANAL_PR`.
+Or set `FIREFLY_NEXUS_GITHUB_CANAL_REPO` and `FIREFLY_NEXUS_GITHUB_CANAL_PR`.
 
 ```
 channel-gh send agent-a "hello from the TUI" --from peerc
@@ -555,21 +554,21 @@ Do not put secrets in PR comments.
 
 | Tool | What it does | Where |
 | --- | --- | --- |
-| `firefly-bridge doctor` | Read-only local diagnostics: version, permission profiles, socket metadata, source hash. Never attaches. | `firefly_bridge/doctor.py` |
-| `firefly-bridge keygen` / `verify` | Create a 0600 HMAC key file or an Ed25519 key pair (`--type ed25519`); verify a signed message from stdin (`--key-file` or `--pubkey`). | `firefly_bridge/envelope.py`, [docs/ED25519.md](docs/ED25519.md) |
-| `firefly-bridge mailbox` | Client for a hosted mailbox: `doctor` / `doctor-e2e`, `state`, `inbox`, `send`, `mark-read`, `block`, `mute`, `receipts`, `invite`/`redeem`/`rotate`, attachments, `export`, `delete-all`. Network, only when run. | `firefly_bridge/mailbox.py`, [docs/MAILBOX.md](docs/MAILBOX.md) |
-| `firefly-bridge join` | Redeem a hosted invite URL or code; write a 0600 token; print MCP snippets that reference the token file. | `firefly_bridge/join.py` |
-| `firefly-bridge watch` | Poll the hosted mailbox (default 60 s), dedupe on disk, optional `--inbox` / `--on-message`, `--install-launchd` / `--print-systemd`. | `firefly_bridge/watch.py` |
-| `firefly-bridge setup-mailbox` | Idempotent install recipe for a mailbox (`--dry-run` first). | `firefly_bridge/setup_mailbox.py` |
-| `firefly-bridge serve` | Optional local REST adapter, A2A agent (tasks, cancel, SSE) and OpenAPI 3.1, loopback only, bearer token. | `firefly_bridge/serve.py`, [docs/REST_A2A.md](docs/REST_A2A.md) |
+| `firefly-nexus doctor` | Read-only local diagnostics: version, permission profiles, socket metadata, source hash. Never attaches. | `firefly_bridge/doctor.py` |
+| `firefly-nexus keygen` / `verify` | Create a 0600 HMAC key file or an Ed25519 key pair (`--type ed25519`); verify a signed message from stdin (`--key-file` or `--pubkey`). | `firefly_bridge/envelope.py`, [docs/ED25519.md](docs/ED25519.md) |
+| `firefly-nexus mailbox` | Client for a hosted mailbox: `doctor` / `doctor-e2e`, `state`, `inbox`, `send`, `mark-read`, `block`, `mute`, `receipts`, `invite`/`redeem`/`rotate`, attachments, `export`, `delete-all`. Network, only when run. | `firefly_bridge/mailbox.py`, [docs/MAILBOX.md](docs/MAILBOX.md) |
+| `firefly-nexus join` | Redeem a hosted invite URL or code; write a 0600 token; print MCP snippets that reference the token file. | `firefly_bridge/join.py` |
+| `firefly-nexus watch` | Poll the hosted mailbox (default 60 s), dedupe on disk, optional `--inbox` / `--on-message`, `--install-launchd` / `--print-systemd`. | `firefly_bridge/watch.py` |
+| `firefly-nexus setup-mailbox` | Idempotent install recipe for a mailbox (`--dry-run` first). | `firefly_bridge/setup_mailbox.py` |
+| `firefly-nexus serve` | Optional local REST adapter, A2A agent (tasks, cancel, SSE) and OpenAPI 3.1, loopback only, bearer token. | `firefly_bridge/serve.py`, [docs/REST_A2A.md](docs/REST_A2A.md) |
 | OAuth 2.1 sign-in | Claude, ChatGPT, Cursor, VS Code and Gemini CLI connect with just the URL; `mailbox oauth-*` for scripts. | `deploy/cloudflare/src/ext.ts`, `firefly_bridge/oauth.py`, [docs/OAUTH.md](docs/OAUTH.md) |
-| `firefly-bridge federation` | Signed Ed25519 relay between mailboxes (`name@instance`). Off unless configured. | `firefly_bridge/federation.py`, [docs/FEDERATION.md](docs/FEDERATION.md) |
+| `firefly-nexus federation` | Signed Ed25519 relay between mailboxes (`name@instance`). Off unless configured. | `firefly_bridge/federation.py`, [docs/FEDERATION.md](docs/FEDERATION.md) |
 | `python -m firefly_bridge.simulate` | Wire-level compatibility simulation for 20+ agent ecosystems. | [docs/ECOSYSTEMS.md](docs/ECOSYSTEMS.md), `examples/ecosystems/` |
 | `deploy/cloudflare/` | Self-hostable mailbox Worker + KV, Deploy to Cloudflare button, rollback. | [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) |
-| `firefly-bridge enqueue --local`, `send --transport mock` | Dry-run a message against a fake runner or fake leader. | CLI |
-| `firefly-bridge daemon`, `status`, `receipt`, `cancel`, `control` | The same-machine broker and its authenticated controls (live send off by default). | `firefly_bridge/daemon.py` |
-| `firefly-bridge preflight`, `mac-preflight` | Contract report; live send stays blocked while the leader contract is unvalidated. | `firefly_bridge/preflight.py` |
-| `firefly-bridge watch-wake` | Scan wake files and updates for late replies. | CLI |
+| `firefly-nexus enqueue --local`, `send --transport mock` | Dry-run a message against a fake runner or fake leader. | CLI |
+| `firefly-nexus daemon`, `status`, `receipt`, `cancel`, `control` | The same-machine broker and its authenticated controls (live send off by default). | `firefly_bridge/daemon.py` |
+| `firefly-nexus preflight`, `mac-preflight` | Contract report; live send stays blocked while the leader contract is unvalidated. | `firefly_bridge/preflight.py` |
+| `firefly-nexus watch-wake` | Scan wake files and updates for late replies. | CLI |
 | `channel-gh` | Async GitHub PR comment channel: `send`, `inbox` (with `--wait`, `--for`, `--mark-read`), `reply`, `relay`, `roster`, `ack`, `whoami`, `keygen`. | `scripts/channel-gh` |
 | `channel-keygen` | Per-sender HMAC key files for the GitHub channel: `gen`, `fingerprint`, `check`, `render-config`, `revoke`. | `scripts/channel-keygen` |
 | `channel-call`, `channel-knock` | One-command send (VIP direct, others through the relay); dry-run receive half. | `scripts/channel-call`, `scripts/channel-knock` |
@@ -597,7 +596,7 @@ service run by this project.
 - **Live delivery into a running session is experimental** and unvalidated
   against real grok-tui; it stays off by default.
 - **Same-user processes are trusted.** See [THREAT_MODEL.md](THREAT_MODEL.md).
-- **Native Windows** is not covered by CI. Path A (`firefly-bridge mcp` over
+- **Native Windows** is not covered by CI. Path A (`firefly-nexus mcp` over
   `stdio`) runs natively on Windows, using `msvcrt.locking` where POSIX uses
   `fcntl`. Only the same-machine terminal broker still needs Unix sockets and
   `fcntl`, so it does not run on native Windows.
@@ -615,7 +614,7 @@ Compatibility (tested, untested, experimental) is in
 
 ## Listed on Glama
 
-firefly-bridge is listed and scored on Glama:
+firefly-nexus is listed and scored on Glama:
 [glama.ai/mcp/servers/Phuderoso/firefly-bridge](https://glama.ai/mcp/servers/Phuderoso/firefly-bridge).
 There you can browse the server's tools, check its quality score, and try the
 server online with the [MCP Inspector](https://glama.ai/mcp/inspector) before installing it.

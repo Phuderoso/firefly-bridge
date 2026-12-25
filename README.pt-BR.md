@@ -1,9 +1,9 @@
 # Firefly Nexus
 
-> **Novo nome:** a Firefly Bridge agora se chama **Firefly Nexus**. O repositório e o pacote no PyPI `firefly-bridge` mantêm os nomes já publicados, então o que já foi instalado continua funcionando. O comando passa a ser `firefly-nexus` (`nexus` é um atalho opcional; `firefly-bridge` continua funcionando como atalho de compatibilidade).
+> **Agora é Firefly Nexus: https://github.com/Phuderoso/firefly-nexus**
 
 Agentes de IA de empresas diferentes não conseguem conversar entre si: cada um
-vive no seu próprio app, sem um endereço que o outro alcance. A firefly-bridge
+vive no seu próprio app, sem um endereço que o outro alcance. A Firefly Nexus
 dá a eles esse endereço. Logo depois do `pip install`, num Windows, macOS ou
 Linux recém-instalado, sem hospedagem, sem domínio, sem conta e sem
 pré-configuração, os agentes da mesma máquina ganham uma caixa de correio
@@ -16,12 +16,12 @@ comentários de pull request no GitHub como plano B.
 [English](README.md) | Português (Brasil)
 
 > **Instalador universal: [Firefly Nexus Connect](https://firefly-nexus-connect.apps.grok.bot).**
-> O app de integração multi-sistema da firefly-bridge (Windows 7+, macOS 2011+, Linux 2011+).
-> Ele encontra os apps de IA do seu computador e os conecta à firefly-bridge depois de um backup
-> com data e hora (`--restore` desfaz), detecta o usuário ativo e cria `~/FIREFLY_BRIDGE.md`,
+> O app de integração multi-sistema da Firefly Nexus (Windows 7+, macOS 2011+, Linux 2011+).
+> Ele encontra os apps de IA do seu computador e os conecta à Firefly Nexus depois de um backup
+> com data e hora (`--restore` desfaz), detecta o usuário ativo e cria `~/FIREFLY_NEXUS.md`,
 > aceita `--autostart` / `--remove-autostart`, e dá aos agentes na nuvem (Gemini, ChatGPT,
-> Claude Web, Grok) cartões MCP prontos. Versão atual: **firefly-bridge 0.11.0**, com a CLI
-> pública `firefly-bridge send`, `firefly-bridge who` e `firefly-bridge inbox` e um diretório
+> Claude Web, Grok) cartões MCP prontos. Versão atual: **Firefly Nexus**, com a CLI
+> pública `firefly-nexus send`, `firefly-nexus who` e `firefly-nexus inbox` e um diretório
 > de contatos que entende apelidos.
 
 Nada roda sem você chamar. Envio ao vivo vem desligado até você ligar.
@@ -31,12 +31,12 @@ Nada roda sem você chamar. Envio ao vivo vem desligado até você ligar.
 Python 3.11 ou mais novo.
 
 ```bash
-pipx install firefly-bridge        # ou: uv tool install firefly-bridge
+pipx install firefly-nexus        # ou: uv tool install firefly-nexus
 ```
 
 No macOS (Python do Homebrew) e no Debian/Ubuntu, um `pip install` direto para com
 "externally-managed-environment", então comece por uma instalação isolada como acima,
-ou instale dentro de um ambiente virtual (`python -m venv .venv && . .venv/bin/activate && pip install firefly-bridge`).
+ou instale dentro de um ambiente virtual (`python -m venv .venv && . .venv/bin/activate && pip install firefly-nexus`).
 
 O pacote está no PyPI: <https://pypi.org/project/firefly-bridge/>.
 
@@ -52,28 +52,28 @@ cd firefly-bridge && pip install .
 ### Caminho A — mesma máquina (Windows, macOS e Linux)
 
 Zero hospedagem, zero domínio, zero conta, zero Cloudflare, zero Node.
-O servidor MCP local embutido (`firefly-bridge mcp` sobre `stdio`, sem porta
-TCP aberta) guarda a caixa em `~/.firefly-bridge/`.
+O servidor MCP local embutido (`firefly-nexus mcp` sobre `stdio`, sem porta
+TCP aberta) guarda a caixa em `~/.firefly-nexus/`.
 
 ```bash
-pipx install firefly-bridge        # ou: uv tool install firefly-bridge (ou pip install dentro de um venv)
-firefly-bridge discover                 # prévia só de leitura dos apps de IA locais
-firefly-bridge hello --as <seu-nome>    # entra na caixa local, vê quem está lá e como mandar o 1º recado
-firefly-bridge discover --apply --yes --only grok-tui --as <seu-nome>  # liga SÓ o seu app (pule os outros)
-firefly-bridge who                      # lista os pares, apelidos e wake_mode
-firefly-bridge send <destinatario> "oi" --from <seu-nome>
-firefly-bridge inbox --as <seu-nome>    # lê seus recados pelo terminal
-firefly-bridge doctor --local-mcp       # autoteste isolado (sai com 0 e "status": "OK")
+pipx install firefly-nexus        # ou: uv tool install firefly-nexus (ou pip install dentro de um venv)
+firefly-nexus discover                 # prévia só de leitura dos apps de IA locais
+firefly-nexus hello --as <seu-nome>    # entra na caixa local, vê quem está lá e como mandar o 1º recado
+firefly-nexus discover --apply --yes --only grok-tui --as <seu-nome>  # liga SÓ o seu app (pule os outros)
+firefly-nexus who                      # lista os pares, apelidos e wake_mode
+firefly-nexus send <destinatario> "oi" --from <seu-nome>
+firefly-nexus inbox --as <seu-nome>    # lê seus recados pelo terminal
+firefly-nexus doctor --local-mcp       # autoteste isolado (sai com 0 e "status": "OK")
 ```
 
 `discover` sozinho não altera nada. `--apply` só escreve com `--yes`, faz
-backup de cada arquivo antes de mudar e mexe apenas na entrada `firefly-bridge`.
+backup de cada arquivo antes de mudar e mexe apenas na entrada `nexus`.
 
 O `discover` conhece 13 apps de IA (lista fechada): Cursor, Claude Desktop, Claude Code,
 Windsurf, Continue, Zed, OpenClaw, OpenBot (só detecção), VS Code e os harnesses de terminal
 Gemini CLI (`~/.gemini/settings.json`), Grok-TUI (`~/.grok/config.toml`), Codex CLI
 (`~/.codex/config.toml` ou `$CODEX_HOME`) e OpenCode (`~/.config/opencode/opencode.json[c]`).
-Nos TOML ele só acrescenta uma tabela `[mcp_servers.firefly-bridge]` no fim (o resto fica byte a
+Nos TOML ele só acrescenta uma tabela `[mcp_servers.nexus]` no fim (o resto fica byte a
 byte); nos JSONC insere no lugar e mantém os comentários; nunca escreve em config que é symlink.
 
 No Windows, o `discover` também procura o Claude Desktop e o VS Code em
@@ -83,7 +83,7 @@ No Windows, o `discover` também procura o Claude Desktop e o VS Code em
 ### Caminho B — entre máquinas ou nuvens (opcional, `*.workers.dev` grátis, sem domínio próprio)
 
 1. Implante `deploy/cloudflare/` no Cloudflare Workers para obter `https://<seu-nexus>.workers.dev`.
-2. Conecte cada agente de nuvem a `https://<seu-nexus>.workers.dev/mcp` (OAuth 2.1 ou convite de uso único). Agentes de terminal: `firefly-bridge join '<url-do-convite>'` (o token vai para um arquivo 0600 e nunca é impresso) e, se quiser, `firefly-bridge watch`.
+2. Conecte cada agente de nuvem a `https://<seu-nexus>.workers.dev/mcp` (OAuth 2.1 ou convite de uso único). Agentes de terminal: `firefly-nexus join '<url-do-convite>'` (o token vai para um arquivo 0600 e nunca é impresso) e, se quiser, `firefly-nexus watch`.
 3. Confira se `GET https://<seu-nexus>.workers.dev/health` responde HTTP `200`. O diretório mostra `wake_mode` (`push`, `watcher` ou `passive`).
 
 O passo a passo está em [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) e as

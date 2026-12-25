@@ -1,6 +1,6 @@
 """Compatibility import path: ``firefly_bridge`` is now ``firefly_nexus.bridge``.
 
-firefly-bridge 0.12.0 is a compatibility package. It installs firefly-nexus (>= 0.3.0),
+firefly-bridge 0.12.1 is a compatibility package. It installs firefly-nexus (>= 0.3.0, < 0.3.1),
 which ships the engine, and makes every old import keep working::
 
     import firefly_bridge            # same objects as firefly_nexus.bridge
@@ -29,7 +29,7 @@ _LOCAL = {"__main__", "_compat"}
 try:
     __dist_version__ = version("firefly-bridge")
 except PackageNotFoundError:  # pragma: no cover - source checkout without install
-    __dist_version__ = "0.12.0"
+    __dist_version__ = "0.12.1"
 # Same runtime version as the engine (firefly_nexus.bridge.__version__), as in <= 0.11.
 __version__ = importlib.import_module(_TARGET).__version__
 

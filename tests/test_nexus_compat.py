@@ -1,4 +1,4 @@
-"""Compatibility tests for firefly-bridge 0.12.0 (now a compatibility package for Firefly Nexus).
+"""Compatibility tests for firefly-bridge 0.12.1 (now a compatibility package for Firefly Nexus).
 
 Covers old code that imports firefly_bridge, the old firefly-bridge command, and an old config.
 """
@@ -36,7 +36,7 @@ def test_old_import_resolves_to_engine_modules():
     assert old_env is new_env
     assert firefly_bridge.Bridge is engine.Bridge
     assert firefly_bridge.__version__ == engine.__version__
-    assert firefly_bridge.__dist_version__ == "0.12.0"
+    assert firefly_bridge.__dist_version__ == "0.12.1"
     from firefly_bridge.messages import Receipt  # noqa: F401
 
     from firefly_bridge import envelope  # noqa: F401
@@ -60,7 +60,7 @@ def test_patching_old_module_path_affects_engine():
 
 def test_python_dash_m_old_names():
     p = subprocess.run([sys.executable, "-m", "firefly_bridge", "-V"], capture_output=True, text=True, timeout=60)
-    assert p.returncode == 0 and p.stdout.strip() == "firefly-bridge 0.12.0"
+    assert p.returncode == 0 and p.stdout.strip() == "firefly-bridge 0.12.1"
     p = subprocess.run([sys.executable, "-m", "firefly_bridge.demo"], capture_output=True, text=True, timeout=60)
     assert p.returncode == 0, p.stderr
 
@@ -91,7 +91,7 @@ def test_old_cli_keeps_exit_codes_and_json_stdout(tmp_path):
 
 def test_old_cli_version():
     p = run("firefly-bridge", "--version")
-    assert p.returncode == 0 and p.stdout.strip() == "firefly-bridge 0.12.0"
+    assert p.returncode == 0 and p.stdout.strip() == "firefly-bridge 0.12.1"
 
 
 def test_channel_scripts_still_installed():

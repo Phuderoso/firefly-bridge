@@ -7,6 +7,12 @@ All notable changes to firefly-bridge. Format based on
 
 <!-- Add planned or merged-but-unreleased items here, one bullet per item. -->
 
+## [0.12.1] - Unreleased
+
+### Changed
+
+- The compatibility package now requires `firefly-nexus>=0.3.0,<0.3.1`. The 0.12.x commands keep reading `FIREFLY_BRIDGE_*` and the existing data folder, which firefly-nexus 0.3.1 no longer reads, so the engine stays on 0.3.0. To use the newer engine, install `firefly-nexus` directly.
+
 ## [0.12.0] - Unreleased
 
 ## Firefly Bridge is now Firefly Nexus

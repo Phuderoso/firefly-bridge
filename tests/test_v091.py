@@ -39,14 +39,14 @@ def pair(tmp_path):
 def test_version_everywhere():
     assert __version__ == "0.3.0"
     proj = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
-    assert proj["version"] == "0.12.0"
-    assert json.loads((ROOT / "server.json").read_text())["version"] == "0.12.0"
+    assert proj["version"] == "0.12.1"
+    assert json.loads((ROOT / "server.json").read_text())["version"] == "0.12.1"
 
 
 @pytest.mark.parametrize("flag", ["--version", "-V"])
 def test_cli_version_flag(flag, capsys):
     assert main([flag]) == 0
-    assert capsys.readouterr().out.strip() == "firefly-bridge 0.12.0"
+    assert capsys.readouterr().out.strip() == "firefly-bridge 0.12.1"
 
 
 def test_cli_prog_is_hyphenated(capsys):
@@ -57,7 +57,7 @@ def test_cli_prog_is_hyphenated(capsys):
 
 def test_module_version_subprocess():
     out = subprocess.run([sys.executable, "-m", "firefly_bridge", "-V"], capture_output=True, text=True, cwd=ROOT)
-    assert out.returncode == 0 and out.stdout.strip() == "firefly-bridge 0.12.0"
+    assert out.returncode == 0 and out.stdout.strip() == "firefly-bridge 0.12.1"
 
 
 def test_nexus_entry_point_and_homepage():
@@ -66,7 +66,7 @@ def test_nexus_entry_point_and_homepage():
     assert proj["urls"]["Homepage"] == "https://firefly-nexus.limeprime.online"
     readme = (ROOT / "README.md").read_text()
     assert "https://firefly-nexus.limeprime.online" in readme and "pipx install firefly-nexus" in readme
-    assert proj["dependencies"] == ["firefly-nexus>=0.3.0"]
+    assert proj["dependencies"] == ["firefly-nexus>=0.3.0,<0.3.1"]
 
 
 def test_local_key_created_private(pair):
