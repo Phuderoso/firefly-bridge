@@ -3,11 +3,9 @@
 from __future__ import annotations
 
 import json
-import os
-import shutil
+import re
 import subprocess
 import sys
-import venv
 import zipfile
 from pathlib import Path
 
@@ -74,6 +72,11 @@ def test_readme_install_and_docs():
 
 
 def test_wheel_ships_channel_scripts_and_commands(tmp_path):
+    """0.12.0: firefly-bridge is a compatibility package; the channel scripts ship in firefly-nexus.
+
+    The compat wheel only has to carry the firefly_bridge shim and keep the old command names
+    pointing at the shim, so existing installs keep working.
+    """
     dist = tmp_path / "dist"
     proc = subprocess.run(
         [sys.executable, "-m", "pip", "wheel", "--no-deps", "-q", "-w", str(dist), str(ROOT)],
@@ -84,53 +87,16 @@ def test_wheel_ships_channel_scripts_and_commands(tmp_path):
     if proc.returncode != 0:
         pytest.skip(f"wheel build unavailable offline: {proc.stderr[-300:]}")
     wheel = next(dist.glob("firefly_bridge-*.whl"))
-    names = zipfile.ZipFile(wheel).namelist()
-    for name in channel_scripts.SCRIPTS:
-        assert f"firefly_bridge/_channel_scripts/{name}" in names, name
-    assert "firefly_bridge/demo.py" in names
-
-    env_dir = tmp_path / "venv"
-    venv.EnvBuilder(with_pip=True).create(env_dir)
-    bindir = env_dir / ("Scripts" if os.name == "nt" else "bin")
-    inst = subprocess.run(
-        [str(bindir / "pip"), "install", "-q", "--no-deps", str(wheel)],
-        capture_output=True,
-        text=True,
-        timeout=300,
-    )
-    assert inst.returncode == 0, inst.stderr
-    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
-    env["PATH"] = f"{bindir}{os.pathsep}{env.get('PATH', '')}"
-    env["HOME"] = str(tmp_path / "home")
-    (tmp_path / "home").mkdir()
-    help_gh = subprocess.run(
-        [str(bindir / "channel-gh"), "--help"], cwd=tmp_path, env=env, capture_output=True, text=True, timeout=60
-    )
-    assert help_gh.returncode == 0, help_gh.stderr
-    assert "inbox" in help_gh.stdout
-    keygen = subprocess.run(
-        [str(bindir / "channel-keygen"), "--help"], cwd=tmp_path, env=env, capture_output=True, text=True, timeout=60
-    )
-    assert keygen.returncode == 0 and "fingerprint" in keygen.stdout
-    knock = subprocess.run(
-        [str(bindir / "channel-knock"), "--help"], cwd=tmp_path, env=env, capture_output=True, text=True, timeout=60
-    )
-    assert knock.returncode == 0, knock.stderr
-    if shutil.which("bash"):
-        call = subprocess.run(
-            [str(bindir / "channel-call")], cwd=tmp_path, env=env, capture_output=True, text=True, timeout=60
-        )
-        assert "usage: channel-call" in (call.stdout + call.stderr)
-    run_demo = subprocess.run(
-        [str(bindir / "python"), "-m", "firefly_bridge.demo"],
-        cwd=tmp_path,
-        env=env,
-        capture_output=True,
-        text=True,
-        timeout=60,
-    )
-    assert run_demo.returncode == 0 and json.loads(run_demo.stdout)["ok"] is True
-
+    zf = zipfile.ZipFile(wheel)
+    names = zf.namelist()
+    assert "firefly_bridge/__init__.py" in names
+    assert "firefly_bridge/_compat.py" in names
+    ep_name = next(n for n in names if n.endswith(".dist-info/entry_points.txt"))
+    eps = zf.read(ep_name).decode()
+    for cmd in ("firefly-bridge", "channel-gh", "channel-keygen", "channel-knock"):
+        assert re.search(rf"^{re.escape(cmd)}\s*=\s*firefly_bridge\._compat:", eps, re.M), cmd
+    meta = zf.read(next(n for n in names if n.endswith(".dist-info/METADATA"))).decode()
+    assert re.search(r"^Requires-Dist: firefly-nexus", meta, re.M)
 
 def test_doctor_environment_block_is_local_and_read_only(tmp_path):
     from firefly_bridge.config import BridgeConfig
