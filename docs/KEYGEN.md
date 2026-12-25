@@ -4,8 +4,8 @@ Keys are per sender, mode `0600`, and never printed. Generate them outside the
 git worktree.
 
 ```bash
-python3 scripts/channel-keygen gen --keyring ~/.config/firefly-bridge/keyring \
-  --config ~/.config/firefly-bridge/config.toml agent-a
+python3 scripts/channel-keygen gen --keyring ~/.config/firefly-nexus/keyring \
+  --config ~/.config/firefly-nexus/config.toml agent-a
 ```
 
 Rules, all from config (nothing is hard-coded):

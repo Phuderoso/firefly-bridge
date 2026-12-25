@@ -74,7 +74,7 @@ def environment_checks(cfg) -> dict:
     """Local, read-only setup checks. Nothing here contacts the network or a session."""
     state = Path(cfg.state_dir).expanduser()
     probe = state if state.exists() else state.parent
-    config_env = os.environ.get("FIREFLY_BRIDGE_CONFIG")
+    config_env = os.environ.get("FIREFLY_NEXUS_CONFIG")
     try:
         from firefly_bridge.config import default_config_path
 

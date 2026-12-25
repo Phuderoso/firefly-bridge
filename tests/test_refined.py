@@ -58,8 +58,8 @@ class ConfigTests(unittest.TestCase):
                 encoding="utf-8",
             )
             env = {
-                "FIREFLY_BRIDGE_LIVE_SEND": "true",
-                "FIREFLY_BRIDGE_BUSY_POLICY": "fail",
+                "FIREFLY_NEXUS_LIVE_SEND": "true",
+                "FIREFLY_NEXUS_BUSY_POLICY": "fail",
                 "HOME": tmp,
             }
             cfg = load_config(path, env=env)

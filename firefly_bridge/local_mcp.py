@@ -1,7 +1,7 @@
 """firefly-bridge mcp: local-first MCP server over stdio (zero ports, zero Node, zero Cloudflare).
 
 One JSON-RPC 2.0 message per line on stdin/stdout (MCP stdio transport). The mailbox and the
-live directory live in ~/.firefly-bridge/local-mailbox/ (or --dir / $FIREFLY_BRIDGE_LOCAL_DIR):
+live directory live in ~/.firefly-nexus/local-mailbox/ (or --dir / $FIREFLY_NEXUS_LOCAL_DIR):
 directory mode 0700, files mode 0600, every write atomic (mkstemp + fchmod 0600 + fsync +
 os.replace) under an fcntl.flock lock so two hosts (e.g. two editors) never corrupt state.
 Database files (.db/.sqlite and their -wal/-shm) are never opened or written.
@@ -145,7 +145,7 @@ TOOLS: list[dict[str, Any]] = [
     },
     {
         "name": "verify_envelope",
-        "description": "Verifies a signed message envelope (HMAC-SHA256) against the local mailbox key. Pass a message id from your mailbox, or envelope + sig (+ key_id). Optionally pass text (a signed 'agent-a:' message with a [msgsig] trailer) to check it against the key file in $FIREFLY_BRIDGE_KEY_FILE.",
+        "description": "Verifies a signed message envelope (HMAC-SHA256) against the local mailbox key. Pass a message id from your mailbox, or envelope + sig (+ key_id). Optionally pass text (a signed 'agent-a:' message with a [msgsig] trailer) to check it against the key file in $FIREFLY_NEXUS_KEY_FILE.",
         "inputSchema": {"type": "object", "properties": {
             "id": {"type": "string", "description": "Message id in your mailbox."},
             "envelope": {"type": "string", "description": "Canonical envelope JSON string, as stored."},
@@ -306,10 +306,10 @@ def _unlock(fd: int) -> None:
 
 
 def default_dir() -> Path:
-    env = os.environ.get("FIREFLY_BRIDGE_LOCAL_DIR")
+    env = os.environ.get("FIREFLY_NEXUS_LOCAL_DIR")
     if env:
         return Path(env).expanduser()
-    return Path.home() / ".firefly-bridge" / "local-mailbox"
+    return Path.home() / ".firefly-nexus" / "local-mailbox"
 
 
 def atomic_write(path: Path, text: str, mode: int = 0o600) -> None:
@@ -548,7 +548,7 @@ class LocalMCP:
 
     def __init__(self, directory: str | Path | None = None, agent: str | None = None):
         self.store = LocalStore(directory)
-        self.agent = validate_name(agent or os.environ.get("FIREFLY_BRIDGE_AGENT") or DEFAULT_AGENT)
+        self.agent = validate_name(agent or os.environ.get("FIREFLY_NEXUS_AGENT") or DEFAULT_AGENT)
         self._key = load_or_create_key(self.store.dir)
         self.key_id = _key_id(self._key)
 
@@ -720,9 +720,9 @@ class LocalMCP:
 
     def verify_envelope(self, a: dict[str, Any]) -> dict[str, Any]:
         if isinstance(a.get("text"), str) and a["text"]:
-            kf = os.environ.get("FIREFLY_BRIDGE_KEY_FILE")
+            kf = os.environ.get("FIREFLY_NEXUS_KEY_FILE")
             if not kf:
-                raise ToolError("text verification needs $FIREFLY_BRIDGE_KEY_FILE (a 0600 HMAC key file).")
+                raise ToolError("text verification needs $FIREFLY_NEXUS_KEY_FILE (a 0600 HMAC key file).")
             from firefly_bridge.envelope import KeyFileError, load_key, verify_text
 
             try:

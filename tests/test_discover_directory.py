@@ -43,7 +43,7 @@ def home(tmp_path: Path) -> Path:
         "mcpServers": {"other": {"command": "x", "env": {"API_KEY": SECRET}, "headers": {"Authorization": "Bearer " + SECRET}}}
     }, indent=2))
     (h / ".codeium" / "windsurf").mkdir(parents=True)
-    (h / ".codeium" / "windsurf" / "mcp_config.json").write_text(json.dumps({"mcpServers": {"firefly-bridge": {"command": "firefly-bridge"}}}))
+    (h / ".codeium" / "windsurf" / "mcp_config.json").write_text(json.dumps({"mcpServers": {"nexus": {"command": "firefly-bridge"}}}))
     (h / ".openbot").mkdir()
     (h / ".openbot" / "openbot.db").write_bytes(SQLITE_HEADER + bytes(64))
     (h / ".openbot" / "openbot.db-wal").write_bytes(b"wal")
@@ -87,7 +87,7 @@ def test_discover_read_only_changes_nothing_and_never_opens_db(home, guard_db, c
     code, out, err = run(capsys, "--home", str(home))
     assert code == 0
     assert snapshot(home) == before
-    assert not (home / ".firefly-bridge").exists()
+    assert not (home / ".firefly-nexus").exists()
     assert guard_db == []
     assert "openbot: detected (manual / runtime-level)" in out
     assert "cursor: found" in out and "other" in out
@@ -132,11 +132,11 @@ def test_apply_backs_up_preserves_secrets_and_registry_0600(home, guard_db, caps
     data = json.loads(cursor.read_text())
     assert data["mcpServers"]["other"]["env"]["API_KEY"] == SECRET
     assert data["mcpServers"]["other"]["headers"]["Authorization"] == "Bearer " + SECRET
-    assert "firefly-bridge" in data["mcpServers"]
+    assert "nexus" in data["mcpServers"]
     backups = list((home / ".cursor").glob("mcp.json.bak-*"))
     assert len(backups) == 1 and backups[0].read_text() == original
     assert SECRET not in out + err
-    reg = home / ".firefly-bridge" / "registry.json"
+    reg = home / ".firefly-nexus" / "registry.json"
     assert reg.is_file() and stat.S_IMODE(reg.stat().st_mode) == 0o600
     assert SECRET not in reg.read_text()
     assert not list((home / ".codeium" / "windsurf").glob("*.bak-*"))
@@ -158,7 +158,7 @@ def test_apply_refuses_database_targets(tmp_path):
 def test_apply_refuses_mailbox_url_with_credentials(home, capsys):
     code, out, err = run(capsys, "--home", str(home), "--apply", "--yes", "--mailbox-url", "https://user:pw@bridge.example.com")
     assert code == 2
-    assert not (home / ".firefly-bridge" / "registry.json").exists()
+    assert not (home / ".firefly-nexus" / "registry.json").exists()
 
 
 def test_worker_directory_source_guards():

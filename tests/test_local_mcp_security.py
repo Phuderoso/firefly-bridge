@@ -20,7 +20,7 @@ from pathlib import Path
 
 
 def _rpc_session(home: Path, messages: list[dict], *, agent: str = "coordinator") -> list[dict]:
-    env = {**os.environ, "HOME": str(home), "FIREFLY_BRIDGE_AGENT": agent}
+    env = {**os.environ, "HOME": str(home), "FIREFLY_NEXUS_AGENT": agent}
     payload = "\n".join(json.dumps(m) for m in messages) + "\n"
     proc = subprocess.run(
         [sys.executable, "-m", "firefly_bridge", "mcp"],
@@ -78,7 +78,7 @@ def test_local_mcp_en_first_tools_and_silent_pt_aliases(tmp_path: Path) -> None:
     assert not rx_err, rx_data
 
     # Directory permissions: 0700 dir, 0600 files
-    fb_dir = home / ".firefly-bridge"
+    fb_dir = home / ".firefly-nexus"
     assert fb_dir.is_dir()
     assert stat.S_IMODE(fb_dir.stat().st_mode) == 0o700
     for f in fb_dir.rglob("*"):

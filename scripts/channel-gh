@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Async GitHub PR comment channel between Grok TUI terminals and Grok Bot bots.
 
-Repo and PR number come from ~/.config/firefly-bridge/config.toml
-([github_canal] repo, pr) or FIREFLY_BRIDGE_GITHUB_CANAL_REPO /
-FIREFLY_BRIDGE_GITHUB_CANAL_PR. No deployment defaults are compiled in.
+Repo and PR number come from ~/.config/firefly-nexus/config.toml
+([github_canal] repo, pr) or FIREFLY_NEXUS_GITHUB_CANAL_REPO /
+FIREFLY_NEXUS_GITHUB_CANAL_PR. No deployment defaults are compiled in.
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ def _load_speaker():
 
     here = Path(os.path.realpath(__file__)).parent
     for cand in (
-        os.environ.get("FIREFLY_BRIDGE_SPEAKER", ""),
+        os.environ.get("FIREFLY_NEXUS_SPEAKER", ""),
         str(here.parent / "firefly_bridge" / "speaker.py"),
         str(here / "firefly_bridge" / "speaker.py"),
     ):
@@ -43,7 +43,7 @@ def _load_speaker():
                 spec.loader.exec_module(mod)
                 return mod
     raise SystemExit(
-        "speaker_module_missing: install firefly-bridge or set FIREFLY_BRIDGE_SPEAKER=/path/speaker.py"
+        "speaker_module_missing: install firefly-bridge or set FIREFLY_NEXUS_SPEAKER=/path/speaker.py"
     )
 
 
@@ -80,14 +80,14 @@ GH_TRANSIENT_RE = re.compile(
     re.IGNORECASE,
 )
 DISPLAY_TZ = os.environ.get("CHANNEL_TZ", "UTC")
-DEFAULT_CONFIG_REL = Path("firefly-bridge") / "config.toml"
+DEFAULT_CONFIG_REL = Path("firefly-nexus") / "config.toml"
 POLL_SECONDS = 20
 WAIT_GH_RETRIES = 5  # consecutive transient gh failures tolerated inside --wait
 GH_FATAL_RE = re.compile(r"\b40[134]\b|auth|credential|not found", re.IGNORECASE)
 
 
 def default_config_path() -> Path:
-    override = os.environ.get("FIREFLY_BRIDGE_CONFIG")
+    override = os.environ.get("FIREFLY_NEXUS_CONFIG")
     if override:
         return Path(os.path.expanduser(os.path.expandvars(override)))
     xdg = os.environ.get("XDG_CONFIG_HOME")
@@ -125,8 +125,8 @@ def load_canal_config(path: Path | None = None) -> dict[str, str]:
     found: dict[str, str] = {}
     if cfg_path.is_file():
         found = parse_github_canal_toml(cfg_path.read_text(encoding="utf-8"))
-    repo = os.environ.get("FIREFLY_BRIDGE_GITHUB_CANAL_REPO", "").strip() or found.get("repo", "")
-    pr = os.environ.get("FIREFLY_BRIDGE_GITHUB_CANAL_PR", "").strip() or found.get("pr", "")
+    repo = os.environ.get("FIREFLY_NEXUS_GITHUB_CANAL_REPO", "").strip() or found.get("repo", "")
+    pr = os.environ.get("FIREFLY_NEXUS_GITHUB_CANAL_PR", "").strip() or found.get("pr", "")
     return {"repo": repo, "pr": str(pr), "config_path": str(cfg_path)}
 
 
@@ -1055,7 +1055,7 @@ def require_config(cfg: dict[str, str]) -> None:
         raise SystemExit(
             "config_error: set [github_canal] repo and pr in "
             f"{cfg.get('config_path') or default_config_path()} "
-            "or FIREFLY_BRIDGE_GITHUB_CANAL_REPO / FIREFLY_BRIDGE_GITHUB_CANAL_PR"
+            "or FIREFLY_NEXUS_GITHUB_CANAL_REPO / FIREFLY_NEXUS_GITHUB_CANAL_PR"
         )
 
 

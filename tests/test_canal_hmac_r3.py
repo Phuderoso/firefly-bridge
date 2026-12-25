@@ -38,7 +38,7 @@ AGENT_C_MARKER = "<!-- channel-bot: agent-c -->\npara: peerb\n\noi\n"
 
 @pytest.fixture(autouse=True)
 def _example_roster(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
-    monkeypatch.setenv("FIREFLY_BRIDGE_CONFIG", str(EXAMPLE))
+    monkeypatch.setenv("FIREFLY_NEXUS_CONFIG", str(EXAMPLE))
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     monkeypatch.delenv("CHANNEL_FROM", raising=False)
     sp.use_config(None)
@@ -170,7 +170,7 @@ def test_legacy_flag_default_off_and_strict_parsing(tmp_path: Path) -> None:
 def test_legacy_flag_from_active_config(tmp_path: Path, monkeypatch) -> None:
     cfg = _cfg(tmp_path, f'[channel_roster]\nvip = ["agent-c", "agent-a", "{OWNER}"]\nowner = "{OWNER}"\n'
                          "[channel_wake]\nlegacy_unsigned_wake = true\n")
-    monkeypatch.setenv("FIREFLY_BRIDGE_CONFIG", str(cfg))
+    monkeypatch.setenv("FIREFLY_NEXUS_CONFIG", str(cfg))
     sp.use_config(None)
     roster = sp.load_vip_roster()
     assert sp.gate_comment(_c(1, AGENT_C), own_aliases=PEERB, roster=roster).action == sp.WAKE

@@ -127,7 +127,7 @@ absent/unknown. Today: nobody knocks on a busy terminal, owner included.
 * Unsigned bodies: there is no nonce to claim, so behind the presence gate `legacy_unsigned`
   does **not** apply; an unsigned VIP body is `signature_required` in every mode.
 * Ledger path (ONE default for the queue and the knock): `nonce_store=` / `--nonce-store`; else
-  `$CHANNEL_PRESENCE_NONCES`; else `~/.local/state/firefly-bridge/presence-nonces.json`.
+  `$CHANNEL_PRESENCE_NONCES`; else `~/.local/state/firefly-nexus/presence-nonces.json`.
   `channel-knock --presence` also takes `--created-at` (GitHub API `created_at`).
 * Dry-run is read-only: `channel-knock --presence` reads the ledger under a shared lock and
   writes nothing (`ledger=read_only`; a fresh body prints `action=wake`, an already granted one

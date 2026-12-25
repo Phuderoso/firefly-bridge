@@ -38,7 +38,7 @@ def test_stdio_initialize_list_call_and_notifications(tmp_path):
         {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "mailbox_status", "arguments": {}}},
         {"jsonrpc": "2.0", "id": 5, "method": "nope"},
     ]
-    env = {**os.environ, "FIREFLY_BRIDGE_LOCAL_DIR": str(tmp_path / "mb"), "FIREFLY_BRIDGE_AGENT": "coordinator"}
+    env = {**os.environ, "FIREFLY_NEXUS_LOCAL_DIR": str(tmp_path / "mb"), "FIREFLY_NEXUS_AGENT": "coordinator"}
     payload = "\n".join(json.dumps(m) for m in msgs) + "\nnot json\n"
     p = subprocess.run([sys.executable, "-m", "firefly_bridge", "mcp"], input=payload,
                        capture_output=True, text=True, env=env, timeout=20)
@@ -192,8 +192,8 @@ def test_concurrent_writers_do_not_corrupt(tmp_path):
 
 
 def test_env_dir_and_agent_defaults(tmp_path, monkeypatch):
-    monkeypatch.setenv("FIREFLY_BRIDGE_LOCAL_DIR", str(tmp_path / "envdir"))
-    monkeypatch.delenv("FIREFLY_BRIDGE_AGENT", raising=False)
+    monkeypatch.setenv("FIREFLY_NEXUS_LOCAL_DIR", str(tmp_path / "envdir"))
+    monkeypatch.delenv("FIREFLY_NEXUS_AGENT", raising=False)
     srv = LocalMCP()
     assert srv.agent == "local-agent" and srv.store.dir == tmp_path / "envdir"
 
@@ -209,13 +209,13 @@ def test_discover_wires_firefly_bridge_mcp_with_atomic_backup(tmp_path, monkeypa
     real = discover._atomic_write
     monkeypatch.setattr(discover, "_atomic_write", lambda p, t, m: (calls.append(Path(p).name), real(p, t, m))[1])
     res = discover.apply(home, yes=True)
-    entry = json.loads(cfg.read_text())["mcpServers"]["firefly-bridge"]
+    entry = json.loads(cfg.read_text())["mcpServers"]["nexus"]
     cmd = discover.resolve_command()
     assert Path(cmd[0]).is_absolute() and entry["command"] == cmd[0] and entry["args"] == cmd[1:]
-    assert entry["env"] == {"FIREFLY_BRIDGE_AGENT": "cursor"}
+    assert entry["env"] == {"FIREFLY_NEXUS_AGENT": "cursor"}
     backup = Path(res["changed"][0]["backup"])
     assert backup.name in calls and stat.S_IMODE(backup.stat().st_mode) == 0o640
-    reg = home / ".firefly-bridge" / "registry.json"
+    reg = home / ".firefly-nexus" / "registry.json"
     text = reg.read_text()
     assert stat.S_IMODE(reg.stat().st_mode) == 0o600
     assert json.loads(text)["command"] == discover.resolve_command()
@@ -236,7 +236,7 @@ def test_doctor_local_mcp_self_test(tmp_path, monkeypatch, capsys):
     assert local_mcp_check() == {"local_mcp": "ok", "status": "OK"}
     assert main(["doctor", "--local-mcp"]) == 0
     assert json.loads(capsys.readouterr().out)["local_mcp"] == "ok"
-    assert not (tmp_path / ".firefly-bridge").exists()  # never touches the real mailbox
+    assert not (tmp_path / ".firefly-nexus").exists()  # never touches the real mailbox
 
 
 # ---------------------------------------------------------------- Windows simulation
@@ -295,13 +295,13 @@ def test_windows_simulation_without_fcntl_or_fchmod(tmp_path, monkeypatch):
         discover.apply(home, yes=False)
     res = discover.apply(home, yes=True)
     assert {c["host"] for c in res["changed"]} == {"cursor", "claude-desktop", "vscode", "gemini-cli"}
-    assert "firefly-bridge" in json.loads((home / ".cursor/mcp.json").read_text())["mcpServers"]
-    assert "firefly-bridge" in json.loads(
+    assert "nexus" in json.loads((home / ".cursor/mcp.json").read_text())["mcpServers"]
+    assert "nexus" in json.loads(
         (home / "AppData/Roaming/Claude/claude_desktop_config.json").read_text())["mcpServers"]
-    vs = json.loads((home / "AppData/Roaming/Code/User/mcp.json").read_text())["servers"]["firefly-bridge"]
+    vs = json.loads((home / "AppData/Roaming/Code/User/mcp.json").read_text())["servers"]["nexus"]
     cmd = discover.resolve_command()
     assert vs["type"] == "stdio" and vs["command"] == cmd[0] and vs["args"] == cmd[1:]
-    assert "firefly-bridge" in json.loads((home / ".gemini/settings.json").read_text())["mcpServers"]
+    assert "nexus" in json.loads((home / ".gemini/settings.json").read_text())["mcpServers"]
 
     # doctor --local-mcp self-test
     assert local_mcp.self_test() == {"local_mcp": "ok"}

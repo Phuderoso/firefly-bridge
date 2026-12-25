@@ -1,13 +1,13 @@
-"""Daemon configuration: TOML file plus FIREFLY_BRIDGE_* environment overrides.
+"""Daemon configuration: TOML file plus FIREFLY_NEXUS_* environment overrides.
 
 Nothing here is user-specific. Every path is expanded at load time
 (``~`` and ``$VARS``), so example configs only ever contain placeholders.
 
 Lookup order (later wins):
 1. built-in defaults
-2. TOML file: ``--config PATH`` or ``$FIREFLY_BRIDGE_CONFIG`` or
+2. TOML file: ``--config PATH`` or ``$FIREFLY_NEXUS_CONFIG`` or
    ``$XDG_CONFIG_HOME/firefly-bridge/config.toml`` (if it exists)
-3. environment variables ``FIREFLY_BRIDGE_<FIELD>`` (upper-case field name)
+3. environment variables ``FIREFLY_NEXUS_<FIELD>`` (upper-case field name)
 """
 
 from __future__ import annotations
@@ -85,7 +85,7 @@ def parse_toml_text(text: str) -> dict:
             current[key] = parsed
     return root
 
-ENV_PREFIX = "FIREFLY_BRIDGE_"
+ENV_PREFIX = "FIREFLY_NEXUS_"
 AUTH_MODES = ("prefix", "hmac", "ed25519")
 PERMISSION_MODES = (
     "pending",
@@ -104,12 +104,12 @@ class ConfigError(ValueError):
 
 def _default_state_dir() -> str:
     base = os.environ.get("XDG_STATE_HOME") or "~/.local/state"
-    return str(Path(base).expanduser() / "firefly-bridge")
+    return str(Path(base).expanduser() / "firefly-nexus")
 
 
 def default_config_path() -> Path:
     base = os.environ.get("XDG_CONFIG_HOME") or "~/.config"
-    return Path(base).expanduser() / "firefly-bridge" / "config.toml"
+    return Path(base).expanduser() / "firefly-nexus" / "config.toml"
 
 
 @dataclass

@@ -116,7 +116,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--from", dest="sender", default="", help="--presence: declared sender")
     parser.add_argument("--body", default="", help="--presence: signed channel body to verify")
     parser.add_argument("--created-at", default="", help="--presence: GitHub API created_at; absent uses local UTC receive time")
-    parser.add_argument("--nonce-store", default=None, help="--presence: persistent 0600 replay ledger (default: the queue's, $CHANNEL_PRESENCE_NONCES or ~/.local/state/firefly-bridge/presence-nonces.json)")
+    parser.add_argument("--nonce-store", default=None, help="--presence: persistent 0600 replay ledger (default: the queue's, $CHANNEL_PRESENCE_NONCES or ~/.local/state/firefly-nexus/presence-nonces.json)")
     parser.add_argument("--claim", action="store_true", help="--presence: spend the nonce on wake (default: read the ledger only, write nothing)")
     parser.add_argument("--target", default="peerb", help="--presence: terminal to knock on")
     parser.add_argument("--config", default=None, help="--presence: config.toml (roster + presence)")

@@ -132,7 +132,7 @@ def test_config_loader_protects_actual_source_even_if_field_env_claim_different_
     path = tmp_path / "deployment.toml"
     path.write_text('config_path="pretend.toml"\n')  # synthetic config, no credentials
     cfg = load_config(
-        path, env={"FIREFLY_BRIDGE_CONFIG_PATH": "another.toml"}, require_target=False
+        path, env={"FIREFLY_NEXUS_CONFIG_PATH": "another.toml"}, require_target=False
     )
     assert cfg.config_path == str(path)
     policy = PermissionPolicy(**cfg.protected_resources())

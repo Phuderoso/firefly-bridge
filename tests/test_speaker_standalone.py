@@ -27,8 +27,8 @@ def _layout(tmp_path: Path) -> Path:
 
 def _env(tmp_path: Path) -> dict[str, str]:
     env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
-    env.update(HOME=str(tmp_path / "home"), FIREFLY_BRIDGE_CONFIG=str(EXAMPLE))
-    env.pop("FIREFLY_BRIDGE_SPEAKER", None)
+    env.update(HOME=str(tmp_path / "home"), FIREFLY_NEXUS_CONFIG=str(EXAMPLE))
+    env.pop("FIREFLY_NEXUS_SPEAKER", None)
     return env
 
 

@@ -7,7 +7,7 @@ Steps:
 1. config_dir: create the config directory with mode 0700.
 2. token: use an existing token file (fixing its mode to 0600 if it is ours and too open), or
    redeem a single-use invite code into a new 0600 token file.
-3. env_file: write mailbox.env with FIREFLY_BRIDGE_MAILBOX_URL and FIREFLY_BRIDGE_MAILBOX_TOKEN_FILE.
+3. env_file: write mailbox.env with FIREFLY_NEXUS_MAILBOX_URL and FIREFLY_NEXUS_MAILBOX_TOKEN_FILE.
 4. ed25519 (optional): create an Ed25519 key pair if asked and missing.
 5. doctor: read-only end-to-end check (initialize, tools/list, content-free state).
 """
@@ -32,7 +32,7 @@ def _write_0600(path: Path, text: str) -> None:
 def setup_mailbox(
     *,
     url: str,
-    config_dir: str | Path = "~/.config/firefly-bridge",
+    config_dir: str | Path = "~/.config/firefly-nexus",
     token_file: str | Path | None = None,
     invite_code: str | None = None,
     with_ed25519: bool = False,
@@ -97,7 +97,7 @@ def setup_mailbox(
         step("token", "missing", hint="pass --token-file with an existing 0600 file, or --invite-code", path=str(tfile))
 
     # 3. env file
-    wanted = f"FIREFLY_BRIDGE_MAILBOX_URL={url}\nFIREFLY_BRIDGE_MAILBOX_TOKEN_FILE={tfile}\n"
+    wanted = f"FIREFLY_NEXUS_MAILBOX_URL={url}\nFIREFLY_NEXUS_MAILBOX_TOKEN_FILE={tfile}\n"
     current = env_file.read_text() if env_file.exists() else None
     if current == wanted:
         step("env_file", "ok", path=str(env_file))

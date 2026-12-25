@@ -5,7 +5,7 @@ All notable changes to firefly-bridge. Format based on
 
 ## [Unreleased]
 
-<!-- Add planned or merged-but-unreleased items here, one bullet per item. -->
+- Discovery card is `~/FIREFLY_NEXUS.md`. Host MCP entries use the `nexus` key, including Codex `[mcp_servers.nexus]`. Config lives under `~/.config/firefly-nexus/`, local state under `~/.local/state/firefly-nexus/`, and mailbox files under `~/.firefly-nexus/`. Environment variables use the `FIREFLY_NEXUS_` prefix.
 
 ## [0.11.0] - 2026-12-24
 

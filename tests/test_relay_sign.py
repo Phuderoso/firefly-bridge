@@ -32,7 +32,7 @@ NAMES = ("agent-a", "agent-c", "peerb", "agent-b")
 
 @pytest.fixture(autouse=True)
 def _example_roster(monkeypatch: pytest.MonkeyPatch, tmp_path: Path):
-    monkeypatch.setenv("FIREFLY_BRIDGE_CONFIG", str(EXAMPLE))
+    monkeypatch.setenv("FIREFLY_NEXUS_CONFIG", str(EXAMPLE))
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     monkeypatch.delenv("CHANNEL_FROM", raising=False)
     sp.use_config(None)

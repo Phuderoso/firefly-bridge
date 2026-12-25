@@ -102,7 +102,7 @@ def test_public_defaults_and_one_line_sender_config(tmp_path):
     assert cfg.agent_a_permission_mode == "allow_all_own_turns"
     assert cfg.agent_b_permission_mode == cfg.agent_c_permission_mode == "pending"
     cfg = load_config(
-        path, env={"FIREFLY_BRIDGE_AGENT_C_PERMISSION_MODE": "pending"}, require_target=False
+        path, env={"FIREFLY_NEXUS_AGENT_C_PERMISSION_MODE": "pending"}, require_target=False
     )
     assert cfg.agent_c_permission_mode == "pending"
 

@@ -23,7 +23,7 @@ def test_below_minimum_requires_explicit_flag_direct_toml_env(tmp_path, field, v
     with pytest.raises(ConfigError, match="explicit_optout"):
         load_config(path, env={}, require_target=False)
     with pytest.raises(ConfigError, match="explicit_optout"):
-        load_config(env={"FIREFLY_BRIDGE_" + field.upper(): str(value)}, require_target=False)
+        load_config(env={"FIREFLY_NEXUS_" + field.upper(): str(value)}, require_target=False)
     path.write_text(f"{field}={value}\npacing_minimums_enabled=false\n")
     assert getattr(load_config(path, env={}, require_target=False), field) == value
 

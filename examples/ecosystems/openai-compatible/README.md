@@ -5,8 +5,8 @@ bridge.py fetches the mailbox tools over MCP, converts them with firefly_bridge.
 runs the chat loop against any OpenAI-compatible endpoint and executes each tool call through
 MCP. Standard library only.
 
-    export FIREFLY_BRIDGE_MAILBOX_URL=https://bridge.example.com/mcp
-    export FIREFLY_BRIDGE_MAILBOX_TOKEN_FILE=~/.config/firefly-bridge/token   # 0600; an OAuth tokens file works too
+    export FIREFLY_NEXUS_MAILBOX_URL=https://bridge.example.com/mcp
+    export FIREFLY_NEXUS_MAILBOX_TOKEN_FILE=~/.config/firefly-nexus/token   # 0600; an OAuth tokens file works too
     export LLM_BASE_URL=https://api.moonshot.ai/v1 LLM_API_KEY=... LLM_MODEL=kimi-k2-0905-preview
     python bridge.py "Tell agent-b the build is green"
 

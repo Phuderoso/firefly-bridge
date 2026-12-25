@@ -43,13 +43,13 @@ def test_parse_and_load_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
         "[github_canal]\nrepo = \"ExampleOwner/example-canal\"\npr = \"7\"\n",
         encoding="utf-8",
     )
-    monkeypatch.delenv("FIREFLY_BRIDGE_GITHUB_CANAL_REPO", raising=False)
-    monkeypatch.delenv("FIREFLY_BRIDGE_GITHUB_CANAL_PR", raising=False)
+    monkeypatch.delenv("FIREFLY_NEXUS_GITHUB_CANAL_REPO", raising=False)
+    monkeypatch.delenv("FIREFLY_NEXUS_GITHUB_CANAL_PR", raising=False)
     loaded = mod.load_canal_config(cfg)
     assert loaded["repo"] == "ExampleOwner/example-canal"
     assert loaded["pr"] == "7"
-    monkeypatch.setenv("FIREFLY_BRIDGE_GITHUB_CANAL_REPO", "Other/repo")
-    monkeypatch.setenv("FIREFLY_BRIDGE_GITHUB_CANAL_PR", "9")
+    monkeypatch.setenv("FIREFLY_NEXUS_GITHUB_CANAL_REPO", "Other/repo")
+    monkeypatch.setenv("FIREFLY_NEXUS_GITHUB_CANAL_PR", "9")
     override = mod.load_canal_config(cfg)
     assert override["repo"] == "Other/repo"
     assert override["pr"] == "9"

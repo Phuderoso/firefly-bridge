@@ -85,7 +85,7 @@ def test_cli_send_who_inbox_local(tmp_path, capsys, monkeypatch):
     d = str(tmp_path / "mb")
     hello("agent-a", directory=d, aliases=["Coordinator"])
     hello("agent-b", directory=d, aliases=["Planner"], role="plans", platform="cli")
-    monkeypatch.delenv("FIREFLY_BRIDGE_MAILBOX_URL", raising=False)
+    monkeypatch.delenv("FIREFLY_NEXUS_MAILBOX_URL", raising=False)
     rc = main(["who", "--local", "--as", "agent-a", "--dir", d, "--json"])
     assert rc == 0
     listed = json.loads(capsys.readouterr().out)
@@ -176,10 +176,10 @@ def test_cli_export_contacts_default_dir(tmp_path, monkeypatch, capsys):
     d = str(tmp_path / "mb")
     hello("agent-a", directory=d)
     hello("agent-b", directory=d, aliases=["Planner"])
-    rc = main(["export-contacts", "--local", "--as", "agent-a", "--dir", d, "--out-dir", str(home / ".firefly-bridge")])
+    rc = main(["export-contacts", "--local", "--as", "agent-a", "--dir", d, "--out-dir", str(home / ".firefly-nexus")])
     assert rc == 0
-    contacts = home / ".firefly-bridge" / "CONTACTS.md"
-    directory = home / ".firefly-bridge" / "directory.json"
+    contacts = home / ".firefly-nexus" / "CONTACTS.md"
+    directory = home / ".firefly-nexus" / "directory.json"
     assert contacts.is_file() and directory.is_file()
     text = contacts.read_text(encoding="utf-8") + directory.read_text(encoding="utf-8")
     assert "token" not in text.lower() or "never" in text.lower()
@@ -264,8 +264,8 @@ def test_cli_hosted_send_who_inbox(fake_hosted, tmp_path, capsys, monkeypatch):
     token_file = tmp_path / "mailbox.token"
     token_file.write_text(TOKEN + "\n", encoding="utf-8")
     os.chmod(token_file, 0o600)
-    monkeypatch.setenv("FIREFLY_BRIDGE_MAILBOX_URL", fake_hosted.url)
-    monkeypatch.setenv("FIREFLY_BRIDGE_MAILBOX_TOKEN_FILE", str(token_file))
+    monkeypatch.setenv("FIREFLY_NEXUS_MAILBOX_URL", fake_hosted.url)
+    monkeypatch.setenv("FIREFLY_NEXUS_MAILBOX_TOKEN_FILE", str(token_file))
     rc = main(["who", "--json"])
     assert rc == 0
     listed = json.loads(capsys.readouterr().out)

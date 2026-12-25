@@ -18,7 +18,7 @@ keeps the original byte for byte.
 
 TOML configs (Grok-TUI ~/.grok/config.toml, Codex CLI ~/.codex/config.toml) are parsed with the
 standard-library tomllib. --apply never re-serialises them: it appends one
-[mcp_servers.firefly-bridge] table (plus its .env sub-table) at the end of the file, so every
+[mcp_servers.nexus] table (plus its .env sub-table) at the end of the file, so every
 existing byte, comment and table is kept, then re-parses the result and only writes it when the
 parsed document equals the original plus exactly that one entry.
 
@@ -36,7 +36,7 @@ running discover (a venv install keeps working when the AI host has a different 
 --apply is opt-in and also needs --yes (explicit consent). It prints the plan, creates a
 timestamped backup of each JSON it changes, writes atomically (temp file + rename), touches
 only the "firefly-bridge" entry at the host's global level, preserves every other entry, and
-writes ~/.firefly-bridge/registry.json with mode 0600 (metadata only, never secrets).
+writes ~/.firefly-nexus/registry.json with mode 0600 (metadata only, never secrets).
 """
 
 from __future__ import annotations
@@ -52,7 +52,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-ENTRY_NAME = "firefly-bridge"
+ENTRY_NAME = "nexus"
 DB_SUFFIXES = (".db", ".sqlite", ".sqlite3", ".db-wal", ".db-shm", ".sqlite-wal", ".sqlite-shm")
 DEFAULT_COMMAND = ["firefly-bridge", "mcp"]  # local-first stdio MCP server (alias: local-mcp)
 
@@ -286,7 +286,7 @@ def scan(home: str | Path | None = None) -> list[dict[str, Any]]:
                 row["schema"] = "v2"
             row["mcp_section"] = present
             row["servers"] = names
-            row["has_firefly_bridge"] = ENTRY_NAME in names
+            row["has_nexus"] = ENTRY_NAME in names
             row["apply_supported"] = h["host"] != "continue" or not isinstance(_section_node(data, h["section"]), list)
             if p.is_symlink():
                 row["symlink"] = True
@@ -327,7 +327,7 @@ def plan(rows: list[dict[str, Any]], home: str | Path | None = None,
                 steps.append({"host": r["host"], "config": r.get("config") or "-",
                               "action": "none (" + r["status"] + "; nothing to edit for this host)"})
             continue
-        if r.get("has_firefly_bridge"):
+        if r.get("has_nexus"):
             steps.append({"host": r["host"], "config": r["config"], "action": "none (firefly-bridge entry already present)"})
         elif r.get("symlink"):
             steps.append({"host": r["host"], "config": r["config"], "action": "manual (config is a symlink; not edited)"})
@@ -340,7 +340,7 @@ def plan(rows: list[dict[str, Any]], home: str | Path | None = None,
             elif r.get("jsonc"):
                 action += " (JSONC: inserted in place, comments kept; backup keeps the original)"
             steps.append({"host": r["host"], "config": r["config"], "action": action})
-    steps.append({"host": "registry", "config": str(base / ".firefly-bridge" / "registry.json"), "action": "write local registry (mode 0600, metadata only)"})
+    steps.append({"host": "registry", "config": str(base / ".firefly-nexus" / "registry.json"), "action": "write local registry (mode 0600, metadata only)"})
     return steps
 
 
@@ -401,7 +401,7 @@ def _toml_str(s: str) -> str:
 
 
 def toml_with_entry(raw: str, cmd: list[str], env: dict[str, str]) -> str | None:
-    """Append [mcp_servers.firefly-bridge] to a TOML document without re-serialising it.
+    """Append [mcp_servers.nexus] to a TOML document without re-serialising it.
 
     Returns None when the entry already exists. Raises DiscoverError when the original is not
     valid TOML or when the appended document would not parse to original + exactly this entry
@@ -609,7 +609,7 @@ def apply(home: str | Path | None = None, *, yes: bool = False, mailbox_url: str
     if mailbox_url and ("?" in mailbox_url or "@" in mailbox_url.split("//", 1)[-1]):
         raise DiscoverError("--mailbox-url must not carry credentials or query strings")
     if mailbox_url:
-        entry["env"] = {"FIREFLY_BRIDGE_MAILBOX_URL": mailbox_url}
+        entry["env"] = {"FIREFLY_NEXUS_MAILBOX_URL": mailbox_url}
     skipped: list[dict[str, Any]] = []
     for r in rows:
         if only and r["host"] != only:
@@ -617,7 +617,7 @@ def apply(home: str | Path | None = None, *, yes: bool = False, mailbox_url: str
         if r.get("symlink"):  # never written; reported even if already wired or not valid
             skipped.append({"host": r["host"], "config": r["config"], "reason": "symlink"})
             continue
-        if r["status"] != "found" or r.get("has_firefly_bridge"):
+        if r["status"] != "found" or r.get("has_nexus"):
             continue
         if not r.get("apply_supported", True):  # e.g. Continue list-style servers: manual, not skipped
             continue
@@ -629,7 +629,7 @@ def apply(home: str | Path | None = None, *, yes: bool = False, mailbox_url: str
             continue
         raw = p.read_bytes().decode("utf-8")  # no newline translation: backup is byte for byte
         h = next(x for x in HOSTS if x["host"] == r["host"])
-        env = {**entry.get("env", {}), "FIREFLY_BRIDGE_AGENT": agent or r["host"]}
+        env = {**entry.get("env", {}), "FIREFLY_NEXUS_AGENT": agent or r["host"]}
         if h["fmt"] == "toml":
             try:
                 new_text = toml_with_entry(raw, cmd, env)
@@ -666,11 +666,11 @@ def apply(home: str | Path | None = None, *, yes: bool = False, mailbox_url: str
         _atomic_write(backup, raw, mode)
         _atomic_write(p, new_text, mode)
         changed.append({"host": r["host"], "config": str(p), "backup": str(backup)})
-    reg_dir = base / ".firefly-bridge"
+    reg_dir = base / ".firefly-nexus"
     reg = reg_dir / "registry.json"
     registry = {
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
-        "hosts": [{k: r.get(k) for k in ("host", "status", "config", "servers", "has_firefly_bridge") if k in r} for r in rows],
+        "hosts": [{k: r.get(k) for k in ("host", "status", "config", "servers", "has_nexus") if k in r} for r in rows],
         "changed": changed,
     }
     if skipped:

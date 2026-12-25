@@ -162,7 +162,7 @@ def test_verify_envelope_msgsig_text(pair, tmp_path, monkeypatch):
     _, alice, _ = pair
     kf = generate_key_file(tmp_path / "k" / "hmac.key")
     text = sign_text(load_key(kf), prefix="agent-a: ", sender="agent-a", session_id="s1", message_id="id_1", body="hi")
-    monkeypatch.setenv("FIREFLY_BRIDGE_KEY_FILE", str(kf))
+    monkeypatch.setenv("FIREFLY_NEXUS_KEY_FILE", str(kf))
     _, v = _call(alice, "verify_envelope", {"text": text})
     assert v["valid"] is True and v["mode"] == "msgsig"
     _, v2 = _call(alice, "verify_envelope", {"text": text.replace("hi", "ho", 1)})
@@ -213,7 +213,7 @@ def test_apply_writes_absolute_path(tmp_path, monkeypatch):
     cfg.write_text("{}")
     monkeypatch.setattr(discover, "resolve_command", lambda: ["/opt/venv/bin/firefly-bridge", "mcp"])
     discover.apply(home, yes=True)
-    entry = json.loads(cfg.read_text())["mcpServers"]["firefly-bridge"]
+    entry = json.loads(cfg.read_text())["mcpServers"]["nexus"]
     assert entry["command"] == "/opt/venv/bin/firefly-bridge" and entry["args"] == ["mcp"]
 
 
@@ -257,6 +257,6 @@ def test_zed_jsonc_discovered_and_applied(tmp_path, monkeypatch):
     assert text.startswith(ZED_JSONC.split("{", 1)[0])
     data, _ = discover.load_config_text(text)
     assert data["theme"] == "One Dark" and "other" in data["context_servers"]
-    assert data["context_servers"]["firefly-bridge"]["command"] == "/abs/firefly-bridge"
+    assert data["context_servers"]["nexus"]["command"] == "/abs/firefly-bridge"
     again = {r["host"]: r for r in discover.scan(home)}["zed"]
-    assert again["has_firefly_bridge"] is True
+    assert again["has_nexus"] is True

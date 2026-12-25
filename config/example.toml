@@ -5,7 +5,7 @@
 socket_path = "~/.grok/leader-example.sock"
 session_id = "sess-example-0001"
 session_cwd = "~/Projects/example-workspace"
-state_dir = "~/.local/state/firefly-bridge/deployment-example"
+state_dir = "~/.local/state/firefly-nexus/deployment-example"
 live_send = false
 strip_grok_sandbox = false
 
@@ -17,7 +17,7 @@ agent_c_permission_mode = "pending"
 sender_interval_s = 1800
 busy_wait_s = 1800
 max_outbox = 3
-ipc_keys_dir = "~/.config/firefly-bridge/keys"
+ipc_keys_dir = "~/.config/firefly-nexus/keys"
 
 # Independent protected-tool gate, also enforced in allow_all_own_turns.
 # General-gate opt-out permits opaque broad approvals; RC5 authority invariants remain mandatory.

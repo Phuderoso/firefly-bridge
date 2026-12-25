@@ -28,7 +28,7 @@ PEERB = ["peerb", "peera", "peera-peerb"]
 @pytest.fixture(autouse=True)
 def _example_roster(monkeypatch: pytest.MonkeyPatch):
     """Every test runs against the shipped example roster (never the user's real config)."""
-    monkeypatch.setenv("FIREFLY_BRIDGE_CONFIG", str(EXAMPLE))
+    monkeypatch.setenv("FIREFLY_NEXUS_CONFIG", str(EXAMPLE))
     sp.use_config(None)
     yield
     sp.use_config(None)
@@ -147,7 +147,7 @@ def test_alias_is_spelling_not_vip() -> None:
 
 
 def test_no_config_means_no_alias_and_no_vip(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("FIREFLY_BRIDGE_CONFIG", str(tmp_path / "nope.toml"))
+    monkeypatch.setenv("FIREFLY_NEXUS_CONFIG", str(tmp_path / "nope.toml"))
     sp.use_config(None)
     assert sp.norm_name("agent-d-alt") == "agent-d-alt" and sp.load_vip_roster() == []
     assert sp.norm_name("agent-d[ext]") == "agent-d"  # generic [tag] drop is not an alias
@@ -182,7 +182,7 @@ def test_roster_missing_fails_closed(tmp_path: Path) -> None:
 
 def test_roster_env_default(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     p = _cfg(tmp_path, '[channel_roster]\nvip = ["agent-b"]\n')
-    monkeypatch.setenv("FIREFLY_BRIDGE_CONFIG", str(p))
+    monkeypatch.setenv("FIREFLY_NEXUS_CONFIG", str(p))
     assert sp.load_vip_roster() == ["agent-b"]
 
 

@@ -76,7 +76,7 @@ SIGNATURE_RE = re.compile(r"^\s*(?:—|--|–)\s*(\S.*?)\s*$")
 
 ROSTER_SECTION = "channel_roster"
 ROSTER_KEY = "vip"
-DEFAULT_CONFIG_REL = Path("firefly-bridge") / "config.toml"
+DEFAULT_CONFIG_REL = Path("firefly-nexus") / "config.toml"
 
 SIG_LINE_RE = re.compile(
     r"^<!--\s*channel-sig\s+v=1\s+from=(?P<from>[^\s<>]+)\s+ts=(?P<ts>\d{1,12})\s+"
@@ -260,7 +260,7 @@ class RosterConfig:
 
 
 def default_config_path() -> Path:
-    override = os.environ.get("FIREFLY_BRIDGE_CONFIG")
+    override = os.environ.get("FIREFLY_NEXUS_CONFIG")
     if override:
         return Path(os.path.expanduser(os.path.expandvars(override)))
     xdg = os.environ.get("XDG_CONFIG_HOME")

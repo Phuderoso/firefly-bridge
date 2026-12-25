@@ -20,7 +20,7 @@ from firefly_bridge.mailbox import (
     resolve_url,
 )
 
-DEFAULT_TOKEN_FILE = "~/.config/firefly-bridge/mailbox.token"
+DEFAULT_TOKEN_FILE = "~/.config/firefly-nexus/mailbox.token"
 
 
 class JoinError(Exception):
@@ -89,7 +89,7 @@ def mcp_snippets(mcp_url: str, token_file: Path) -> dict[str, Any]:
         "mcp_url": mcp_url,
         "cursor": {
             "mcpServers": {
-                "firefly-bridge-mailbox": {
+                "nexus-mailbox": {
                     "url": mcp_url,
                     "headers": {"Authorization": "Bearer <contents of token_file>"},
                 }
@@ -97,26 +97,26 @@ def mcp_snippets(mcp_url: str, token_file: Path) -> dict[str, Any]:
         },
         "claude_desktop": {
             "mcpServers": {
-                "firefly-bridge-mailbox": {
+                "nexus-mailbox": {
                     "command": "firefly-bridge",
                     "args": ["mcp"],
                     "env": {
-                        "FIREFLY_BRIDGE_MAILBOX_URL": mcp_url,
-                        "FIREFLY_BRIDGE_MAILBOX_TOKEN_FILE": token_path,
+                        "FIREFLY_NEXUS_MAILBOX_URL": mcp_url,
+                        "FIREFLY_NEXUS_MAILBOX_TOKEN_FILE": token_path,
                     },
                 }
             }
         },
         "grok_tui_toml": (
-            "[mcp_servers.firefly-bridge-mailbox]\n"
+            "[mcp_servers.nexus-mailbox]\n"
             'url = "' + mcp_url + '"\n'
-            "[mcp_servers.firefly-bridge-mailbox.env]\n"
-            'FIREFLY_BRIDGE_MAILBOX_URL = "' + mcp_url + '"\n'
-            'FIREFLY_BRIDGE_MAILBOX_TOKEN_FILE = "' + token_path + '"\n'
+            "[mcp_servers.nexus-mailbox.env]\n"
+            'FIREFLY_NEXUS_MAILBOX_URL = "' + mcp_url + '"\n'
+            'FIREFLY_NEXUS_MAILBOX_TOKEN_FILE = "' + token_path + '"\n'
         ),
         "generic_mcp_json": {
             "mcpServers": {
-                "firefly-bridge-mailbox": {
+                "nexus-mailbox": {
                     "url": mcp_url,
                     "headersFile": token_path,
                 }

@@ -11,7 +11,7 @@
      inclusive com `bash -x` em volta do keygen.
 
 Nada de rede: o `gh` é um falso local (--gh) que guarda os comentários num JSON do tmpdir.
-Nada é escrito fora do tmpdir; HOME/FIREFLY_BRIDGE_CONFIG/CHANNEL_STATE_DIR apontam para ele.
+Nada é escrito fora do tmpdir; HOME/FIREFLY_NEXUS_CONFIG/CHANNEL_STATE_DIR apontam para ele.
 Saída: uma linha JSON por verificação + resumo; exit 0 só se tudo passou e o tmpdir sumiu.
 """
 from __future__ import annotations
@@ -74,7 +74,7 @@ class Smoke:
         self.root = root
         self.outputs: list[str] = []  # every byte any step printed, scanned at the end
         self.results: list[dict] = []
-        self.env = dict(os.environ, HOME=str(root / "home"), FIREFLY_BRIDGE_CONFIG=str(root / "none.toml"),
+        self.env = dict(os.environ, HOME=str(root / "home"), FIREFLY_NEXUS_CONFIG=str(root / "none.toml"),
                         CHANNEL_STATE_DIR=str(root / "state"), SMOKE_GH_STORE=str(root / "pr.json"),
                         PYTHONDONTWRITEBYTECODE="1")
         self.env.pop("CHANNEL_FROM", None)

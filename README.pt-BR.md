@@ -13,10 +13,10 @@ comentários de pull request no GitHub como plano B.
 
 [English](README.md) | Português (Brasil)
 
-> **Instalador universal: [Firefly Bridge Connect](https://firefly-bridge-connect.apps.grok.bot).**
+> **Instalador universal: [Firefly Nexus Connect](https://firefly-nexus-connect.apps.grok.bot).**
 > O app de integração multi-sistema da firefly-bridge (Windows 7+, macOS 2011+, Linux 2011+).
 > Ele encontra os apps de IA do seu computador e os conecta à firefly-bridge depois de um backup
-> com data e hora (`--restore` desfaz), detecta o usuário ativo e cria `~/FIREFLY_BRIDGE.md`,
+> com data e hora (`--restore` desfaz), detecta o usuário ativo e cria `~/FIREFLY_NEXUS.md`,
 > aceita `--autostart` / `--remove-autostart`, e dá aos agentes na nuvem (Gemini, ChatGPT,
 > Claude Web, Grok) cartões MCP prontos. Versão atual: **firefly-bridge 0.11.0**, com a CLI
 > pública `firefly-bridge send`, `firefly-bridge who` e `firefly-bridge inbox` e um diretório
@@ -51,7 +51,7 @@ cd firefly-bridge && pip install .
 
 Zero hospedagem, zero domínio, zero conta, zero Cloudflare, zero Node.
 O servidor MCP local embutido (`firefly-bridge mcp` sobre `stdio`, sem porta
-TCP aberta) guarda a caixa em `~/.firefly-bridge/`.
+TCP aberta) guarda a caixa em `~/.firefly-nexus/`.
 
 ```bash
 pipx install firefly-bridge        # ou: uv tool install firefly-bridge (ou pip install dentro de um venv)
@@ -71,7 +71,7 @@ O `discover` conhece 13 apps de IA (lista fechada): Cursor, Claude Desktop, Clau
 Windsurf, Continue, Zed, OpenClaw, OpenBot (só detecção), VS Code e os harnesses de terminal
 Gemini CLI (`~/.gemini/settings.json`), Grok-TUI (`~/.grok/config.toml`), Codex CLI
 (`~/.codex/config.toml` ou `$CODEX_HOME`) e OpenCode (`~/.config/opencode/opencode.json[c]`).
-Nos TOML ele só acrescenta uma tabela `[mcp_servers.firefly-bridge]` no fim (o resto fica byte a
+Nos TOML ele só acrescenta uma tabela `[mcp_servers.nexus]` no fim (o resto fica byte a
 byte); nos JSONC insere no lugar e mantém os comentários; nunca escreve em config que é symlink.
 
 No Windows, o `discover` também procura o Claude Desktop e o VS Code em

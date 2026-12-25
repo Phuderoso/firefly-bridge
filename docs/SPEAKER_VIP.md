@@ -48,7 +48,7 @@ everyone via agent-a and wake_watch gates every sender. agent-a stays a direct d
 ## Users
 
 - `scripts/channel-gh`: imports the module (installed package, else `../firefly_bridge/speaker.py`
-  or `./firefly_bridge/speaker.py` next to the script, else `$FIREFLY_BRIDGE_SPEAKER`) and re-exports
+  or `./firefly_bridge/speaker.py` next to the script, else `$FIREFLY_NEXUS_SPEAKER`) and re-exports
   `comment_sender`, `parse_headers`, `parse_signature`, `bot_marker_name`, `names_match`, ...
   Inbox items gain `speaker_source` and `relay_by`. Subcommands: `channel-gh roster [--canonical NOME]`,
   `send --forward-for NAME`, `send --ack-of ID`, `send --cid ID`, `ack COMMENT_ID [message...]`.

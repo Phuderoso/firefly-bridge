@@ -272,7 +272,7 @@ def test_on_message_hook_gets_metadata_not_shell(tmp_path):
     script.write_text(
         "import os, pathlib\n"
         f"pathlib.Path({str(marker)!r}).write_text("
-        "os.environ['FIREFLY_BRIDGE_MESSAGE_ID'] + '|' + os.environ.get('FIREFLY_BRIDGE_MESSAGE_FROM',''))\n"
+        "os.environ['FIREFLY_NEXUS_MESSAGE_ID'] + '|' + os.environ.get('FIREFLY_NEXUS_MESSAGE_FROM',''))\n"
     )
     msg = {"id": "abc123-00000001", "de": "agent-a", "para": "agent-b", "assunto": "hi", "criada": "t"}
     rc = run_hook(f"{os.environ.get('PYTHON', 'python3')} {script}", msg)
@@ -320,9 +320,9 @@ def test_systemd_and_launchd_reference_token_file_not_secret(tmp_path, capsys):
         ]
     )
     assert rc == 0
-    plist = (plist_dir / "dev.firefly-bridge.watch.plist").read_text()
+    plist = (plist_dir / "dev.firefly-nexus.watch.plist").read_text()
     assert str(token) in plist and TOKEN not in plist
-    assert stat.S_IMODE((plist_dir / "dev.firefly-bridge.watch.plist").stat().st_mode) == 0o600
+    assert stat.S_IMODE((plist_dir / "dev.firefly-nexus.watch.plist").stat().st_mode) == 0o600
 
 
 def test_register_webhook_client_validates_ssrf(fake):

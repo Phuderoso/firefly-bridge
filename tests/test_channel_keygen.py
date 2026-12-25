@@ -33,18 +33,18 @@ BASE = ('[github_canal]\nrepo = "example-owner/agent-channel"\npr = "1"\n\n'
 
 
 _NO_HOME = str(Path(__file__).resolve().parent / "_no_such_home_for_keygen_tests")  # never read a real config
-_BASE_ENV = {k: v for k, v in os.environ.items() if k != "FIREFLY_BRIDGE_CONFIG"}
+_BASE_ENV = {k: v for k, v in os.environ.items() if k != "FIREFLY_NEXUS_CONFIG"}
 _BASE_ENV["HOME"] = _NO_HOME
 _ENV: dict[str, str] = dict(_BASE_ENV)
 
 
 @pytest.fixture(autouse=True)
 def roster_config(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """Every subprocess gets a roster (owner owner, alias ownernick) via $FIREFLY_BRIDGE_CONFIG, like the Mac."""
+    """Every subprocess gets a roster (owner owner, alias ownernick) via $FIREFLY_NEXUS_CONFIG, like the Mac."""
     cfg = tmp_path_factory.mktemp("roster") / "config.toml"
     cfg.write_text(BASE)
     _ENV.clear()
-    _ENV.update(_BASE_ENV, FIREFLY_BRIDGE_CONFIG=str(cfg))
+    _ENV.update(_BASE_ENV, FIREFLY_NEXUS_CONFIG=str(cfg))
     return cfg
 
 
@@ -320,7 +320,7 @@ def test_gen_denylist_follows_roster_owner_and_aliases_from_config(ring: Path, t
         assert p.returncode == 4 and "identidade_do_owner_recusada" in p.stderr, name
     p = run("gen", "--keyring", str(ring), "noite", "--config", str(cfg))
     assert p.returncode == 4 and "identidade_pendente_recusada" in p.stderr
-    env = dict(_ENV, FIREFLY_BRIDGE_CONFIG=str(cfg))  # same config picked up from the environment
+    env = dict(_ENV, FIREFLY_NEXUS_CONFIG=str(cfg))  # same config picked up from the environment
     assert run("gen", "--keyring", str(ring), "Boss", env=env).returncode == 4
     assert not ring.exists()
     assert run("gen", "--keyring", str(ring), "agent-a", "--config", str(tmp_path / "nope.toml")).returncode == 4
@@ -342,9 +342,9 @@ def test_gen_without_any_config_fails_closed(ring: Path) -> None:
 
 
 def test_gen_env_config_that_does_not_exist_fails_closed(ring: Path, tmp_path: Path) -> None:
-    env = dict(_BASE_ENV, FIREFLY_BRIDGE_CONFIG=str(tmp_path / "sumiu.toml"))
+    env = dict(_BASE_ENV, FIREFLY_NEXUS_CONFIG=str(tmp_path / "sumiu.toml"))
     p = run("gen", "--keyring", str(ring), "agent-a", env=env)
-    assert p.returncode == 4 and "config_ausente" in p.stderr and "FIREFLY_BRIDGE_CONFIG" in p.stderr
+    assert p.returncode == 4 and "config_ausente" in p.stderr and "FIREFLY_NEXUS_CONFIG" in p.stderr
     assert not ring.exists()
 
 
@@ -358,8 +358,8 @@ def test_gen_config_without_owner_fails_closed(ring: Path, tmp_path: Path) -> No
 
 def test_gen_home_default_config_supplies_the_roster_owner(ring: Path, tmp_path: Path) -> None:
     home = tmp_path / "home"
-    (home / ".config" / "firefly-bridge").mkdir(parents=True)
-    (home / ".config" / "firefly-bridge" / "config.toml").write_text('[channel_roster]\nowner = "Chefe"\n')
+    (home / ".config" / "firefly-nexus").mkdir(parents=True)
+    (home / ".config" / "firefly-nexus" / "config.toml").write_text('[channel_roster]\nowner = "Chefe"\n')
     env = dict(_BASE_ENV, HOME=str(home))
     p = run("gen", "--keyring", str(ring), "Chefe", env=env)
     assert p.returncode == 4 and "identidade_do_owner_recusada" in p.stderr and not ring.exists()
@@ -377,11 +377,11 @@ def test_check_without_config_flag_uses_env_then_home(ring: Path, tmp_path: Path
     run("gen", "--keyring", str(ring), "agent-a")
     legacy = tmp_path / "legacy.toml"
     legacy.write_text(BASE + "\n[channel_wake]\nlegacy_unsigned_wake = true\n")
-    p = run("check", "--keyring", str(ring), env=dict(_BASE_ENV, FIREFLY_BRIDGE_CONFIG=str(legacy)))
+    p = run("check", "--keyring", str(ring), env=dict(_BASE_ENV, FIREFLY_NEXUS_CONFIG=str(legacy)))
     assert p.returncode == 4 and "legacy_unsigned_wake_ligado" in p.stderr
     home = tmp_path / "home"
-    (home / ".config" / "firefly-bridge").mkdir(parents=True)
-    (home / ".config" / "firefly-bridge" / "config.toml").write_text(BASE + f'\n[channel_keyring]\ndir = "{ring}"\n')
+    (home / ".config" / "firefly-nexus").mkdir(parents=True)
+    (home / ".config" / "firefly-nexus" / "config.toml").write_text(BASE + f'\n[channel_keyring]\ndir = "{ring}"\n')
     assert run("check", "--keyring", str(ring), env=dict(_BASE_ENV, HOME=str(home))).returncode == 0
     p = run("check", "--keyring", str(ring), env=_BASE_ENV)
     assert p.returncode == 4 and "config_ausente" in p.stderr

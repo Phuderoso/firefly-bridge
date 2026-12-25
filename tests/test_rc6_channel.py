@@ -317,9 +317,9 @@ class ChannelConfigLoaderTests(unittest.TestCase):
         self.assertEqual(DEFAULT_SOCKET, "~/.grok/leader.sock")
         self.assertTrue(DEFAULT_WORKSPACE.startswith("~/.local/share/firefly-bridge"))
         self.assertTrue(DEFAULT_WAKE_NOTES.startswith("~/.local/share/firefly-bridge"))
-        self.assertTrue(DEFAULT_LEDGER.startswith("~/.local/state/firefly-bridge"))
-        self.assertTrue(DEFAULT_HOLD_PID_FILE.startswith("~/.local/state/firefly-bridge"))
-        self.assertTrue(DEFAULT_APPROVALS_LOG.startswith("~/.local/state/firefly-bridge"))
+        self.assertTrue(DEFAULT_LEDGER.startswith("~/.local/state/firefly-nexus"))
+        self.assertTrue(DEFAULT_HOLD_PID_FILE.startswith("~/.local/state/firefly-nexus"))
+        self.assertTrue(DEFAULT_APPROVALS_LOG.startswith("~/.local/state/firefly-nexus"))
         self.assertEqual(DEFAULT_UPDATES_JSONL, "")
 
     def test_load_from_toml_and_env_and_derive_updates(self) -> None:
@@ -334,7 +334,7 @@ class ChannelConfigLoaderTests(unittest.TestCase):
                 'session_id = "sess-example-0001"\n'
                 'session_cwd = "/tmp/example-workspace"\n'
                 "[channel]\n"
-                'ledger_path = "~/.local/state/firefly-bridge/ledger.json"\n'
+                'ledger_path = "~/.local/state/firefly-nexus/ledger.json"\n'
                 'wake_dir = "~/.local/share/firefly-bridge/wake-notes"\n',
                 encoding="utf-8",
             )
@@ -342,7 +342,7 @@ class ChannelConfigLoaderTests(unittest.TestCase):
             self.assertEqual(daemon.session_id, "sess-example-0001")
             cfg = load_channel_config(
                 path,
-                env={"FIREFLY_BRIDGE_HOLD_PID_FILE": "/tmp/example-hold.pid"},
+                env={"FIREFLY_NEXUS_HOLD_PID_FILE": "/tmp/example-hold.pid"},
             )
             self.assertEqual(cfg.session_id, "sess-example-0001")
             self.assertTrue(cfg.socket_path.endswith("leader-example.sock"))
@@ -377,11 +377,11 @@ class ChannelConfigLoaderTests(unittest.TestCase):
             cfg = load_channel_config(
                 path,
                 env={
-                    "FIREFLY_BRIDGE_ANSWER_PERMISSIONS": "false",
-                    "FIREFLY_BRIDGE_STRIP_GROK_SANDBOX": "0",
-                    "FIREFLY_BRIDGE_PROTECTED_TOOLS_ENABLED": "no",
-                    "FIREFLY_BRIDGE_TURN_TIMEOUT_S": "42.5",
-                    "FIREFLY_BRIDGE_MAX_BODY_BYTES": "16000",
+                    "FIREFLY_NEXUS_ANSWER_PERMISSIONS": "false",
+                    "FIREFLY_NEXUS_STRIP_GROK_SANDBOX": "0",
+                    "FIREFLY_NEXUS_PROTECTED_TOOLS_ENABLED": "no",
+                    "FIREFLY_NEXUS_TURN_TIMEOUT_S": "42.5",
+                    "FIREFLY_NEXUS_MAX_BODY_BYTES": "16000",
                 },
             ).resolved()
             self.assertIs(cfg.answer_permissions, False)
@@ -394,7 +394,7 @@ class ChannelConfigLoaderTests(unittest.TestCase):
             with self.assertRaises(ChannelError):
                 load_channel_config(
                     path,
-                    env={"FIREFLY_BRIDGE_ANSWER_PERMISSIONS": "not-a-bool"},
+                    env={"FIREFLY_NEXUS_ANSWER_PERMISSIONS": "not-a-bool"},
                 )
 
             # main_channel console entrypoint works in dry-run without touching live

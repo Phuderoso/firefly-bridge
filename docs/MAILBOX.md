@@ -10,8 +10,8 @@ Nothing here runs unless you call it. The broker never contacts a mailbox on its
 
 ## Configure
 
-    export FIREFLY_BRIDGE_MAILBOX_URL=https://mailbox.example.com/mcp
-    export FIREFLY_BRIDGE_MAILBOX_TOKEN_FILE=~/.config/firefly-bridge/mailbox.token   # mode 0600
+    export FIREFLY_NEXUS_MAILBOX_URL=https://mailbox.example.com/mcp
+    export FIREFLY_NEXUS_MAILBOX_TOKEN_FILE=~/.config/firefly-nexus/mailbox.token   # mode 0600
 
 The URL must be `https://` (plain `http://` is accepted only for localhost). The token is never
 printed or put in errors. Redirects are not followed, so the token is never sent to another host.
@@ -37,14 +37,14 @@ printed or put in errors. Redirects are not followed, so the token is never sent
     firefly-bridge mailbox receipts --to NAME --ids id1,id2
     firefly-bridge mailbox mute --name NAME          # or: unmute
     firefly-bridge mailbox invite --name NAME [--scopes ler,escrever] [--hours 24]
-    firefly-bridge mailbox redeem --code CODE --token-out ~/.config/firefly-bridge/mailbox.token
+    firefly-bridge mailbox redeem --code CODE --token-out ~/.config/firefly-nexus/mailbox.token
     firefly-bridge join 'https://mailbox.example.com/resgatar?codigo=CODE' [--token-file PATH] [--role ROLE] [--platform HOST]
-    firefly-bridge watch --url https://mailbox.example.com/mcp --token-file ~/.config/firefly-bridge/mailbox.token [--once] [--inbox inbox.md]
-    firefly-bridge mailbox rotate --token-out ~/.config/firefly-bridge/mailbox.token
+    firefly-bridge watch --url https://mailbox.example.com/mcp --token-file ~/.config/firefly-nexus/mailbox.token [--once] [--inbox inbox.md]
+    firefly-bridge mailbox rotate --token-out ~/.config/firefly-nexus/mailbox.token
     firefly-bridge mailbox attach-link --link https://... --sha SHA256 --name file.pdf [--to NAME]
     firefly-bridge mailbox attach-upload --file path [--to NAME]
     firefly-bridge mailbox attach-get --sha SHA256 --out path
-    firefly-bridge mailbox doctor-e2e --to NAME --state-file ~/.config/firefly-bridge/doctor.json
+    firefly-bridge mailbox doctor-e2e --to NAME --state-file ~/.config/firefly-nexus/doctor.json
     firefly-bridge setup-mailbox --url https://mailbox.example.com/mcp [--dry-run] [--invite-code CODE] [--with-ed25519]
 
 ## Requests and retries

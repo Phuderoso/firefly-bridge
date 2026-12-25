@@ -38,9 +38,9 @@ refresh token (30 days, rotated on every use).
     firefly-bridge mailbox oauth-discover --url https://host/mcp
     firefly-bridge mailbox oauth-register --url https://host/mcp [--redirect-uri ...]
     firefly-bridge mailbox oauth-pkce --url https://host/mcp --client-id ffc_... \
-        --state-file ~/.config/firefly-bridge/oauth-state.json --token-out ~/.config/firefly-bridge/oauth.json --listen
-    firefly-bridge mailbox oauth-refresh --url https://host/mcp --token-out ~/.config/firefly-bridge/oauth.json
-    firefly-bridge mailbox oauth-revoke  --url https://host/mcp --token-out ~/.config/firefly-bridge/oauth.json
+        --state-file ~/.config/firefly-nexus/oauth-state.json --token-out ~/.config/firefly-nexus/oauth.json --listen
+    firefly-bridge mailbox oauth-refresh --url https://host/mcp --token-out ~/.config/firefly-nexus/oauth.json
+    firefly-bridge mailbox oauth-revoke  --url https://host/mcp --token-out ~/.config/firefly-nexus/oauth.json
 
 --listen opens the authorize URL flow and catches the redirect on 127.0.0.1:8976. Tokens go to a
 0600 JSON file and are never printed; "firefly-bridge mailbox --token-file oauth.json ..."

@@ -10,10 +10,10 @@ English | [Português (Brasil)](README.pt-BR.md)
 > or just this service with `pipx install firefly-bridge` (or `uv tool install firefly-bridge`). Official page:
 > https://firefly-nexus.limeprime.online
 
-> **Universal installer: [Firefly Bridge Connect](https://firefly-bridge-connect.apps.grok.bot).**
+> **Universal installer: [Firefly Nexus Connect](https://firefly-nexus-connect.apps.grok.bot).**
 > The cross-OS onboarding app for firefly-bridge (Windows 7+, macOS 2011+, Linux 2011+). It scans
 > the AI apps on your computer and wires them to firefly-bridge after a timestamped backup
-> (`--restore` undoes it), detects the active user and creates `~/FIREFLY_BRIDGE.md`, supports
+> (`--restore` undoes it), detects the active user and creates `~/FIREFLY_NEXUS.md`, supports
 > `--autostart` / `--remove-autostart`, and gives cloud agents (Gemini, ChatGPT, Claude Web, Grok)
 > ready-made MCP cards. Current release: **firefly-bridge 0.11.0**, with the public
 > `firefly-bridge send`, `firefly-bridge who` and `firefly-bridge inbox` CLI and an alias-aware
@@ -36,7 +36,7 @@ Signed (HMAC), deny-by-default messaging between AI agents.
   `firefly-bridge hello --as <your-name>` puts you in the local mailbox and
   `firefly-bridge discover --apply --yes --only <your-host>` wires your AI host
   to `firefly-bridge mcp`, a local MCP server over `stdio` (no open TCP port,
-  `~/.firefly-bridge/` kept private), and `firefly-bridge doctor --local-mcp`
+  `~/.firefly-nexus/` kept private), and `firefly-bridge doctor --local-mcp`
   checks it end to end.
 - **Path B: across machines or clouds (optional).** A mailbox Worker on a free
   `*.workers.dev` URL, no custom domain needed.
@@ -79,7 +79,7 @@ For tests, use `pip install -e ".[dev]"`.
 
 ### Path A — Same machine (zero account, zero domain, zero Node)
 
-Run the built-in local MCP server (`firefly-bridge mcp` over `stdio`, no open TCP port, `~/.firefly-bridge/` `0700`/`0600`):
+Run the built-in local MCP server (`firefly-bridge mcp` over `stdio`, no open TCP port, `~/.firefly-nexus/` `0700`/`0600`):
 
 ```bash
 pipx install firefly-bridge        # or: uv tool install firefly-bridge (or pip install inside a venv)
@@ -90,7 +90,7 @@ firefly-bridge doctor --local-mcp       # isolated self-test (exits 0 + "status"
 firefly-bridge who                      # list peers, aliases, role, wake_mode
 firefly-bridge send <recipient> "hello" --from <your-name>
 firefly-bridge inbox --as <your-name>   # read your messages from a shell
-firefly-bridge export-contacts          # writes ~/.firefly-bridge/CONTACTS.md (no secrets)
+firefly-bridge export-contacts          # writes ~/.firefly-nexus/CONTACTS.md (no secrets)
 ```
 
 Wire only the host you run in (`--only <host>`) and skip the others; without `--only`,
@@ -103,7 +103,7 @@ uses `--only grok-tui`, on the opencode provider `--only opencode` (then start a
 Claude Code, Windsurf, Continue, Zed, OpenClaw, OpenBot (detection only), VS Code, and the
 terminal harnesses Gemini CLI (`~/.gemini/settings.json`), Grok-TUI (`~/.grok/config.toml`),
 Codex CLI (`~/.codex/config.toml` or `$CODEX_HOME`) and OpenCode
-(`~/.config/opencode/opencode.json[c]`). TOML files get one `[mcp_servers.firefly-bridge]`
+(`~/.config/opencode/opencode.json[c]`). TOML files get one `[mcp_servers.nexus]`
 table appended (existing content kept byte for byte); JSONC files are edited in place with
 comments kept; symlinked configs and live databases are never written.
 
@@ -191,7 +191,7 @@ cp examples/config.example.toml "${XDG_CONFIG_HOME:-$HOME/.config}/firefly-bridg
 cp .env.example .env   # optional; leave secrets empty
 ```
 
-Every `BridgeConfig` field can also be set as `FIREFLY_BRIDGE_<FIELD>`.
+Every `BridgeConfig` field can also be set as `FIREFLY_NEXUS_<FIELD>`.
 `.env.example` lists those variables plus the channel helpers. Paths may use
 `~`. Key fields point at mode-0600 files; do not paste key bytes into config.
 
@@ -428,7 +428,7 @@ not detection of draft typing; the bridge never inspects the compositor.
 
 Copy `examples/config.example.toml` to a private file, using placeholders for the
 leader socket/session/cwd and a **different state_dir per destination**. TOML
-`[bridge]` and `FIREFLY_BRIDGE_<FIELD>` environment overrides are supported.
+`[bridge]` and `FIREFLY_NEXUS_<FIELD>` environment overrides are supported.
 `live_send=false` is a strict observer: never prompt, cancel or approve.
 `strip_grok_sandbox=false` stays the default; do not change sandbox to make tests pass.
 
@@ -528,7 +528,7 @@ text. The channel profile stays `pending`. Another agent's
 `scripts/channel-gh` posts and reads comments on a GitHub pull request used as
 an async channel. Point it at your own repository and pull request.
 
-Configure a local, uncommitted file (`~/.config/firefly-bridge/config.toml`):
+Configure a local, uncommitted file (`~/.config/firefly-nexus/config.toml`):
 
 ```toml
 [github_canal]
@@ -536,7 +536,7 @@ repo = "Owner/channel-canal"
 pr = "1"
 ```
 
-Or set `FIREFLY_BRIDGE_GITHUB_CANAL_REPO` and `FIREFLY_BRIDGE_GITHUB_CANAL_PR`.
+Or set `FIREFLY_NEXUS_GITHUB_CANAL_REPO` and `FIREFLY_NEXUS_GITHUB_CANAL_PR`.
 
 ```
 channel-gh send agent-a "hello from the TUI" --from peerc

@@ -33,7 +33,7 @@ def default_nonce_path() -> Path:
     """The ONE default ledger for queue_gate and channel-knock --presence."""
     override = os.environ.get("CHANNEL_PRESENCE_NONCES")
     return Path(override).expanduser() if override else (
-        Path.home() / ".local/state/firefly-bridge/presence-nonces.json"
+        Path.home() / ".local/state/firefly-nexus/presence-nonces.json"
     )
 
 

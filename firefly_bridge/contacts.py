@@ -1,6 +1,6 @@
 """Secret-free contact cards and Custom Instruction snippets for non-MCP agents.
 
-Writes ``CONTACTS.md`` and ``directory.json`` under ``~/.firefly-bridge/``
+Writes ``CONTACTS.md`` and ``directory.json`` under ``~/.firefly-nexus/``
 (overridable via ``--out-dir``). Tokens, webhook URLs and other secrets
 are never written.
 """
@@ -15,7 +15,7 @@ from typing import Any
 
 from firefly_bridge.directory import public_entry
 
-DEFAULT_OUT_DIR = "~/.firefly-bridge"
+DEFAULT_OUT_DIR = "~/.firefly-nexus"
 SNIPPET_KINDS = ("generic", "gemini-agent", "chatgpt", "claude-project")
 
 _SECRETISH = re.compile(

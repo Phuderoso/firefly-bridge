@@ -118,7 +118,7 @@ def scan_repo(root: Path) -> list[tuple[str, int, str, str]]:
 
 
 def test_no_house_identifiers() -> None:
-    root = Path(os.environ.get("FIREFLY_BRIDGE_REPO", Path(__file__).resolve().parents[1]))
+    root = Path(os.environ.get("FIREFLY_NEXUS_REPO", Path(__file__).resolve().parents[1]))
     hits = scan_repo(root)
     assert not hits, "House identifiers found in public repo:\n" + "\n".join(
         f"  {rel}:{ln} [{label}] {snippet}" for rel, ln, label, snippet in hits[:40]

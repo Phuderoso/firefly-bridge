@@ -15,8 +15,8 @@ Retries with backoff apply only to calls that are safe to repeat
 ``id_cliente`` idempotency key is also retried: the Worker stores it once. ``deixar_mensagem``, ``deixar_imagem`` and ``marcar_lida``
 are sent once: repeating them could store a message twice or spend quota twice.
 
-The token is read from a file (``FIREFLY_BRIDGE_MAILBOX_TOKEN_FILE``) or from
-``FIREFLY_BRIDGE_MAILBOX_TOKEN``. It is never printed, logged or put in errors.
+The token is read from a file (``FIREFLY_NEXUS_MAILBOX_TOKEN_FILE``) or from
+``FIREFLY_NEXUS_MAILBOX_TOKEN``. It is never printed, logged or put in errors.
 Standard library only.
 """
 
@@ -99,7 +99,7 @@ def explain_status(status: int, *, retry_after: str | None = None) -> str:
     if status == 401:
         return (
             "HTTP 401 Unauthorized: the mailbox did not accept the bearer token. "
-            "Check FIREFLY_BRIDGE_MAILBOX_TOKEN_FILE / FIREFLY_BRIDGE_MAILBOX_TOKEN: the token "
+            "Check FIREFLY_NEXUS_MAILBOX_TOKEN_FILE / FIREFLY_NEXUS_MAILBOX_TOKEN: the token "
             "must be 32-128 characters of [A-Za-z0-9_-] and its sha256 must be in the Worker's "
             "TOKENS_SHA256 secret."
         )
@@ -128,7 +128,7 @@ def explain_status(status: int, *, retry_after: str | None = None) -> str:
 
 def load_token(*, token_file: str | None = None, environ: dict | None = None) -> str:
     env = os.environ if environ is None else environ
-    path = token_file or env.get("FIREFLY_BRIDGE_MAILBOX_TOKEN_FILE")
+    path = token_file or env.get("FIREFLY_NEXUS_MAILBOX_TOKEN_FILE")
     if path:
         p = Path(path).expanduser()
         try:
@@ -144,20 +144,20 @@ def load_token(*, token_file: str | None = None, environ: dict | None = None) ->
             except ValueError:
                 token = ""
     else:
-        token = (env.get("FIREFLY_BRIDGE_MAILBOX_TOKEN") or "").strip()
+        token = (env.get("FIREFLY_NEXUS_MAILBOX_TOKEN") or "").strip()
     if not token:
         raise MailboxConfigError(
-            "no mailbox token: set FIREFLY_BRIDGE_MAILBOX_TOKEN_FILE (mode 0600) "
-            "or FIREFLY_BRIDGE_MAILBOX_TOKEN"
+            "no mailbox token: set FIREFLY_NEXUS_MAILBOX_TOKEN_FILE (mode 0600) "
+            "or FIREFLY_NEXUS_MAILBOX_TOKEN"
         )
     return token
 
 
 def resolve_url(url: str | None = None, *, environ: dict | None = None) -> str:
     env = os.environ if environ is None else environ
-    value = (url or env.get("FIREFLY_BRIDGE_MAILBOX_URL") or "").strip()
+    value = (url or env.get("FIREFLY_NEXUS_MAILBOX_URL") or "").strip()
     if not value:
-        raise MailboxConfigError("no mailbox URL: pass --url or set FIREFLY_BRIDGE_MAILBOX_URL")
+        raise MailboxConfigError("no mailbox URL: pass --url or set FIREFLY_NEXUS_MAILBOX_URL")
     local = value.startswith(("http://127.0.0.1", "http://localhost", "http://[::1]"))
     if not (value.startswith("https://") or local):
         raise MailboxConfigError(

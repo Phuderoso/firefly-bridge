@@ -27,7 +27,7 @@ from firefly_bridge.mailbox import (
 )
 
 DEFAULT_INTERVAL_S = 60
-DEFAULT_STATE_DIR = "~/.config/firefly-bridge/watch"
+DEFAULT_STATE_DIR = "~/.config/firefly-nexus/watch"
 SEEN_FILE = "seen.json"
 MAX_SEEN = 5000
 
@@ -37,7 +37,7 @@ class WatchError(Exception):
 
 
 def state_dir(path: str | None = None) -> Path:
-    d = Path(path or os.environ.get("FIREFLY_BRIDGE_WATCH_DIR") or DEFAULT_STATE_DIR).expanduser()
+    d = Path(path or os.environ.get("FIREFLY_NEXUS_WATCH_DIR") or DEFAULT_STATE_DIR).expanduser()
     d.mkdir(parents=True, exist_ok=True, mode=0o700)
     try:
         os.chmod(d, 0o700)
@@ -116,11 +116,11 @@ def run_hook(command: str, msg: dict[str, Any]) -> int:
     if not parts:
         raise WatchError("--on-message command is empty")
     env = os.environ.copy()
-    env["FIREFLY_BRIDGE_MESSAGE_ID"] = str(msg.get("id") or "")
-    env["FIREFLY_BRIDGE_MESSAGE_FROM"] = str(msg.get("de") or "")
-    env["FIREFLY_BRIDGE_MESSAGE_TO"] = str(msg.get("para") or "")
-    env["FIREFLY_BRIDGE_MESSAGE_SUBJECT"] = str(msg.get("assunto") or "")
-    env["FIREFLY_BRIDGE_MESSAGE_CREATED"] = str(msg.get("criada") or "")
+    env["FIREFLY_NEXUS_MESSAGE_ID"] = str(msg.get("id") or "")
+    env["FIREFLY_NEXUS_MESSAGE_FROM"] = str(msg.get("de") or "")
+    env["FIREFLY_NEXUS_MESSAGE_TO"] = str(msg.get("para") or "")
+    env["FIREFLY_NEXUS_MESSAGE_SUBJECT"] = str(msg.get("assunto") or "")
+    env["FIREFLY_NEXUS_MESSAGE_CREATED"] = str(msg.get("criada") or "")
     # Body stays out of argv; the hook can read it from the inbox file if needed.
     proc = subprocess.run(parts, env=env, check=False, shell=False)
     return int(proc.returncode)
@@ -207,7 +207,7 @@ def launchd_plist(
     token_file: str,
     interval_s: int = DEFAULT_INTERVAL_S,
     inbox: str | None = None,
-    label: str = "dev.firefly-bridge.watch",
+    label: str = "dev.firefly-nexus.watch",
 ) -> str:
     exe = sys.argv[0] if sys.argv and sys.argv[0].endswith("firefly-bridge") else "firefly-bridge"
     args = [exe, "watch", "--url", url, "--token-file", token_file, "--interval", str(interval_s)]
@@ -262,7 +262,7 @@ def install_launchd(
 ) -> dict[str, Any]:
     folder = Path(dest_dir or (Path.home() / "Library" / "LaunchAgents")).expanduser()
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / "dev.firefly-bridge.watch.plist"
+    path = folder / "dev.firefly-nexus.watch.plist"
     text = launchd_plist(url=url, token_file=token_file, interval_s=interval_s, inbox=inbox)
     if "Bearer " in text or "token=" in text.lower():
         raise WatchError("refusing to write a plist that looks like it contains a token")
@@ -273,7 +273,7 @@ def install_launchd(
 def cli(args) -> int:
     try:
         url = resolve_url(args.url)
-        token_file = args.token_file or os.environ.get("FIREFLY_BRIDGE_MAILBOX_TOKEN_FILE")
+        token_file = args.token_file or os.environ.get("FIREFLY_NEXUS_MAILBOX_TOKEN_FILE")
         if args.print_systemd:
             if not token_file:
                 raise WatchError("--token-file is required (the unit references the 0600 path, never the token)")

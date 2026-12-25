@@ -95,23 +95,23 @@ in places, so they were used as a checklist, not as facts. What changed in 0.8.0
 ## Local wiring: `firefly-bridge discover --apply` (13 hosts, 0.9.2)
 
 Same-machine hosts are wired to the local stdio server (`<absolute path>/firefly-bridge mcp`,
-plus `FIREFLY_BRIDGE_AGENT=<host>` in the environment). Closed allowlist:
+plus `FIREFLY_NEXUS_AGENT=<host>` in the environment). Closed allowlist:
 
 | Host | Config file (relative to home) | Entry written |
 | --- | --- | --- |
-| Cursor | .cursor/mcp.json | mcpServers.firefly-bridge {command, args, env} |
-| Claude Desktop | .config/Claude, Library/Application Support/Claude, %APPDATA%/Claude: claude_desktop_config.json | mcpServers.firefly-bridge |
-| Claude Code | .claude.json | mcpServers.firefly-bridge |
-| Windsurf | .codeium/windsurf/mcp_config.json | mcpServers.firefly-bridge |
-| Continue | .continue/config.json | mcpServers.firefly-bridge (list-style: manual) |
-| Zed | .config/zed/settings.json (JSONC) | context_servers.firefly-bridge |
-| OpenClaw | .openclaw/openclaw.json | mcp.servers.firefly-bridge |
+| Cursor | .cursor/mcp.json | mcpServers.nexus {command, args, env} |
+| Claude Desktop | .config/Claude, Library/Application Support/Claude, %APPDATA%/Claude: claude_desktop_config.json | mcpServers.nexus |
+| Claude Code | .claude.json | mcpServers.nexus |
+| Windsurf | .codeium/windsurf/mcp_config.json | mcpServers.nexus |
+| Continue | .continue/config.json | mcpServers.nexus (list-style: manual) |
+| Zed | .config/zed/settings.json (JSONC) | context_servers.nexus |
+| OpenClaw | .openclaw/openclaw.json | mcp.servers.nexus |
 | OpenBot | openbot.db (never opened) | detection only |
-| VS Code | Code/User/mcp.json | servers.firefly-bridge {type: stdio, ...} |
-| Gemini CLI | .gemini/settings.json | mcpServers.firefly-bridge {command, args, env} |
-| Grok-TUI | .grok/config.toml (TOML) | [mcp_servers.firefly-bridge] command, args + [mcp_servers.firefly-bridge.env] |
-| Codex CLI | .codex/config.toml or $CODEX_HOME/config.toml (TOML) | [mcp_servers.firefly-bridge] command, args + .env |
-| OpenCode | .config/opencode/opencode.json or opencode.jsonc | mcp.firefly-bridge {type: local, command: [exe, "mcp"], enabled: true, environment}; mcp.servers.firefly-bridge (no enabled) when the file already uses the V2 layout |
+| VS Code | Code/User/mcp.json | servers.nexus {type: stdio, ...} |
+| Gemini CLI | .gemini/settings.json | mcpServers.nexus {command, args, env} |
+| Grok-TUI | .grok/config.toml (TOML) | [mcp_servers.nexus] command, args + [mcp_servers.nexus.env] |
+| Codex CLI | .codex/config.toml or $CODEX_HOME/config.toml (TOML) | [mcp_servers.nexus] command, args + .env |
+| OpenCode | .config/opencode/opencode.json or opencode.jsonc | mcp.nexus {type: local, command: [exe, "mcp"], enabled: true, environment}; mcp.servers.nexus (no enabled) when the file already uses the V2 layout |
 
 Verified on 2026-12-17 by writing a synthetic home with `discover --apply` and listing it with
 the real clients: Grok-TUI 1.0.92 (`grok mcp list`), Codex CLI 0.178.0 (`codex mcp list/get`),

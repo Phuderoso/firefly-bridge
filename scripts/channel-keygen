@@ -15,8 +15,8 @@ e check; tudo é recusado antes da primeira escrita):
     assinado pela agent-a.
   * identidade pendente (peerb, peera, peera-peerb + aliases do roster): recusada sem
     --allow-pending-identity, que só a própria identidade usa ao entrar.
-  * o roster vem de --config, senão $FIREFLY_BRIDGE_CONFIG, senão
-    ~/.config/firefly-bridge/config.toml. Sem config, ou config sem owner, o gen recusa:
+  * o roster vem de --config, senão $FIREFLY_NEXUS_CONFIG, senão
+    ~/.config/firefly-nexus/config.toml. Sem config, ou config sem owner, o gen recusa:
     sem roster não há como saber quem é o dono (falha fechada).
 
 O SEGREDO NUNCA É IMPRESSO: stdout/stderr só mostram nome, caminho, modo e uma impressão
@@ -335,26 +335,26 @@ def _pending_names(data: dict) -> dict[str, set[str]]:
     return out
 
 
-DEFAULT_CONFIG = "~/.config/firefly-bridge/config.toml"
+DEFAULT_CONFIG = "~/.config/firefly-nexus/config.toml"
 
 
 def load_roster_config(cfg: str | None) -> tuple[dict, Path]:
-    """Same lookup as channel-gh: --config > $FIREFLY_BRIDGE_CONFIG > ~/.config/firefly-bridge/config.toml.
+    """Same lookup as channel-gh: --config > $FIREFLY_NEXUS_CONFIG > ~/.config/firefly-nexus/config.toml.
 
     Fails closed: a named config (flag or env) that cannot be read, or no config at all, is an error;
     without a roster the owner is unknown and nothing can be checked against it.
     """
-    env = os.environ.get("FIREFLY_BRIDGE_CONFIG")
+    env = os.environ.get("FIREFLY_NEXUS_CONFIG")
     if cfg or env:
         path = _expand(cfg or env)
         if not path.is_file():
-            origem = "--config" if cfg else "$FIREFLY_BRIDGE_CONFIG"
+            origem = "--config" if cfg else "$FIREFLY_NEXUS_CONFIG"
             raise KeygenError(EXIT_UNSAFE, f"config_ausente: {path} ({origem})")
         return _toml(path), path
     path = _expand(DEFAULT_CONFIG)
     if path.is_file():
         return _toml(path), path
-    raise KeygenError(EXIT_UNSAFE, "config_ausente: sem --config, sem $FIREFLY_BRIDGE_CONFIG e sem "
+    raise KeygenError(EXIT_UNSAFE, "config_ausente: sem --config, sem $FIREFLY_NEXUS_CONFIG e sem "
                                    f"{DEFAULT_CONFIG}; sem roster não há como saber quem é o owner")
 
 
@@ -487,8 +487,8 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--force", action="store_true", help="rotaciona: substitui atomicamente a chave existente")
     g.add_argument("--allow-git-worktree", action="store_true", help=argparse.SUPPRESS)
     g.add_argument("--config", default=None,
-                   help="config com [channel_roster] owner/aliases; padrão: $FIREFLY_BRIDGE_CONFIG, senão "
-                        "~/.config/firefly-bridge/config.toml. Sem config o gen recusa (owner desconhecido).")
+                   help="config com [channel_roster] owner/aliases; padrão: $FIREFLY_NEXUS_CONFIG, senão "
+                        "~/.config/firefly-nexus/config.toml. Sem config o gen recusa (owner desconhecido).")
     g.add_argument("--allow-pending-identity", action="store_true",
                    help="libera peerb/peera/peera-peerb — só a própria peerb, depois do ok dela no PR #1. "
                         "Nunca libera o owner (owner/ownernick/aliases).")
@@ -497,7 +497,7 @@ def build_parser() -> argparse.ArgumentParser:
     f.add_argument("names", nargs="*")
     c = sub.add_parser("check", help="audita permissões, tmp órfão, git, config")
     c.add_argument("--keyring", required=True)
-    c.add_argument("--config", default=None, help="padrão: $FIREFLY_BRIDGE_CONFIG, senão ~/.config/firefly-bridge/config.toml")
+    c.add_argument("--config", default=None, help="padrão: $FIREFLY_NEXUS_CONFIG, senão ~/.config/firefly-nexus/config.toml")
     c.add_argument("--allow-pending-identity", action="store_true", help="aceita a chave da identidade pendente")
     r = sub.add_parser("render-config", help="config por terminal = base + [channel_identity]/[channel_keyring]")
     r.add_argument("--base", required=True)

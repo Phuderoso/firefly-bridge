@@ -28,7 +28,7 @@ def test_all_timers_reject_nonfinite_direct_env_and_toml(field, value, tmp_path)
     with pytest.raises(ConfigError):
         BridgeConfig(**{field: value}).validate(require_target=False)
     with pytest.raises(ConfigError):
-        load_config(env={"FIREFLY_BRIDGE_" + field.upper(): str(value)}, require_target=False)
+        load_config(env={"FIREFLY_NEXUS_" + field.upper(): str(value)}, require_target=False)
     path = tmp_path / "invalid.toml"
     path.write_text(f"{field} = {value}\n")
     with pytest.raises(ConfigError):

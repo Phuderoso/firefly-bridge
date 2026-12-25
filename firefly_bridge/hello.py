@@ -1,6 +1,6 @@
 """firefly-bridge hello / inbox: the arrival path for an agent that just landed.
 
-hello --as NAME registers NAME in the local mailbox (~/.firefly-bridge/local-mailbox, the same
+hello --as NAME registers NAME in the local mailbox (~/.firefly-nexus/local-mailbox, the same
 store the local MCP server uses), updates its public profile (role, platform, aliases), lists who
 is already there and tells the agent exactly how to send its first message. With --to and
 --message it also sends that first message, signed like every local message.
