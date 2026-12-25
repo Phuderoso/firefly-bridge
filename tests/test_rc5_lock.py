@@ -5,7 +5,6 @@ import os
 from pathlib import Path
 
 import pytest
-
 from firefly_bridge.authority import AuthorityError, TargetAuthority
 
 

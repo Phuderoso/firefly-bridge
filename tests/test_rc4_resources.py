@@ -3,12 +3,11 @@
 from pathlib import Path
 
 import pytest
+from firefly_bridge.config import load_config
+from firefly_bridge.permissions import PermissionPolicy
 from test_rc2 import begin
 from test_rc2 import make_broker as make_broker
 from test_v030 import permission
-
-from firefly_bridge.config import load_config
-from firefly_bridge.permissions import PermissionPolicy
 
 
 def request_for(session, target, kind="read"):

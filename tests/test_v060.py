@@ -10,8 +10,6 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
-
-from firefly_bridge import __version__, ed25519
 from firefly_bridge.cli import main
 from firefly_bridge.envelope import (
     generate_ed25519_key_files,
@@ -23,6 +21,8 @@ from firefly_bridge.envelope import (
     verify_text,
     verify_text_ed25519,
 )
+
+from firefly_bridge import __version__, ed25519
 
 RFC8032 = [
     (

@@ -6,12 +6,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from test_v030 import Peer, permission, ready
-
 from firefly_bridge.config import BridgeConfig, ConfigError, load_config
 from firefly_bridge.daemon import Daemon
 from firefly_bridge.privacy import redact_text
 from firefly_bridge.recovery import HistoryReply, RecoveryUnavailable, UnavailableChatHistory
+from test_v030 import Peer, permission, ready
 
 
 @pytest.fixture

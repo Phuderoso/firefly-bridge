@@ -12,11 +12,11 @@ from types import SimpleNamespace
 from unittest import mock
 
 import pytest
+from firefly_bridge.presence_nonces import nonce_transaction
+from firefly_bridge.queue import Outbox
 
 from firefly_bridge import presence as pr
 from firefly_bridge import speaker as sp
-from firefly_bridge.presence_nonces import nonce_transaction
-from firefly_bridge.queue import Outbox
 from tests.hmac_fixtures import SIG_TS, make_keyring, signed_body
 
 NOW = float(SIG_TS)

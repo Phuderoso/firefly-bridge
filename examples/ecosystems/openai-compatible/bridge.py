@@ -4,8 +4,9 @@ import os
 import sys
 import urllib.request
 
-from firefly_bridge import tool_schemas
 from firefly_bridge.mailbox import MailboxClient, load_token, resolve_url
+
+from firefly_bridge import tool_schemas
 
 
 def chat(messages, tools):

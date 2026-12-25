@@ -8,7 +8,6 @@ import time
 from unittest.mock import patch
 
 import pytest
-
 from firefly_bridge.broker_store import BrokerStore, StoreError
 from firefly_bridge.config import BridgeConfig, ConfigError
 from firefly_bridge.daemon import Daemon, DaemonError

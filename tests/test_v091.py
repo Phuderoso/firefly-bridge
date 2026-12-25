@@ -193,7 +193,7 @@ def test_resolve_command_is_absolute():
 def test_resolve_command_prefers_interpreter_sibling(tmp_path, monkeypatch):
     bindir = tmp_path / "venv" / "bin"
     bindir.mkdir(parents=True)
-    exe = bindir / ("firefly-bridge.exe" if os.name == "nt" else "firefly-bridge")
+    exe = bindir / ("firefly-nexus.exe" if os.name == "nt" else "firefly-nexus")
     exe.write_text("#!/bin/sh\n")
     exe.chmod(0o755)
     monkeypatch.setattr(sys, "executable", str(bindir / "python"))

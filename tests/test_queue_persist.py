@@ -11,8 +11,6 @@ from pathlib import Path
 from unittest import mock
 
 import pytest
-
-from firefly_bridge import queue as q
 from firefly_bridge.config import BridgeConfig
 from firefly_bridge.daemon import AcpSession, Daemon
 from firefly_bridge.envelope import generate_key_file, load_key, verify_text
@@ -24,6 +22,8 @@ from firefly_bridge.queue_store import (
     load_queue_state_path,
     parse_queue_config_text,
 )
+
+from firefly_bridge import queue as q
 
 ROOT = Path(__file__).resolve().parents[1]
 

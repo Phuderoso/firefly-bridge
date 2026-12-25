@@ -11,12 +11,11 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from test_v030 import Peer, permission, ready
-
 from firefly_bridge.authority import canonical_target
 from firefly_bridge.config import BridgeConfig
 from firefly_bridge.daemon import Daemon, DaemonError
 from firefly_bridge.permissions import PermissionPolicy
+from test_v030 import Peer, permission, ready
 
 
 @pytest.fixture

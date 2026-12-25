@@ -1,9 +1,8 @@
 """60/600 defaults are now enforced floors unless the user opts out."""
 
 import pytest
-from test_rc2 import make_broker as make_broker
-
 from firefly_bridge.config import BridgeConfig, ConfigError, load_config
+from test_rc2 import make_broker as make_broker
 
 
 @pytest.mark.parametrize(

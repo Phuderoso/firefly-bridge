@@ -14,19 +14,18 @@ import sys
 import time
 from pathlib import Path
 
-import pytest
-from test_rc2 import make_broker as make_broker  # noqa: F401  (fixture)
-from test_v030 import Peer
-from test_wake_vs_tool import _write_perm_mock
-
 import firefly_bridge.channel as channel
 import firefly_bridge.ipc as ipc_mod
+import pytest
 from firefly_bridge.channel import ChannelConfig, run_channel_turn
 from firefly_bridge.wake_envelope import (
     count_permission_requests,
     count_real_approvals,
     write_pending_card,
 )
+from test_rc2 import make_broker as make_broker  # noqa: F401  (fixture)
+from test_v030 import Peer
+from test_wake_vs_tool import _write_perm_mock
 
 SID = "sess-example-0001"
 ALLOW = {"kind": "allow_once", "optionId": "yes"}

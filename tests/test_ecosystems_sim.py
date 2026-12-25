@@ -14,10 +14,10 @@ import urllib.error
 import urllib.request
 
 import pytest
-
-from firefly_bridge import federation, oauth, tool_schemas
 from firefly_bridge.serve import Adapter, openapi_doc, serve_in_thread
 from firefly_bridge.simulate import SAMPLE_CALLS, parse_sse, validate_openapi
+
+from firefly_bridge import federation, oauth, tool_schemas
 
 TOKEN = "local-token-0123456789abcdef"
 TOOLS = [
